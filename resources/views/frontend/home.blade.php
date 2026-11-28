@@ -553,7 +553,6 @@
         <div class="container">
             <div class="section-header text-center mb-3">
                 <h2 class="fw-bold mb-1" style="color: #1e293b; font-size: 24px; line-height: 1.3;">Our Products</h2>
-                <p class="sub-title mb-0" style="color: #64748b; font-size: 14px;">Order medicines and health products from our trusted pharmacy store.</p>
             </div>
 
             <div class="row g-3">
@@ -750,7 +749,6 @@
         <div class="container">
             <div class="section-header text-center mb-3">
                 <h2 class="fw-bold mb-1" style="color: #1e293b; font-size: 24px; line-height: 1.3;">Book Our Doctors</h2>
-                <p class="sub-title mb-0" style="color: #64748b; font-size: 14px;">Meet our expert doctors and book your appointment today</p>
             </div>
 
             <!-- Doctor type cards -->
