@@ -945,8 +945,8 @@
 
             <!-- Packages Grid -->
             <div class="row g-3 justify-content-center">
-                @foreach($packagesToDisplay->take(2) as $package)
-                <div class="col-lg-3 col-md-6 mb-3">
+                @foreach($packagesToDisplay->take(4) as $package)
+                <div class="col-lg-3 col-md-6 mb-3 {{ $loop->index >= 2 ? 'd-none d-lg-block' : '' }}">
                     <div class="health-package-card {{ $package->is_featured ? 'featured' : '' }}">
                         @if($package->is_featured)
                             <div class="featured-ribbon">Most Popular</div>
@@ -999,6 +999,59 @@
 
             <!-- Courses Grid -->
             <div class="row g-3">
+                @if(isset($homeCourses) && $homeCourses->isNotEmpty())
+                    @foreach($homeCourses as $course)
+                        @php
+                            $coursePrice = ($course->sale_price !== null && (float) $course->sale_price > 0) ? (float) $course->sale_price : (float) $course->price;
+                            $courseImage = $course->image
+                                ? (\Illuminate\Support\Str::startsWith($course->image, ['http://', 'https://']) ? $course->image : asset($course->image))
+                                : asset('assets/img/features/feature-01.jpg');
+                            $courseInstructor = ($course->instructor && $course->instructor->role !== 'admin') ? $course->instructor->name : null;
+                        @endphp
+                        <div class="col-lg-3 col-md-6 mb-3 {{ $loop->index >= 2 ? 'd-none d-lg-block' : '' }}">
+                            <div class="course-card">
+                                <div class="course-thumbnail">
+                                    <a href="{{ route('courses.show', $course->id) }}">
+                                        <img src="{{ $courseImage }}" alt="{{ $course->title }}">
+                                    </a>
+                                    <div class="play-overlay">
+                                        <i class="fas fa-play-circle"></i>
+                                    </div>
+                                    @if($coursePrice > 0)
+                                        <span class="course-badge premium">৳{{ number_format($coursePrice, 0) }}</span>
+                                    @else
+                                        <span class="course-badge free">Free</span>
+                                    @endif
+                                </div>
+                                <div class="course-content">
+                                    <div class="course-meta">
+                                        @if($course->duration_hours)
+                                            <span><i class="fas fa-clock"></i> {{ $course->duration_hours }}h</span>
+                                        @endif
+                                        @if($course->lessons_count > 0)
+                                            <span><i class="fas fa-book"></i> {{ $course->lessons_count }} Lessons</span>
+                                        @endif
+                                        @if($course->level)
+                                            <span><i class="fas fa-signal"></i> {{ ucfirst($course->level) }}</span>
+                                        @endif
+                                    </div>
+                                    <h4 class="course-title"><a href="{{ route('courses.show', $course->id) }}" style="color: inherit; text-decoration: none;">{{ $course->title }}</a></h4>
+                                    <p class="course-desc">{{ \Illuminate\Support\Str::limit($course->short_description ?: strip_tags((string) $course->description), 110) }}</p>
+                                    <div class="course-footer">
+                                        <div class="course-instructor">
+                                            @if($courseInstructor)
+                                                <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="Instructor">
+                                                <span>{{ $courseInstructor }}</span>
+                                            @endif
+                                        </div>
+                                        <a href="{{ route('courses.show', $course->id) }}" class="btn-enroll">Enroll <i
+                                                class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                @else
                 <!-- Course 1 -->
                 <div class="col-lg-4 col-md-6 mb-3">
                     <div class="course-card">
@@ -1058,6 +1111,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
             </div>
 
             <!-- View All Button -->

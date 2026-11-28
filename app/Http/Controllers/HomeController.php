@@ -74,6 +74,15 @@ class HomeController extends Controller
         // Get active health packages
         $healthPackages = \App\Models\HealthPackage::active()->ordered()->get();
 
+        // Health education courses for the home page (4 on desktop, 2 on mobile)
+        $homeCourses = \Modules\Courses\Models\Course::where('is_active', true)
+            ->with('instructor')
+            ->withCount('lessons')
+            ->orderByDesc('is_featured')
+            ->latest('id')
+            ->take(4)
+            ->get();
+
         // Get live running campaign for homepage
         $homeCampaign = \Modules\Ecommerce\Models\Campaign::active()
             ->where('show_on_homepage', true)
@@ -95,6 +104,7 @@ class HomeController extends Controller
             'districts',
             'products',
             'healthPackages',
+            'homeCourses',
             'homeCampaign'
         ));
     }
