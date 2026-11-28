@@ -109,6 +109,17 @@ class HomeController extends Controller
         ));
     }
 
+    /** All health packages (View All Packages on the home page). */
+    public function healthPackages()
+    {
+        $packages = \App\Models\HealthPackage::active()->ordered()->get();
+        if ($packages->isEmpty()) {
+            $packages = \App\Models\HealthPackage::demoPackages();
+        }
+
+        return view('frontend.health-packages', compact('packages'));
+    }
+
     public function filterDoctors(Request $request)
     {
         $query = Doctor::with(['user', 'speciality', 'area'])

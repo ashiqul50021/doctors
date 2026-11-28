@@ -887,52 +887,7 @@
 @unless($doctorsView)
     <!-- Health Packages Section -->
     @php
-        $packagesToDisplay = (isset($healthPackages) && $healthPackages->count() > 0) ? $healthPackages : collect([
-            (object)[
-                'is_featured' => false,
-                'icon' => 'fas fa-heartbeat',
-                'badge_label' => 'BASIC CHECKUP',
-                'title' => 'Basic Health Checkup',
-                'test_count' => 15,
-                'features' => ['CBC Test', 'Blood Sugar Test', 'Lipid Profile', 'Doctor Consultation'],
-                'price' => 1500,
-                'price_label' => 'Per Package',
-                'link' => route('ecommerce.products')
-            ],
-            (object)[
-                'is_featured' => true,
-                'icon' => 'fas fa-shield-alt',
-                'badge_label' => 'RECOMMENDED',
-                'title' => 'Comprehensive Health',
-                'test_count' => 35,
-                'features' => ['Full Body Checkup', 'ECG & X-Ray', 'Kidney & Liver Function', 'Free Follow-up'],
-                'price' => 3500,
-                'price_label' => 'Per Package',
-                'link' => route('ecommerce.products')
-            ],
-            (object)[
-                'is_featured' => false,
-                'icon' => 'fas fa-user-md',
-                'badge_label' => 'SENIOR CARE',
-                'title' => 'Senior Citizen Package',
-                'test_count' => 45,
-                'features' => ['Complete Blood Profile', 'Cardiac Checkup', 'Bone Density Test', 'Specialist Advice'],
-                'price' => 4800,
-                'price_label' => 'Per Package',
-                'link' => route('ecommerce.products')
-            ],
-            (object)[
-                'is_featured' => false,
-                'icon' => 'fas fa-female',
-                'badge_label' => 'WOMEN CARE',
-                'title' => 'Women Wellness Check',
-                'test_count' => 25,
-                'features' => ['Thyroid Profile', 'Vitamin D3 & B12', 'Gynaecology Consultation', 'USG Screening'],
-                'price' => 2900,
-                'price_label' => 'Per Package',
-                'link' => route('ecommerce.products')
-            ]
-        ]);
+        $packagesToDisplay = (isset($healthPackages) && $healthPackages->count() > 0) ? $healthPackages : \App\Models\HealthPackage::demoPackages();
     @endphp
 
     <section class="section section-health-packages py-4" style="background-color: transparent;">
@@ -947,38 +902,14 @@
             <div class="row g-3 justify-content-center">
                 @foreach($packagesToDisplay->take(4) as $package)
                 <div class="col-lg-3 col-md-6 mb-3 {{ $loop->index >= 2 ? 'd-none d-lg-block' : '' }}">
-                    <div class="health-package-card {{ $package->is_featured ? 'featured' : '' }}">
-                        @if($package->is_featured)
-                            <div class="featured-ribbon">Most Popular</div>
-                        @endif
-                        <div class="package-icon">
-                            <i class="{{ $package->icon }}"></i>
-                        </div>
-                        <div class="package-badge">{{ $package->badge_label }}</div>
-                        <h4 class="package-title">{{ $package->title }}</h4>
-                        <p class="package-tests"><i class="fas fa-vial"></i> {{ $package->test_count }}+ Tests Included</p>
-                        @if(is_array($package->features) && count($package->features) > 0)
-                        <ul class="package-features">
-                            @foreach($package->features as $feature)
-                                <li><i class="fas fa-check"></i> {{ $feature }}</li>
-                            @endforeach
-                        </ul>
-                        @endif
-                        <div class="package-price">
-                            <span class="price">৳{{ number_format($package->price, 0) }}</span>
-                            <span class="period">{{ $package->price_label }}</span>
-                        </div>
-                        <a href="{{ $package->link ?? route('ecommerce.products') }}" class="btn-package">
-                            Book Now <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
+                    @include('frontend.partials.health-package-card', ['package' => $package])
                 </div>
                 @endforeach
             </div>
 
             <!-- View All Button -->
             <div class="text-center mt-4">
-                <a href="{{ route('ecommerce.products') }}" class="btn-view-all-arrow">
+                <a href="{{ route('health-packages') }}" class="btn-view-all-arrow">
                     View All Packages <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
@@ -3363,186 +3294,7 @@
         /* =====================================
                                                                                                HEALTH PACKAGES SECTION
                                                                                             ===================================== */
-        /* Health Package Card */
-        .health-package-card {
-            background: #fff;
-            border-radius: 0;
-            padding: 15px 12px;
-            text-align: center;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-            transition: all 0.3s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            border: 1px solid #f0f0f0;
-        }
-
-        .health-package-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 35px rgba(29, 78, 216, 0.12);
-            border-color: #1D4ED8;
-        }
-
-        .health-package-card.featured {
-            border: 1.5px solid #1D4ED8;
-            transform: none;
-        }
-
-        .health-package-card.featured:hover {
-            transform: translateY(-5px);
-        }
-
-        .featured-ribbon {
-            position: absolute;
-            top: 10px;
-            right: -30px;
-            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
-            color: #fff;
-            padding: 3px 30px;
-            font-size: 9px;
-            font-weight: 600;
-            transform: rotate(45deg);
-            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.3);
-        }
-
-        .package-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 10px;
-        }
-
-        .package-icon i {
-            font-size: 20px;
-            color: #1D4ED8;
-        }
-
-        .package-badge {
-            display: inline-block;
-            background: #EEF2FF;
-            color: #1D4ED8;
-            padding: 3px 10px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-            margin-left: auto;
-            margin-right: auto;
-            width: fit-content;
-        }
-
-        .package-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 4px;
-        }
-
-        .package-tests {
-            color: #6b7280;
-            font-size: 11px;
-            margin-bottom: 10px;
-        }
-
-        .package-tests i {
-            color: #1D4ED8;
-            margin-right: 4px;
-        }
-
-        .package-features {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 10px 0;
-            text-align: left;
-        }
-
-        .package-features li {
-            padding: 4px 0;
-            font-size: 11px;
-            color: #4b5563;
-            border-bottom: 1px solid #f3f4f6;
-        }
-
-        .package-features li:last-child {
-            border-bottom: none;
-        }
-
-        .package-features li i {
-            color: #10b981;
-            margin-right: 6px;
-            font-size: 11px;
-        }
-
-        .package-price {
-            margin: auto 0 10px 0;
-            padding-top: 8px;
-        }
-
-        .package-price .price {
-            font-size: 20px;
-            font-weight: 700;
-            color: #1D4ED8;
-        }
-
-        .package-price .period {
-            display: block;
-            font-size: 11px;
-            color: #9ca3af;
-            margin-top: 1px;
-        }
-
-        .btn-package {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 600;
-            border-radius: 4px;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            width: 100%;
-        }
-
-        .btn-package {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 12px 20px;
-            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
-            color: #fff;
-            font-size: 14px;
-            font-weight: 600;
-            border-radius: 10px;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-
-        .btn-package:hover {
-            color: #fff;
-            box-shadow: 0 5px 20px rgba(29, 78, 216, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .btn-package i {
-            transition: transform 0.3s ease;
-        }
-
-        .btn-package:hover i {
-            transform: translateX(5px);
-        }
+        @include('frontend.partials.health-package-styles')
 
         /* Responsive */
         @media (max-width: 768px) {

@@ -123,6 +123,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::get('/api/areas/{district}', function (App\Models\District $district) {
     return response()->json($district->areas()->orderBy('name')->get());
 })->name('api.areas');
+Route::get('/health-packages', [App\Http\Controllers\HomeController::class, 'healthPackages'])->name('health-packages');
 Route::get('/api/doctors/filter', [App\Http\Controllers\HomeController::class, 'filterDoctors'])->name('api.doctors.filter');
 
 /*
