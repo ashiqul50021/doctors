@@ -126,20 +126,19 @@
                         </div>
                     </div>
 
-                    <!-- Instructor -->
-                    <div class="course-description-box">
-                        <h3>Instructor</h3>
-                        <div class="d-flex align-items-start">
-                            <img src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
-                                class="rounded-circle mr-4" width="80" height="80" alt="Instructor">
-                            <div>
-                                <h5 class="mb-1"><a href="#">Dr. {{ $course->instructor->name ?? 'Sarah Wilson' }}</a></h5>
-                                <p class="text-muted mb-2">Senior Specialist</p>
-                                <p class="text-muted mb-0">Dr. {{ $course->instructor->name ?? 'Wilson' }} is a renowned
-                                    specialist with over 15 years of experience in medical education and patient care.</p>
+                    <!-- Instructor (only when a real, non-admin instructor is set) -->
+                    @if($course->instructor && $course->instructor->role !== 'admin')
+                        <div class="course-description-box">
+                            <h3>Instructor</h3>
+                            <div class="d-flex align-items-start">
+                                <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                    class="rounded-circle mr-4" width="80" height="80" alt="Instructor">
+                                <div>
+                                    <h5 class="mb-1">{{ $course->instructor->name }}</h5>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @endif
 
                 </div>
 

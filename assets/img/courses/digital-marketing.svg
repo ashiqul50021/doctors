@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <circle cx="520" cy="60" r="110" fill="#ffffff" opacity="0.08"/>
+  <circle cx="60" cy="360" r="90" fill="#ffffff" opacity="0.08"/>
+  <!-- laptop -->
+  <rect x="150" y="90" width="300" height="180" rx="14" fill="#ffffff"/>
+  <rect x="165" y="105" width="270" height="150" rx="6" fill="#EEF2FF"/>
+  <rect x="120" y="270" width="360" height="22" rx="11" fill="#E0E7FF"/>
+  <!-- chart bars -->
+  <rect x="195" y="200" width="30" height="40" rx="4" fill="#93C5FD"/>
+  <rect x="240" y="175" width="30" height="65" rx="4" fill="#60A5FA"/>
+  <rect x="285" y="150" width="30" height="90" rx="4" fill="#3B82F6"/>
+  <rect x="330" y="125" width="30" height="115" rx="4" fill="#1D4ED8"/>
+  <polyline points="205,190 255,165 300,140 345,115 395,120" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="395" cy="120" r="8" fill="#F59E0B"/>
+  <text x="300" y="350" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#ffffff">Digital Marketing</text>
+</svg>
