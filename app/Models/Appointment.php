@@ -17,6 +17,42 @@ class Appointment extends Model
         'reports' => 'array',
     ];
 
+    protected static function booted(): void
+    {
+        // Online appointments join through our own consultation room (Agora), so the
+        // shareable link is always that page — set once the id is known.
+        static::created(function (Appointment $appointment) {
+            if ($appointment->type === 'online') {
+                $appointment->meeting_link = route('appointment.consultation', $appointment->id);
+                $appointment->saveQuietly();
+            }
+        });
+    }
+
+    /** Booked through SSLCommerz but the gateway has not confirmed the payment. */
+    public function awaitsGatewayPayment(): bool
+    {
+        return $this->payment_method === 'sslcommerz' && $this->payment_status !== 'paid';
+    }
+
+    /** Whether a patient may be called into / join this online consultation. */
+    public function isJoinable(): bool
+    {
+        return in_array($this->status, ['pending', 'confirmed'], true) && !$this->awaitsGatewayPayment();
+    }
+
+    /** Online-queue appointments still waiting to be seen (excludes unpaid SSLCommerz bookings). */
+    public function scopeInOnlineQueue($query)
+    {
+        return $query->where('type', 'online')
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where(function ($q) {
+                $q->where('payment_method', '!=', 'sslcommerz')
+                    ->orWhereNull('payment_method')
+                    ->orWhere('payment_status', 'paid');
+            });
+    }
+
     public function doctor()
     {
         return $this->belongsTo(Doctor::class);

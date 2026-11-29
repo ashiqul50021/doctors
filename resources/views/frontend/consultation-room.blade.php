@@ -23,8 +23,8 @@
     <!-- Toastr -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
-    <!-- Jitsi Meet External API -->
-    <script src="https://meet.jit.si/external_api.js"></script>
+    <!-- Agora RTC Web SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.9/AgoraRTC_N-production.js"></script>
 
     <style>
         :root {
@@ -209,15 +209,141 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        #jitsi-meet-container {
+        /* Agora Video Call */
+        #video-call-container {
             width: 100%;
             height: 100%;
-            border: none;
-            outline: none;
+            position: relative;
+            background: #070B18;
         }
 
-        /* Jitsi Loader Overlay */
-        .jitsi-loading-overlay {
+        .remote-video {
+            position: absolute;
+            inset: 0;
+            background: #070B18;
+        }
+
+        .remote-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 24px;
+            z-index: 1;
+        }
+
+        .remote-placeholder .avatar-ring {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: var(--bg-card-light);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #60A5FA;
+        }
+
+        .local-video {
+            position: absolute;
+            right: 16px;
+            bottom: 96px;
+            width: 220px;
+            aspect-ratio: 4 / 3;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #111A33;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 5;
+        }
+
+        .local-video .cam-off-label,
+        .remote-video .cam-off-label {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            gap: 6px;
+        }
+
+        .local-video.cam-off .cam-off-label { display: flex; }
+
+        .video-name-tag {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            font-size: 11.5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            z-index: 6;
+        }
+
+        .call-controls {
+            position: absolute;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 14px;
+            background: rgba(13, 22, 47, 0.85);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 40px;
+            z-index: 10;
+        }
+
+        .call-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: none;
+            font-size: 18px;
+            color: #fff;
+            background: var(--bg-card-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Keep notifications below the top bar so they never cover its buttons */
+        #toast-container.toast-top-center { top: 76px; }
+
+        .call-btn:hover { background: #2A3B66; }
+        .call-btn.off { background: #B91C1C; }
+        .call-btn.hangup { background: var(--brand-danger); }
+        .call-btn.hangup:hover { background: #DC2626; }
+
+        .network-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #CBD5E1;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            z-index: 10;
+            display: none;
+        }
+
+        @media (max-width: 576px) {
+            .local-video { width: 120px; bottom: 92px; right: 10px; }
+            .call-btn { width: 46px; height: 46px; font-size: 16px; }
+        }
+
+        /* Video Loader Overlay */
+        .video-loading-overlay {
             position: absolute;
             top: 0;
             left: 0;
@@ -232,7 +358,7 @@
             gap: 16px;
         }
 
-        .jitsi-loading-overlay .spinner-border {
+        .video-loading-overlay .spinner-border {
             width: 3rem;
             height: 3rem;
         }
@@ -744,7 +870,7 @@
                 </div>
             @endif
 
-            <div id="jitsiLoader" class="jitsi-loading-overlay" @if($isPatient && !$isServing) style="display:none;" @endif>
+            <div id="videoLoader" class="video-loading-overlay" @if($isPatient && !$isServing) style="display:none;" @endif>
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Connecting...</span>
                 </div>
@@ -752,8 +878,36 @@
                 <p class="text-muted small mb-0">Please allow camera and microphone permissions in your browser.</p>
             </div>
 
-            <!-- Jitsi Meet Iframe Container -->
-            <div id="jitsi-meet-container" @if($isPatient && !$isServing) style="display:none;" @endif></div>
+            <!-- Agora Video Call -->
+            <div id="video-call-container" @if($isPatient && !$isServing) style="display:none;" @endif>
+                <div id="remoteVideo" class="remote-video"></div>
+                <div id="remotePlaceholder" class="remote-placeholder">
+                    <div class="avatar-ring"><i class="fas fa-user-md"></i></div>
+                    <h5 class="text-white fw-bold mb-0" id="remotePlaceholderTitle">
+                        {{ $isDoctor ? 'রোগীর জন্য অপেক্ষা করা হচ্ছে...' : 'ডাক্তারের জন্য অপেক্ষা করা হচ্ছে...' }}
+                    </h5>
+                    <p class="small mb-0" id="remotePlaceholderSub">অপর পক্ষ যুক্ত হলেই ভিডিও এখানে দেখা যাবে।</p>
+                </div>
+
+                <span class="network-badge" id="networkBadge"></span>
+
+                <div id="localVideo" class="local-video">
+                    <span class="cam-off-label"><i class="fas fa-video-slash"></i> ক্যামেরা বন্ধ</span>
+                    <span class="video-name-tag">আপনি</span>
+                </div>
+
+                <div class="call-controls">
+                    <button type="button" class="call-btn" id="micBtn" onclick="toggleMic()" title="Mute / Unmute">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="button" class="call-btn" id="camBtn" onclick="toggleCam()" title="Camera On / Off">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button type="button" class="call-btn hangup" onclick="hangUp()" title="End Call">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- Right Side Panel: Patient Profile & Prescription Pad -->
@@ -935,6 +1089,12 @@
 
             </div>
         </aside>
+        <script>
+            // On phones/tablets the panel overlays the video, so start it closed ("Notes" opens it).
+            if (window.matchMedia('(max-width: 991px)').matches) {
+                document.getElementById('medicalSidePanel').classList.add('collapsed');
+            }
+        </script>
     </main>
 
     <!-- SweetAlert2 & Toastr JS -->
@@ -943,13 +1103,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
     <script>
-        const domain = 'meet.jit.si';
-        const roomName = "{{ $roomName }}";
-        const displayName = {{ json_encode($displayName) }};
         const isPatient = {{ $isPatient ? 'true' : 'false' }};
         const shouldInitNow = {{ ($isServing || $isDoctor || $isAdmin) ? 'true' : 'false' }};
+        const tokenUrl = "{{ route('appointment.consultation.token', $appointment->id) }}";
+        const leaveUrl = "{{ $isDoctor ? route('doctors.dashboard') : route('patient.dashboard') }}";
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-        let jitsiApiInstance = null;
+        toastr.options = { positionClass: 'toast-top-center', timeOut: 3500 };
+
+        function updateStatusBadge(status) {
+            const badge = document.getElementById('apptStatusBadge');
+            if (!badge || !status) return;
+            badge.className = 'status-badge-inline status-' + status;
+            badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        let rtcClient = null;
+        let localAudioTrack = null;
+        let localVideoTrack = null;
+        let callStarted = false;
         let pollTimer = null;
         let statusAbortController = null;
 
@@ -972,64 +1144,181 @@
             }
         }
 
-        // 1. Initialize Jitsi Meet Embedded Session
-        function initJitsi() {
-            if (jitsiApiInstance) return;
+        // 1. Agora video call
+        async function fetchToken() {
+            const res = await fetch(tokenUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || 'ভিডিও কলের অনুমতি পাওয়া যায়নি।');
+            }
+            return data;
+        }
 
-            const options = {
-                roomName: roomName,
-                width: '100%',
-                height: '100%',
-                parentNode: document.querySelector('#jitsi-meet-container'),
-                userInfo: {
-                    displayName: displayName
-                },
-                configOverwrite: {
-                    startWithAudioMuted: false,
-                    startWithVideoMuted: false,
-                    prejoinPageEnabled: false,
-                    disableDeepLinking: true,
-                    enableWelcomePage: false,
-                    enableClosePage: false
-                },
-                interfaceConfigOverwrite: {
-                    SHOW_JITSI_WATERMARK: false,
-                    SHOW_WATERMARK_FOR_GUESTS: false,
-                    SHOW_BRAND_WATERMARK: false,
-                    SHOW_POWERED_BY: false,
-                    DEFAULT_BACKGROUND: '#070B18',
-                    TOOLBAR_BUTTONS: [
-                        'microphone', 'camera', 'desktop', 'chat', 'raisehand',
-                        'tileview', 'fullscreen', 'hangup', 'settings'
-                    ]
-                }
-            };
+        function showVideoError(title, detail) {
+            const loader = document.getElementById('videoLoader');
+            if (!loader) return;
+            loader.style.display = 'flex';
+            loader.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-warning fs-1 mb-2"></i>
+                <h5 class="text-white text-center px-3">${title}</h5>
+                <p class="text-muted small text-center px-3">${detail || ''}</p>
+                <button type="button" class="btn btn-sm btn-primary" onclick="location.reload()">
+                    <i class="fas fa-redo me-1"></i> আবার চেষ্টা করুন
+                </button>
+            `;
+        }
 
+        function setRemotePlaceholder(visible, title, sub) {
+            const box = document.getElementById('remotePlaceholder');
+            if (!box) return;
+            box.style.display = visible ? 'flex' : 'none';
+            if (title) document.getElementById('remotePlaceholderTitle').textContent = title;
+            if (sub !== undefined) document.getElementById('remotePlaceholderSub').textContent = sub;
+        }
+
+        async function createLocalTracks() {
+            // Prefer camera + mic; fall back to audio-only if the camera is missing or blocked.
             try {
-                jitsiApiInstance = new JitsiMeetExternalAPI(domain, options);
-
-                jitsiApiInstance.addEventListeners({
-                    videoConferenceJoined: function () {
-                        const loader = document.getElementById('jitsiLoader');
-                        if (loader) loader.style.display = 'none';
-                    },
-                    readyToClose: function () {
-                        // User clicked Jitsi red hangup button
-                        window.location.href = "{{ $isDoctor ? route('doctors.dashboard') : route('patient.dashboard') }}";
-                    }
-                });
+                [localAudioTrack, localVideoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks(
+                    { AEC: true, ANS: true },
+                    { encoderConfig: '480p_1' }
+                );
             } catch (err) {
-                console.error('Failed to init Jitsi Meet:', err);
-                const loader = document.getElementById('jitsiLoader');
-                if (loader) {
-                    loader.innerHTML = `
-                        <i class="fas fa-exclamation-triangle text-warning fs-1 mb-2"></i>
-                        <h5 class="text-white">Could not load video meeting engine</h5>
-                        <p class="text-muted small">You can still join via direct link below:</p>
-                        <a href="https://${domain}/${roomName}" target="_blank" class="btn btn-sm btn-primary">Open in New Tab</a>
-                    `;
+                console.warn('Camera unavailable, trying microphone only:', err);
+                localVideoTrack = null;
+                try {
+                    localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true });
+                    toastr.warning('ক্যামেরা চালু করা যায়নি, শুধু অডিও দিয়ে কল চলবে।');
+                } catch (micErr) {
+                    throw new Error('ক্যামেরা ও মাইক্রোফোনের অনুমতি দিন (ব্রাউজারের অ্যাড্রেস বারের পাশের আইকনে ক্লিক করে)।');
                 }
             }
+
+            if (localVideoTrack) {
+                localVideoTrack.play('localVideo', { mirror: true });
+            } else {
+                document.getElementById('localVideo').classList.add('cam-off');
+                const camBtn = document.getElementById('camBtn');
+                camBtn.classList.add('off');
+                camBtn.disabled = true;
+            }
+        }
+
+        async function startVideoCall() {
+            if (callStarted) return;
+            callStarted = true;
+
+            if (typeof AgoraRTC === 'undefined') {
+                showVideoError('ভিডিও কল লোড করা যায়নি', 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+                return;
+            }
+
+            AgoraRTC.setLogLevel(3); // warnings and errors only
+            rtcClient = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+
+            rtcClient.on('user-published', async (user, mediaType) => {
+                await rtcClient.subscribe(user, mediaType);
+                if (mediaType === 'video') {
+                    setRemotePlaceholder(false);
+                    user.videoTrack.play('remoteVideo', { fit: 'contain' });
+                }
+                if (mediaType === 'audio') {
+                    user.audioTrack.play();
+                }
+            });
+
+            rtcClient.on('user-unpublished', (user, mediaType) => {
+                if (mediaType === 'video') {
+                    setRemotePlaceholder(true, 'অপর পক্ষ ক্যামেরা বন্ধ রেখেছেন', '');
+                }
+            });
+
+            rtcClient.on('user-joined', () => {
+                toastr.info('অপর পক্ষ কলে যুক্ত হয়েছেন।');
+                setRemotePlaceholder(true, 'সংযোগ হচ্ছে...', '');
+            });
+
+            rtcClient.on('user-left', () => {
+                setRemotePlaceholder(true, 'অপর পক্ষ কল থেকে বের হয়ে গেছেন', 'তারা আবার যুক্ত হলে ভিডিও এখানে দেখা যাবে।');
+            });
+
+            rtcClient.on('network-quality', (stats) => {
+                const q = Math.max(stats.uplinkNetworkQuality, stats.downlinkNetworkQuality);
+                const badge = document.getElementById('networkBadge');
+                if (!badge) return;
+                // 0 unknown, 1-2 good, 3-4 weak, 5-6 very poor / down
+                if (q >= 3) {
+                    badge.style.display = 'inline-block';
+                    badge.innerHTML = q >= 5
+                        ? '<i class="fas fa-wifi text-danger me-1"></i> ইন্টারনেট খুব দুর্বল'
+                        : '<i class="fas fa-wifi text-warning me-1"></i> ইন্টারনেট দুর্বল';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+
+            // Renew the token before it expires so long consultations don't drop.
+            rtcClient.on('token-privilege-will-expire', async () => {
+                try {
+                    const fresh = await fetchToken();
+                    await rtcClient.renewToken(fresh.token);
+                } catch (err) {
+                    console.error('Token renewal failed:', err);
+                }
+            });
+
+            try {
+                const creds = await fetchToken();
+                await rtcClient.join(creds.app_id, creds.channel, creds.token, creds.uid);
+                await createLocalTracks();
+                const tracks = [localAudioTrack, localVideoTrack].filter(Boolean);
+                if (tracks.length) await rtcClient.publish(tracks);
+
+                const loader = document.getElementById('videoLoader');
+                if (loader) loader.style.display = 'none';
+            } catch (err) {
+                console.error('Video call failed to start:', err);
+                callStarted = false;
+                await leaveCall();
+                showVideoError('ভিডিও কল শুরু করা যায়নি', err.message);
+            }
+        }
+
+        async function leaveCall() {
+            try {
+                if (localAudioTrack) { localAudioTrack.close(); localAudioTrack = null; }
+                if (localVideoTrack) { localVideoTrack.close(); localVideoTrack = null; }
+                if (rtcClient) { await rtcClient.leave(); }
+            } catch (e) {
+                console.warn('Leave error:', e);
+            }
+        }
+
+        async function toggleMic() {
+            if (!localAudioTrack) return;
+            const enable = !localAudioTrack.enabled;
+            await localAudioTrack.setEnabled(enable);
+            const btn = document.getElementById('micBtn');
+            btn.classList.toggle('off', !enable);
+            btn.innerHTML = enable ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+        }
+
+        async function toggleCam() {
+            if (!localVideoTrack) return;
+            const enable = !localVideoTrack.enabled;
+            await localVideoTrack.setEnabled(enable);
+            const btn = document.getElementById('camBtn');
+            btn.classList.toggle('off', !enable);
+            btn.innerHTML = enable ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+            document.getElementById('localVideo').classList.toggle('cam-off', !enable);
+        }
+
+        async function hangUp() {
+            await leaveCall();
+            window.location.href = leaveUrl;
         }
 
         // 2. Poll Waiting Room Status for Patient
@@ -1044,6 +1333,7 @@
             })
                 .then(res => res.json())
                 .then(data => {
+                    updateStatusBadge(data.status);
                     if (data.is_serving) {
                         if (pollTimer) clearInterval(pollTimer);
                         playChime();
@@ -1052,13 +1342,13 @@
                         const waitingOverlay = document.getElementById('waitingRoomStage');
                         if (waitingOverlay) waitingOverlay.style.display = 'none';
 
-                        const loader = document.getElementById('jitsiLoader');
+                        const loader = document.getElementById('videoLoader');
                         if (loader) loader.style.display = 'flex';
 
-                        const container = document.getElementById('jitsi-meet-container');
+                        const container = document.getElementById('video-call-container');
                         if (container) container.style.display = 'block';
 
-                        initJitsi();
+                        startVideoCall();
                     } else {
                         const sTokenEl = document.getElementById('currentServingToken');
                         if (sTokenEl && data.serving_token) {
@@ -1083,7 +1373,7 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             if (shouldInitNow) {
-                initJitsi();
+                startVideoCall();
             } else if (isPatient) {
                 pollTimer = setInterval(pollQueueStatus, 4000);
             }
@@ -1093,6 +1383,10 @@
         window.addEventListener('beforeunload', function () {
             if (pollTimer) clearInterval(pollTimer);
             if (statusAbortController) statusAbortController.abort();
+            // Release camera/mic and leave the channel so the other side sees us go.
+            if (localAudioTrack) localAudioTrack.close();
+            if (localVideoTrack) localVideoTrack.close();
+            if (rtcClient) rtcClient.leave();
         });
 
         // 2. Toggle Side Panel

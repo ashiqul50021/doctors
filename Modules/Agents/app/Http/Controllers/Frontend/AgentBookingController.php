@@ -163,17 +163,10 @@ class AgentBookingController extends Controller
                 ]);
             }
 
-            $meetingLink = null;
+            $meetingLink = null; // set by Appointment::created for online bookings
             $tokenNumber = null;
 
-            if ($request->type === 'online') {
-                $videoService = new \App\Services\VideoCallService();
-                $meetingLink = $videoService->createMeeting(
-                    $doctor->user->name,
-                    $request->appointment_date,
-                    $request->appointment_time
-                );
-            } else {
+            if ($request->type !== 'online') {
                 $count = Appointment::where('doctor_id', $doctorId)
                     ->where('appointment_date', $request->appointment_date)
                     ->where('type', 'offline')

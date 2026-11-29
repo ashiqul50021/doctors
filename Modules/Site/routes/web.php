@@ -23,7 +23,8 @@ Route::middleware(['auth'])->group(function () {
 
     // In-App Live Video Consultation Room & Online Waiting Room
     Route::get('/consultation/{appointment_id}', [\App\Http\Controllers\ConsultationController::class, 'room'])->name('appointment.consultation');
-    Route::get('/consultation/{appointment_id}/status', [\App\Http\Controllers\ConsultationController::class, 'checkStatus'])->name('appointment.consultation.status');
+    Route::post('/consultation/{appointment_id}/token', [\App\Http\Controllers\ConsultationController::class, 'token'])->name('appointment.consultation.token');
+    Route::get('/consultation/{appointment_id}/status',[\App\Http\Controllers\ConsultationController::class, 'checkStatus'])->name('appointment.consultation.status');
     Route::post('/consultation/{appointment_id}/call-next', [\App\Http\Controllers\ConsultationController::class, 'callNextOnline'])->name('appointment.consultation.call_next');
     Route::post('/consultation/{appointment_id}/complete', [\App\Http\Controllers\ConsultationController::class, 'complete'])->name('appointment.consultation.complete');
 });

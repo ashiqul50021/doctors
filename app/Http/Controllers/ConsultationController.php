@@ -29,10 +29,21 @@ class ConsultationController extends Controller
             return redirect()->route('home')->with('error', 'You are not authorized to access this consultation room.');
         }
 
+        // Patients can't enter a consultation whose SSLCommerz payment never went through, or that was cancelled.
+        if ($isPatient && !$isDoctor && !$isAdmin) {
+            if ($appointment->awaitsGatewayPayment()) {
+                return redirect()->route('patient.dashboard')->with('error', 'এই অ্যাপয়েন্টমেন্টের পেমেন্ট সম্পন্ন হয়নি, তাই ভিডিও কনসালটেশনে যুক্ত হওয়া যাবে না।');
+            }
+            if ($appointment->status === 'cancelled') {
+                return redirect()->route('patient.dashboard')->with('error', 'এই অ্যাপয়েন্টমেন্টটি বাতিল করা হয়েছে।');
+            }
+        }
+
         // If doctor entered, set active online serving appointment in cache and confirm if pending
         if ($isDoctor) {
-            Cache::put("doctor_{$appointment->doctor_id}_online_serving_appt_id", $appointment->id, now()->endOfDay());
-            if ($appointment->status === 'pending') {
+            // Stored as a string: the patient-side checks compare with (string) $appointment->id.
+            Cache::put("doctor_{$appointment->doctor_id}_online_serving_appt_id", (string) $appointment->id, now()->endOfDay());
+            if ($appointment->status === 'pending' && $appointment->isJoinable()) {
                 $appointment->status = 'confirmed';
                 $appointment->save();
             }
@@ -51,26 +62,15 @@ class ConsultationController extends Controller
         if ($isPatient && !$isServing) {
             $aheadCount = Appointment::where('doctor_id', $appointment->doctor_id)
                 ->whereDate('appointment_date', $appointment->appointment_date)
-                ->where('type', 'online')
-                ->whereIn('status', ['pending', 'confirmed'])
+                ->inOnlineQueue()
                 ->where('id', '<', $appointment->id)
                 ->when($servingApptId, fn($q) => $q->where('id', '>', $servingApptId))
                 ->count();
         }
 
-        $videoService = new VideoCallService();
-
-        // Older / imported online appointments may have no room yet: create one instead of failing.
-        if (!$appointment->meeting_link) {
-            $appointment->meeting_link = $videoService->createMeeting(
-                $appointment->doctor->user->name ?? 'Doctor',
-                \Carbon\Carbon::parse($appointment->appointment_date)->format('Y-m-d'),
-                \Carbon\Carbon::parse($appointment->appointment_time ?? '00:00')->format('H:i'),
-                $appointment->id
-            );
-            $appointment->save();
+        if (!(new VideoCallService())->isReady()) {
+            return back()->with('error', 'Video consultation is not configured yet. Please contact support.');
         }
-        $roomName = $videoService->getRoomName($appointment->meeting_link);
 
         $displayName = $isDoctor
             ? ('Dr. ' . ($appointment->doctor->user->name ?? 'Doctor'))
@@ -83,8 +83,7 @@ class ConsultationController extends Controller
         if ($isDoctor) {
             $nextOnlineAppt = Appointment::where('doctor_id', $appointment->doctor_id)
                 ->whereDate('appointment_date', $appointment->appointment_date)
-                ->where('type', 'online')
-                ->whereIn('status', ['pending', 'confirmed'])
+                ->inOnlineQueue()
                 ->where('id', '!=', $appointment->id)
                 ->orderBy('id', 'asc')
                 ->first();
@@ -95,7 +94,6 @@ class ConsultationController extends Controller
             'isDoctor',
             'isPatient',
             'isAdmin',
-            'roomName',
             'displayName',
             'prescription',
             'isServing',
@@ -103,6 +101,51 @@ class ConsultationController extends Controller
             'aheadCount',
             'nextOnlineAppt'
         ));
+    }
+
+    /**
+     * Issue a short-lived Agora token so a participant can join this appointment's video channel.
+     * Patients only get one once the doctor has called them and the appointment is payable/active.
+     */
+    public function token($id)
+    {
+        $appointment = Appointment::findOrFail($id);
+        $user = Auth::user();
+
+        $isDoctor = ($user->doctor && $user->doctor->id === $appointment->doctor_id);
+        $isPatient = ($user->patient && $user->patient->id === $appointment->patient_id);
+        $isAdmin = ($user->role === 'admin' || (bool) $user->is_admin);
+
+        if (!$isDoctor && !$isPatient && !$isAdmin) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 403);
+        }
+
+        if ($isPatient && !$isDoctor && !$isAdmin) {
+            if (!$appointment->isJoinable()) {
+                return response()->json(['success' => false, 'message' => 'এই অ্যাপয়েন্টমেন্টে এখন ভিডিও কলে যুক্ত হওয়া যাবে না।'], 403);
+            }
+            $servingApptId = Cache::get("doctor_{$appointment->doctor_id}_online_serving_appt_id");
+            if ($servingApptId !== (string) $appointment->id) {
+                return response()->json(['success' => false, 'message' => 'ডাক্তার এখনো আপনাকে কল করেননি।'], 403);
+            }
+        }
+
+        $videoService = new VideoCallService();
+        if (!$videoService->isReady()) {
+            return response()->json(['success' => false, 'message' => 'Video service is not configured.'], 503);
+        }
+
+        $channel = $videoService->channelFor($appointment);
+        $issued = $videoService->tokenFor($channel, (int) $user->id);
+
+        return response()->json([
+            'success' => true,
+            'app_id' => $videoService->appId(),
+            'channel' => $channel,
+            'uid' => (int) $user->id,
+            'token' => $issued['token'],
+            'expires_in' => $issued['expires_in'],
+        ]);
     }
 
     /**
@@ -119,8 +162,7 @@ class ConsultationController extends Controller
 
         $aheadCount = Appointment::where('doctor_id', $appointment->doctor_id)
             ->whereDate('appointment_date', $appointment->appointment_date)
-            ->where('type', 'online')
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->inOnlineQueue()
             ->where('id', '<', $appointment->id)
             ->when($servingApptId, fn($q) => $q->where('id', '>', $servingApptId))
             ->count();
@@ -156,8 +198,7 @@ class ConsultationController extends Controller
 
         $nextAppt = Appointment::where('doctor_id', $appointment->doctor_id)
             ->whereDate('appointment_date', $appointment->appointment_date)
-            ->where('type', 'online')
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->inOnlineQueue()
             ->where('id', '!=', $appointment->id)
             ->orderBy('id', 'asc')
             ->first();
