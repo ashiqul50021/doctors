@@ -360,16 +360,10 @@ class BookingController extends Controller
     {
         $user = $this->findOrCreatePatientUser($request);
 
-        $meeting_link = null;
+        $meeting_link = null; // set by Appointment::created for online bookings
         $token_number = null;
 
         if ($booking['type'] === 'online') {
-            $videoService = new \App\Services\VideoCallService();
-            $meeting_link = $videoService->createMeeting(
-                $doctor->user->name ?? 'Doctor',
-                $booking['date'],
-                $booking['time']
-            );
             $count = Appointment::where('doctor_id', $booking['doctor_id'])
                 ->where('appointment_date', $booking['date'])
                 ->where('type', 'online')
@@ -506,7 +500,7 @@ class BookingController extends Controller
 
         $flashData = [
             'appointment_id' => $appointment->id,
-            'meeting_link' => $meeting_link,
+            'meeting_link' => $appointment->meeting_link,
             'token_number' => $token_number,
             'type' => $booking['type'],
             'doctor_name' => $doctor->user->name ?? 'Doctor',
