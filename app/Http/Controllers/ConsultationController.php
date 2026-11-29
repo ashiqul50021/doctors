@@ -59,8 +59,16 @@ class ConsultationController extends Controller
         }
 
         $videoService = new VideoCallService();
-        if (!$videoService->isReady() || !$appointment->meeting_link) {
-            return back()->with('error', 'Meeting link is not available. Please contact support.');
+
+        // Older / imported online appointments may have no room yet: create one instead of failing.
+        if (!$appointment->meeting_link) {
+            $appointment->meeting_link = $videoService->createMeeting(
+                $appointment->doctor->user->name ?? 'Doctor',
+                \Carbon\Carbon::parse($appointment->appointment_date)->format('Y-m-d'),
+                \Carbon\Carbon::parse($appointment->appointment_time ?? '00:00')->format('H:i'),
+                $appointment->id
+            );
+            $appointment->save();
         }
         $roomName = $videoService->getRoomName($appointment->meeting_link);
 
