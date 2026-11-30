@@ -73,7 +73,7 @@ class ConsultationController extends Controller
         }
 
         $displayName = $isDoctor
-            ? ('Dr. ' . ($appointment->doctor->user->name ?? 'Doctor'))
+            ? (preg_match('/\bdr\.?\s/i', $appointment->doctor->user->name ?? '') ? $appointment->doctor->user->name : 'Dr. ' . ($appointment->doctor->user->name ?? 'Doctor'))
             : ($appointment->patient->user->name ?? $user->name ?? 'Patient');
 
         $prescription = Prescription::with('items')->where('appointment_id', $appointment->id)->first();

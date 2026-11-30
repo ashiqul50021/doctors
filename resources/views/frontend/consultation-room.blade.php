@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Live Video Consultation - {{ $isDoctor ? ($appointment->patient->user->name ?? 'Patient') : ('Dr. ' . ($appointment->doctor->user->name ?? 'Doctor')) }} | abcsheba</title>
+    @php
+        $roomDoctorRaw = $appointment->doctor?->user?->name ?? 'Doctor';
+        $roomDoctorName = preg_match('/\bdr\.?\s/i', $roomDoctorRaw) ? $roomDoctorRaw : 'Dr. ' . $roomDoctorRaw;
+    @endphp
+    <title>Live Video Consultation - {{ $isDoctor ? ($appointment->patient->user->name ?? 'Patient') : $roomDoctorName }} | abcsheba</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.png') }}">
@@ -51,6 +55,7 @@
             background-color: var(--bg-dark);
             color: var(--text-light);
             height: 100vh;
+            height: 100dvh; /* visible height only (mobile browser bars excluded) */
             width: 100vw;
             overflow: hidden;
             display: flex;
@@ -340,6 +345,47 @@
         @media (max-width: 576px) {
             .local-video { width: 120px; bottom: 92px; right: 10px; }
             .call-btn { width: 46px; height: 46px; font-size: 16px; }
+        }
+
+        /* Phones: video ends above a fixed control strip so End Call is always visible */
+        @media (max-width: 767.98px) {
+            .remote-video,
+            .remote-placeholder {
+                bottom: calc(78px + env(safe-area-inset-bottom));
+            }
+            .call-controls {
+                bottom: calc(12px + env(safe-area-inset-bottom));
+                padding: 6px 14px;
+                gap: 12px;
+            }
+            .local-video {
+                width: 104px;
+                bottom: calc(90px + env(safe-area-inset-bottom));
+                right: 8px;
+            }
+            .consult-topbar {
+                height: 54px;
+                padding: 0 10px;
+                gap: 8px;
+            }
+            .brand-logo-badge { font-size: 15px; }
+            .live-pill { padding: 3px 8px; font-size: 10.5px; }
+            .topbar-left { gap: 8px; flex-shrink: 0; }
+            .topbar-right {
+                gap: 6px;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                scrollbar-width: none;
+            }
+            .topbar-right::-webkit-scrollbar { display: none; }
+            .topbar-right form { flex-shrink: 0; }
+            .btn-consult-action {
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+            #toast-container.toast-top-center { top: 62px; }
         }
 
         /* Video Loader Overlay */
@@ -820,7 +866,7 @@
                             <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
                                  alt="Doctor Avatar" class="doctor-avatar-circle">
                             <div>
-                                <h5 class="mb-1 text-white fw-bold">Dr. {{ $appointment->doctor?->user?->name ?? 'Doctor' }}</h5>
+                                <h5 class="mb-1 text-white fw-bold">{{ $roomDoctorName }}</h5>
                                 <span class="badge bg-primary-subtle text-primary">{{ $appointment->doctor?->speciality?->name ?? 'Specialist' }}</span>
                             </div>
                         </div>
@@ -986,7 +1032,7 @@
                             <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
                                  alt="Doctor Avatar" 
                                  class="summary-avatar">
-                            <h4 class="summary-name">Dr. {{ $appointment->doctor?->user?->name ?? 'Doctor' }}</h4>
+                            <h4 class="summary-name">{{ $roomDoctorName }}</h4>
                             <p class="summary-sub text-primary fw-semibold">{{ $appointment->doctor?->speciality?->name ?? 'Specialist' }}</p>
 
                             <div class="badge-grid">
