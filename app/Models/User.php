@@ -22,8 +22,21 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'password_is_default',
         'role',
     ];
+
+    protected static function booted(): void
+    {
+        // Choosing a new password (change password, reset link, signup) means it is no longer the
+        // default mobile-number password. Code that sets the default sets the flag itself.
+        static::saving(function (User $user) {
+            if ($user->isDirty('password') && !$user->isDirty('password_is_default')
+                && \Illuminate\Support\Facades\Schema::hasColumn('users', 'password_is_default')) {
+                $user->password_is_default = false;
+            }
+        });
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -45,6 +58,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'password_is_default' => 'boolean',
             'last_seen_at' => 'datetime',
         ];
     }

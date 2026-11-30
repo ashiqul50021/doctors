@@ -28,6 +28,7 @@
                                 <th>Phone</th>
                                 <th>Address</th>
                                 <th>Joined</th>
+                                <th>Password</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -38,10 +39,11 @@
                                 <td>{{ $buyer->phone }}</td>
                                 <td>{{ $buyer->address ?: '-' }}</td>
                                 <td>{{ $buyer->created_at->format('d/m/Y') }}</td>
+                                <td class="text-nowrap">@include('admin.partials.password-status-cell', ['user' => $buyer->user])</td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">No buyers found.</td>
+                                <td colspan="6" class="text-center text-muted py-4">No buyers found.</td>
                             </tr>
                             @endforelse
                         </tbody>

@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    /** Set by findOrCreatePatientUser(): true when this booking created the patient's account. */
+    private bool $accountWasCreated = false;
+
     /** Length of one appointment slot, in minutes. */
     private const SLOT_MINUTES = 20;
 
@@ -299,43 +302,31 @@ class BookingController extends Controller
                 $name = 'Guest Patient';
             }
 
-            $rawPhone = preg_replace('/[^0-9]/', '', $request->input('phone', ''));
+            $rawPhone = \App\Support\AutoAccount::normalizePhone($request->input('phone', ''));
             $email = $request->input('email');
 
-            // 1. Try finding by provided email
-            if (!empty($email)) {
+            // 1. Existing patient with this mobile number -> book under that account
+            if (!empty($rawPhone)) {
+                $user = \App\Support\AutoAccount::findPatientByPhone($rawPhone)?->user;
+            }
+
+            // 2. Existing account with this email
+            if (!$user && !empty($email)) {
                 $user = User::where('email', $email)->first();
             }
 
-            // 2. Try finding existing patient by phone
-            if (!$user && !empty($rawPhone)) {
-                $existingPatient = Patient::where('phone', $rawPhone)->latest()->first();
-                if ($existingPatient && $existingPatient->user) {
-                    $user = $existingPatient->user;
-                }
+            if ($user) {
+                // The appointment is added to that account, but we never log a guest into an
+                // existing account: knowing someone's phone/email must not open their records.
+                $this->accountWasCreated = false;
+            } else {
+                // 3. New guest: create the account automatically, password = mobile number
+                $user = \App\Support\AutoAccount::createPatientUser($name, $rawPhone, $email, 'patient');
+                $this->accountWasCreated = true;
+
+                // Brand-new account: log in so chat / video work right away
+                Auth::login($user);
             }
-
-            // 3. Create new user if not found
-            if (!$user) {
-                $emailToUse = !empty($email) ? $email : 'patient_' . ($rawPhone ?: Str::random(8)) . '@abcsheba.com';
-                
-                // Ensure unique email
-                if (User::where('email', $emailToUse)->exists()) {
-                    $emailToUse = 'patient_' . ($rawPhone ?: Str::random(6)) . '_' . time() . '@abcsheba.com';
-                }
-
-                $passwordToSet = !empty($rawPhone) ? $rawPhone : Str::random(12);
-
-                $user = User::create([
-                    'name' => $name,
-                    'email' => $emailToUse,
-                    'password' => Hash::make($passwordToSet),
-                    'role' => 'patient',
-                ]);
-            }
-
-            // Auto-login so subsequent bookings and chat work seamlessly
-            Auth::login($user);
         }
 
         // Ensure user has patient profile
@@ -514,6 +505,8 @@ class BookingController extends Controller
             'sender_number' => $appointment->sender_number,
             'patient_name' => $user->name ?? $request->input('patient_name', 'Patient'),
             'patient_phone' => $request->input('phone', optional($user->patient)->phone),
+            'new_account' => $this->accountWasCreated,
+            'login_phone' => \App\Support\AutoAccount::normalizePhone($request->input('phone', optional($user->patient)->phone)),
             'clinic_name' => $doctor->clinic_name ?? 'Chamber',
             'clinic_address' => $doctor->clinic_address ?? '',
         ];

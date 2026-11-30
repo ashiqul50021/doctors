@@ -23,6 +23,11 @@
                     </div>
                 </div>
 
+                @include('frontend.partials.account-login-info', [
+                    'newAccount' => (bool) session('new_account'),
+                    'loginPhone' => session('login_phone'),
+                ])
+
                 <div class="card mt-4">
                     <div class="card-header">
                         <h4 class="card-title mb-0">Order Details</h4>

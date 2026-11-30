@@ -53,8 +53,35 @@ class AdminController extends Controller
 
     public function patients()
     {
-        $patients = Patient::with('user')->latest()->get();
+        $patients = Patient::with(['user', 'appointments'])->latest()->get();
         return view('admin.patient-list', compact('patients'));
+    }
+
+    /**
+     * Forgotten password: set it back to the user's mobile number (patient or buyer profile).
+     * Passwords are stored hashed and cannot be shown; after this reset the admin can tell the
+     * user "your password is your mobile number".
+     */
+    public function resetPasswordToPhone(\App\Models\User $user)
+    {
+        if (!in_array($user->role, ['patient', 'buyer'], true)) {
+            return back()->with('error', 'Only patient and buyer passwords can be reset here.');
+        }
+
+        $phone = \App\Support\AutoAccount::normalizePhone(
+            optional($user->patient)->phone ?: optional($user->buyerProfile)->phone
+        );
+        if (strlen($phone) < 10) {
+            return back()->with('error', 'No valid mobile number on this account, so the password was not changed.');
+        }
+
+        $user->password = $phone;
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'password_is_default')) {
+            $user->password_is_default = true;
+        }
+        $user->save();
+
+        return back()->with('success', "{$user->name}: password is now the mobile number {$phone}.");
     }
 
     public function appointments()

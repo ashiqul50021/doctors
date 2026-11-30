@@ -46,6 +46,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/doctors/{id}/reject', [App\Http\Controllers\AdminController::class, 'rejectDoctor'])->name('doctors.reject');
 
     Route::get('/patients', [App\Http\Controllers\AdminController::class, 'patients'])->name('patients');
+    Route::post('/users/{user}/reset-password-to-phone', [App\Http\Controllers\AdminController::class, 'resetPasswordToPhone'])->name('users.reset-password-to-phone');
     Route::get('/appointments', [App\Http\Controllers\AdminController::class, 'appointments'])->name('appointments');
     Route::get('/reviews', [App\Http\Controllers\AdminController::class, 'reviews'])->name('reviews');
     Route::get('/transactions', [App\Http\Controllers\AdminController::class, 'transactions'])->name('transactions');

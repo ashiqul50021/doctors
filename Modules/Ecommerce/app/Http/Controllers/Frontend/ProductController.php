@@ -625,17 +625,18 @@ class ProductController extends Controller
         if (auth()->check() && auth()->user()->role === 'patient') {
             $patient = auth()->user()->patient;
         } else {
-            $cleanPhone = preg_replace('/[^0-9]/', '', $request->phone);
-            $userEmail = $request->filled('email') ? $request->email : ('guest_' . $cleanPhone . '@abcsheba.com');
-
-            $customerUser = \App\Models\User::where('email', $userEmail)->first();
+            // Guest checkout: reuse the account that owns this mobile number (or email), otherwise
+            // create one automatically with the mobile number as password so the buyer can log in
+            // later to see the order history. The guest is never logged into an existing account.
+            $cleanPhone = \App\Support\AutoAccount::normalizePhone($request->phone);
+            $customerUser = \App\Support\AutoAccount::findPatientByPhone($cleanPhone)?->user;
+            if (!$customerUser && $request->filled('email')) {
+                $customerUser = \App\Models\User::where('email', $request->email)->first();
+            }
             if (!$customerUser) {
-                $customerUser = \App\Models\User::create([
-                    'name' => $request->name,
-                    'email' => $userEmail,
-                    'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(12)),
-                    'role' => 'patient',
-                ]);
+                $customerUser = \App\Support\AutoAccount::createPatientUser($request->name, $cleanPhone, $request->email, 'guest');
+                session()->flash('new_account', true);
+                session()->flash('login_phone', $cleanPhone);
             }
             $patient = Patient::where('user_id', $customerUser->id)->first();
             if (!$patient) {

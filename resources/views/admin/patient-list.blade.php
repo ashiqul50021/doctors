@@ -31,6 +31,7 @@
                                     <th>Phone</th>
                                     <th>Last Visit</th>
                                     <th class="text-end">Paid</th>
+                                    <th>Password</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,6 +52,7 @@
                                         <td>{{ $patient->phone ?? 'N/A' }}</td>
                                         <td>{{ $patient->appointments->isNotEmpty() ? $patient->appointments->max('appointment_date')->format('d/m/Y') : 'N/A' }}</td>
                                         <td class="text-end">৳{{ number_format($patient->appointments->sum('fee') ?? 0, 2) }}</td>
+                                        <td class="text-nowrap">@include('admin.partials.password-status-cell', ['user' => $patient->user])</td>
                                     </tr>
                                 @endforeach
                             </tbody>

@@ -328,7 +328,7 @@
                                 } else {
                                     $waLines[] = "ℹ️ চেম্বার রিসেপশনে পৌঁছে এই টোকেনটি দেখান।";
                                 }
-                                if ($patientPhone) {
+                                if ($patientPhone && session('new_account')) {
                                     $waLines[] = "🔐 *ভবিষ্যৎ লগইন তথ্য:* ইউজারনেম ও পাসওয়ার্ড হিসেবে আপনার মোবাইল নম্বর ({$patientPhone}) ব্যবহার করুন।";
                                 }
                                 $waLines[] = "🌐 https://abcsheba.com";
@@ -367,27 +367,10 @@
                             </div>
 
                             <!-- Patient Account & Login Info Box -->
-                            @if($patientPhone)
-                                <div class="card mb-4 border-0" style="background: #F8FAFC; border: 1px dashed #93C5FD !important; border-radius: 8px;">
-                                    <div class="card-body p-3 p-md-4">
-                                        <div class="d-flex align-items-start">
-                                            <span class="d-inline-flex align-items-center justify-content-center text-white rounded-circle me-3 flex-shrink-0" style="width: 36px; height: 36px; background: #1D4ED8; font-size: 16px;">
-                                                <i class="fas fa-user-lock"></i>
-                                            </span>
-                                            <div>
-                                                <h6 class="fw-bold mb-1" style="color: #1E293B;">রোগীর অ্যাকাউন্ট ও লগইন তথ্য</h6>
-                                                <p class="mb-2 text-muted small" style="line-height: 1.5;">
-                                                    পরবর্তীতে আপনার অ্যাপয়েন্টমেন্ট হিস্ট্রি, প্রেসক্রিপশন ও ভিডিও কল দেখতে লগইন করতে পারবেন:
-                                                </p>
-                                                <div class="d-flex flex-wrap gap-3 p-2 px-3 rounded" style="background: #EFF6FF; border: 1px solid #DBEAFE; font-size: 13px;">
-                                                    <div><span class="text-muted">লগইন আইডি / ফোন:</span> <strong style="color: #1D4ED8;">{{ $patientPhone }}</strong></div>
-                                                    <div><span class="text-muted">ডিফল্ট পাসওয়ার্ড:</span> <strong class="text-dark">{{ $patientPhone }}</strong></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
+                            @include('frontend.partials.account-login-info', [
+                                'newAccount' => (bool) session('new_account'),
+                                'loginPhone' => session('login_phone') ?: preg_replace('/[^0-9]/', '', $patientPhone),
+                            ])
 
                             <!-- Action Buttons -->
                             <div class="d-flex flex-wrap gap-2 justify-content-center action-buttons-wrap">
