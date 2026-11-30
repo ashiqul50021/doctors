@@ -155,8 +155,8 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="split-label">Email</label>
-                        <input type="email" class="form-control split-input" name="email" required
+                        <label class="split-label">Email <span class="text-muted fw-normal">(Optional)</span></label>
+                        <input type="email" class="form-control split-input" name="email"
                             value="{{ old('email') }}" placeholder="example@gmail.com">
                         @error('email') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
                     </div>

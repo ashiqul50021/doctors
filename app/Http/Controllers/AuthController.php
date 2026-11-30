@@ -170,14 +170,35 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => ['required', 'string', 'max:15'], // Add mobile to User model if needed or create separate field
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'mobile' => ['required', 'string', 'max:20'],
+            // Email is optional; patients log in with their mobile number
+            'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $mobile = \App\Support\AutoAccount::normalizePhone($request->mobile);
+        if (strlen($mobile) < 10) {
+            return back()->withErrors(['mobile' => 'সঠিক মোবাইল নম্বর দিন (যেমন 01712345678)।'])->withInput();
+        }
+
+        // This number already has a patient account (e.g. created automatically at booking)
+        if (\App\Support\AutoAccount::findPatientByPhone($mobile)) {
+            return back()->withErrors([
+                'mobile' => 'এই মোবাইল নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। মোবাইল নম্বর দিয়ে লগইন করুন (অ্যাপয়েন্টমেন্ট/অর্ডার থেকে তৈরি হলে পাসওয়ার্ড আপনার মোবাইল নম্বর), অথবা Forgot Password ব্যবহার করুন।',
+            ])->withInput();
+        }
+
+        $email = $request->filled('email') ? $request->email : null;
+        if (!$email) {
+            $email = 'patient_' . $mobile . '@abcsheba.com';
+            if (User::where('email', $email)->exists()) {
+                $email = 'patient_' . $mobile . '_' . time() . '@abcsheba.com';
+            }
+        }
+
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => $email,
             'password' => Hash::make($request->password),
             'role' => 'patient',
         ]);
@@ -185,9 +206,8 @@ class AuthController extends Controller
         // Create Patient Profile
         Patient::create([
             'user_id' => $user->id,
-            'phone' => $request->mobile,
-            'address' => '', // Placeholder
-            // Add other default fields if necessary
+            'phone' => $mobile,
+            'address' => '',
         ]);
 
         Auth::login($user);
