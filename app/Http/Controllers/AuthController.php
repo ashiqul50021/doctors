@@ -36,61 +36,25 @@ class AuthController extends Controller
 
         $user = null;
 
-        // 1. If it's a valid email, look up by email
         if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
-            $user = User::where('email', $loginInput)->first();
+            // 1. Email login
+            $candidate = User::where('email', $loginInput)->first();
+            if ($candidate && Hash::check($password, $candidate->password)) {
+                $user = $candidate;
+            }
         } else {
-            // 2. Otherwise treat as phone number
-            $cleanPhone = preg_replace('/[^0-9]/', '', $loginInput);
-            if (!empty($cleanPhone)) {
-                $last10 = substr($cleanPhone, -10);
-                $patient = Patient::where('phone', $cleanPhone)
-                    ->orWhere('phone', 'like', '%' . $last10)
-                    ->latest()->first();
-
-                if ($patient && $patient->user) {
-                    $user = $patient->user;
-                }
-
-                // Fallback: check Doctor phone
-                if (!$user) {
-                    $doctor = Doctor::where('phone', $cleanPhone)
-                        ->orWhere('phone', 'like', '%' . $last10)
-                        ->latest()->first();
-                    if ($doctor && $doctor->user) {
-                        $user = $doctor->user;
-                    }
-                }
-
-                // Fallback: check buyer / seller / supplier / agent phones
-                if (!$user) {
-                    $profileModels = [
-                        \App\Models\BuyerProfile::class,
-                        \Modules\Ecommerce\Models\SellerProfile::class,
-                        \App\Models\SupplierProfile::class,
-                        \Modules\Agents\Models\Agent::class,
-                    ];
-                    foreach ($profileModels as $model) {
-                        $profile = $model::where('phone', $cleanPhone)
-                            ->orWhere('phone', 'like', '%' . $last10)
-                            ->latest()->first();
-                        if ($profile && $profile->user) {
-                            $user = $profile->user;
-                            break;
-                        }
-                    }
-                }
-
-                // Fallback: check User auto-generated email
-                if (!$user) {
-                    $user = User::where('email', 'like', 'patient_' . $cleanPhone . '%')
-                        ->orWhere('email', 'like', 'patient_%' . $last10 . '%')
-                        ->first();
+            // 2. Mobile-number login. One number can belong to several accounts (e.g. a patient
+            //    account created at booking and a doctor/agent profile), so try every account that
+            //    uses this number and log in to the one whose password matches.
+            foreach ($this->accountsForPhone($loginInput) as $candidate) {
+                if (Hash::check($password, $candidate->password)) {
+                    $user = $candidate;
+                    break;
                 }
             }
         }
 
-        if ($user && Hash::check($password, $user->password)) {
+        if ($user) {
             // Block admin accounts from normal/patient login form.
             if ($user->role === 'admin') {
                 return redirect()->route('admin.login')->withErrors([
@@ -113,6 +77,44 @@ class AuthController extends Controller
         return back()->withErrors([
             'login' => 'প্রদত্ত ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।',
         ])->withInput();
+    }
+
+    /**
+     * Every user account linked to this mobile number: patient, doctor, buyer, seller, supplier,
+     * agent profiles and auto-generated "patient_/guest_<phone>@abcsheba.com" emails.
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    private function accountsForPhone(string $input): \Illuminate\Support\Collection
+    {
+        $phone = \App\Support\AutoAccount::normalizePhone($input);
+        if ($phone === '') {
+            return collect();
+        }
+        $last10 = substr($phone, -10);
+        $matchPhone = fn ($q) => $q->where('phone', $phone)->orWhere('phone', 'like', '%' . $last10);
+
+        $userIds = collect();
+        foreach ([
+            Patient::class,
+            Doctor::class,
+            \App\Models\BuyerProfile::class,
+            \Modules\Ecommerce\Models\SellerProfile::class,
+            \App\Models\SupplierProfile::class,
+            \Modules\Agents\Models\Agent::class,
+        ] as $model) {
+            if (class_exists($model)) {
+                $userIds = $userIds->merge($model::where($matchPhone)->whereNotNull('user_id')->pluck('user_id'));
+            }
+        }
+
+        $userIds = $userIds->merge(
+            User::where('email', 'like', 'patient\_%' . $last10 . '%@abcsheba.com')
+                ->orWhere('email', 'like', 'guest\_%' . $last10 . '%@abcsheba.com')
+                ->pluck('id')
+        );
+
+        return User::whereIn('id', $userIds->unique()->values())->orderBy('id')->get();
     }
 
     // Show Doctor Login

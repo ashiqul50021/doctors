@@ -294,51 +294,57 @@ class BookingController extends Controller
      */
     protected function findOrCreatePatientUser(Request $request)
     {
-        $user = Auth::user();
+        // The appointment always belongs to the owner of the mobile number typed in the form,
+        // so that person can later log in with that number (username + password).
+        $current = Auth::user();
+        $rawPhone = \App\Support\AutoAccount::normalizePhone($request->input('phone', ''));
+        $this->accountWasCreated = false;
+
+        // A logged-in patient booking with their own number (or with no number on file yet)
+        if ($current && $current->role === 'patient') {
+            $ownPhone = \App\Support\AutoAccount::normalizePhone(optional($current->patient)->phone);
+            if ($rawPhone === '' || $ownPhone === '' || substr($ownPhone, -10) === substr($rawPhone, -10)) {
+                return $this->ensurePatientProfile($current, $rawPhone);
+            }
+        }
+
+        $name = trim($request->input('patient_name', $request->input('first_name', '') . ' ' . $request->input('last_name', '')));
+        if ($name === '') {
+            $name = 'Guest Patient';
+        }
+        $email = $request->input('email');
+
+        // 1. Existing patient account with this mobile number
+        $user = $rawPhone !== '' ? \App\Support\AutoAccount::findPatientByPhone($rawPhone)?->user : null;
+
+        // 2. Existing patient account with this email (only when no number was given)
+        if (!$user && $rawPhone === '' && !empty($email)) {
+            $user = User::where('email', $email)->where('role', 'patient')->first();
+        }
 
         if (!$user) {
-            $name = trim($request->input('patient_name', $request->input('first_name', '') . ' ' . $request->input('last_name', '')));
-            if (empty($name)) {
-                $name = 'Guest Patient';
-            }
+            // 3. New: create the account automatically, password = mobile number
+            $user = \App\Support\AutoAccount::createPatientUser($name, $rawPhone, $email, 'patient');
+            $this->accountWasCreated = true;
 
-            $rawPhone = \App\Support\AutoAccount::normalizePhone($request->input('phone', ''));
-            $email = $request->input('email');
-
-            // 1. Existing patient with this mobile number -> book under that account
-            if (!empty($rawPhone)) {
-                $user = \App\Support\AutoAccount::findPatientByPhone($rawPhone)?->user;
-            }
-
-            // 2. Existing account with this email
-            if (!$user && !empty($email)) {
-                $user = User::where('email', $email)->first();
-            }
-
-            if ($user) {
-                // The appointment is added to that account, but we never log a guest into an
-                // existing account: knowing someone's phone/email must not open their records.
-                $this->accountWasCreated = false;
-            } else {
-                // 3. New guest: create the account automatically, password = mobile number
-                $user = \App\Support\AutoAccount::createPatientUser($name, $rawPhone, $email, 'patient');
-                $this->accountWasCreated = true;
-
-                // Brand-new account: log in so chat / video work right away
+            // Log a guest into their brand-new account (chat / video work right away).
+            // Never switch the session of someone already logged in (doctor, agent, family member),
+            // and never log a guest into an existing account.
+            if (!$current) {
                 Auth::login($user);
             }
         }
 
-        // Ensure user has patient profile
+        return $this->ensurePatientProfile($user, $rawPhone);
+    }
+
+    private function ensurePatientProfile(User $user, string $phone): User
+    {
         if (!$user->patient) {
-            Patient::create([
-                'user_id' => $user->id,
-                'phone' => $request->input('phone', ''),
-                'address' => '',
-            ]);
+            Patient::create(['user_id' => $user->id, 'phone' => $phone, 'address' => '']);
             $user->refresh();
-        } elseif ($request->filled('phone') && empty($user->patient->phone)) {
-            $user->patient->update(['phone' => $request->input('phone')]);
+        } elseif ($phone !== '' && empty($user->patient->phone)) {
+            $user->patient->update(['phone' => $phone]);
         }
 
         return $user;

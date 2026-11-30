@@ -23,11 +23,29 @@ class AutoAccount
         return $digits;
     }
 
-    /** Existing patient whose stored phone matches this number (any common format). */
+    /**
+     * Existing patient account whose stored phone matches this number (any common format).
+     * Only real patient users count: a doctor/agent who once booked for someone must not "own" that number.
+     * When several accounts share the number, the one still using the mobile-number password
+     * (the auto-created one) is preferred, then the oldest.
+     */
     public static function findPatientByPhone(string $phone): ?Patient
     {
         if ($phone === '') {
             return null;
+        }
+
+        return static::patientsByPhone($phone)
+            ->sortBy(fn (Patient $p) => [$p->user->password_is_default ? 0 : 1, $p->id])
+            ->first();
+    }
+
+    /** All patient profiles (with a patient-role user) that use this mobile number. */
+    public static function patientsByPhone(string $phone): \Illuminate\Support\Collection
+    {
+        $phone = static::normalizePhone($phone);
+        if ($phone === '') {
+            return collect();
         }
         $last10 = substr($phone, -10);
 
@@ -35,9 +53,9 @@ class AutoAccount
             ->where(function ($q) use ($phone, $last10) {
                 $q->where('phone', $phone)->orWhere('phone', 'like', '%' . $last10);
             })
-            ->whereNotNull('user_id')
-            ->latest('id')
-            ->first();
+            ->whereHas('user', fn ($q) => $q->where('role', 'patient'))
+            ->orderBy('id')
+            ->get();
     }
 
     /**
