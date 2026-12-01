@@ -620,17 +620,19 @@ class ProductController extends Controller
 
         $total = $this->calculateCartTotal($cart);
         
-        // Who owns the order:
-        //  - logged-in patient  -> their patient account (as before)
-        //  - logged-in buyer    -> their buyer account
-        //  - anyone else (guest, or an agent ordering for a customer) -> the customer's Buyer
-        //    account (admin > Buyers List), found by mobile number/email or created
-        //    automatically with the mobile number as password. Nobody is logged into an existing account.
+        // Every order belongs to a Buyer account (admin > Buyers List):
+        //  - logged-in buyer -> their own account
+        //  - anyone else (guest, logged-in patient, agent ordering for a customer) -> the Buyer
+        //    account with the customer's mobile number/email, created automatically
+        //    (password 12345678) when there is none. Nobody is logged into another account.
+        //  - a logged-in patient's order is also linked to their patient profile (patient dashboard).
         $patient = null;
         $buyerUser = null;
         if (auth()->check() && auth()->user()->role === 'patient') {
             $patient = auth()->user()->patient;
-        } elseif (auth()->check() && auth()->user()->role === 'buyer') {
+        }
+
+        if (auth()->check() && auth()->user()->role === 'buyer') {
             $buyerUser = auth()->user();
             if (!$buyerUser->buyerProfile) {
                 \App\Models\BuyerProfile::create([
@@ -641,16 +643,15 @@ class ProductController extends Controller
             }
         } else {
             $cleanPhone = \App\Support\AutoAccount::normalizePhone($request->phone);
-            $buyerUser = \App\Support\AutoAccount::findBuyerByPhone($cleanPhone);
-            if (!$buyerUser && $request->filled('email')) {
-                $buyerUser = \App\Models\User::where('email', $request->email)->where('role', 'buyer')->first();
-            }
-            if (!$buyerUser) {
-                $buyerUser = \App\Support\AutoAccount::createBuyerUser($request->name, $cleanPhone, $request->email, $request->address);
-                session()->flash('new_account', true);
+            [$buyerUser, $buyerCreated] = \App\Support\AutoAccount::buyerForOrder($request->name, $cleanPhone, $request->email, $request->address);
+            if (!$patient) {
+                // guest / agent: show the buyer login details on the success page
+                if ($buyerCreated) {
+                    session()->flash('new_account', true);
+                }
                 session()->flash('login_phone', $cleanPhone);
+                session()->flash('account_role', 'buyer');
             }
-            session()->flash('account_role', 'buyer');
         }
 
         // Coupon Logic
@@ -698,7 +699,7 @@ class ProductController extends Controller
                 $order = Order::create([
                     'order_number' => 'ORD-' . strtoupper(uniqid()),
                     'patient_id' => $patient?->id,
-                    ...($this->ordersHaveUserId() ? ['user_id' => $buyerUser?->id ?? $patient?->user_id] : []),
+                    ...($this->ordersHaveUserId() ? ['user_id' => $buyerUser?->id] : []),
                     'agent_id' => $agent?->id,
                     'customer_name' => $request->name,
                     'customer_email' => $request->email,

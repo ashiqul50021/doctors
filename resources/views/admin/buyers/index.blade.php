@@ -27,6 +27,9 @@
                                 <th>Email</th>
                                 <th>Phone</th>
                                 <th>Address</th>
+                                <th>Orders</th>
+                                <th class="text-end">Total</th>
+                                <th>Last Order</th>
                                 <th>Joined</th>
                                 <th>Password</th>
                             </tr>
@@ -38,12 +41,16 @@
                                 <td>{{ $buyer->user->email ?? 'N/A' }}</td>
                                 <td>{{ $buyer->phone }}</td>
                                 <td>{{ $buyer->address ?: '-' }}</td>
+                                @php($stat = ($orderStats ?? collect())->get($buyer->user_id))
+                                <td>{{ $stat->orders_count ?? 0 }}</td>
+                                <td class="text-end">৳{{ number_format((float) ($stat->orders_total ?? 0), 2) }}</td>
+                                <td>{{ !empty($stat->last_order_at) ? \Carbon\Carbon::parse($stat->last_order_at)->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $buyer->created_at->format('d/m/Y') }}</td>
                                 <td class="text-nowrap">@include('admin.partials.password-status-cell', ['user' => $buyer->user])</td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">No buyers found.</td>
+                                <td colspan="9" class="text-center text-muted py-4">No buyers found.</td>
                             </tr>
                             @endforelse
                         </tbody>

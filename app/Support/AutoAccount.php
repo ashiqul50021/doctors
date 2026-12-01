@@ -83,6 +83,37 @@ class AutoAccount
     }
 
     /**
+     * The Buyer account an order belongs to: the buyer with this mobile number, else the buyer
+     * with this email, else a new buyer account (password 12345678).
+     *
+     * @return array{0: ?User, 1: bool}  [buyer user (null without a usable phone/email), created now?]
+     */
+    public static function buyerForOrder(?string $name, ?string $phone, ?string $email, ?string $address = null): array
+    {
+        $phone = static::normalizePhone($phone);
+        $email = trim((string) $email) ?: null;
+        if (strlen($phone) < 10) {
+            $phone = '';
+        }
+        if ($phone === '' && !$email) {
+            return [null, false];
+        }
+
+        $user = $phone !== '' ? static::findBuyerByPhone($phone) : null;
+        if (!$user && $email) {
+            $user = User::where('email', $email)->where('role', 'buyer')->first();
+        }
+        if ($user) {
+            if (!$user->buyerProfile) {
+                BuyerProfile::create(['user_id' => $user->id, 'phone' => $phone ?: null, 'address' => $address]);
+            }
+            return [$user, false];
+        }
+
+        return [static::createBuyerUser((string) $name, $phone, $email, $address), true];
+    }
+
+    /**
      * Buyer account created automatically at checkout: password = 12345678,
      * with a buyer profile so it appears in admin > Buyers List.
      */
