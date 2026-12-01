@@ -35,7 +35,7 @@
                                         <label>Old Password <span class="text-danger">*</span></label>
                                         <input type="password" name="current_password" class="form-control" required>
                                         @if($user->password_is_default)
-                                            <small class="text-muted">আপনার বর্তমান পাসওয়ার্ড আপনার মোবাইল নম্বর।</small>
+                                            <small class="text-muted">আপনার বর্তমান পাসওয়ার্ড 12345678 (পুরনো অ্যাকাউন্ট হলে আপনার মোবাইল নম্বর)।</small>
                                         @endif
                                     </div>
                                     <div class="mb-3">

@@ -10,10 +10,13 @@ use Illuminate\Support\Str;
 
 /**
  * Accounts created automatically when a guest books an appointment or places an order.
- * The password is the guest's mobile number (local 11-digit form, e.g. 01712345678).
+ * The password is DEFAULT_PASSWORD (12345678); older accounts may still use the mobile number.
  */
 class AutoAccount
 {
+    /** Password given to accounts created automatically at booking / checkout, and by admin reset. */
+    public const DEFAULT_PASSWORD = '12345678';
+
     /** "+880 1712-345678" / "8801712345678" / "01712345678" -> "01712345678" */
     public static function normalizePhone(?string $phone): string
     {
@@ -80,7 +83,7 @@ class AutoAccount
     }
 
     /**
-     * Buyer account created automatically at checkout: password = mobile number,
+     * Buyer account created automatically at checkout: password = 12345678,
      * with a buyer profile so it appears in admin > Buyers List.
      */
     public static function createBuyerUser(string $name, string $phone, ?string $email, ?string $address = null): User
@@ -96,10 +99,10 @@ class AutoAccount
         $data = [
             'name' => $name ?: 'Guest Buyer',
             'email' => $email,
-            'password' => $phone !== '' ? $phone : Str::random(16),
+            'password' => self::DEFAULT_PASSWORD,
             'role' => 'buyer',
         ];
-        if ($phone !== '' && Schema::hasColumn('users', 'password_is_default')) {
+        if (Schema::hasColumn('users', 'password_is_default')) {
             $data['password_is_default'] = true;
         }
 
@@ -110,7 +113,7 @@ class AutoAccount
     }
 
     /**
-     * Create a patient user whose password is the mobile number.
+     * Create a patient user whose password is 12345678 (DEFAULT_PASSWORD).
      *
      * @return User
      */
@@ -127,10 +130,10 @@ class AutoAccount
         $data = [
             'name' => $name ?: 'Guest Patient',
             'email' => $email,
-            'password' => $phone !== '' ? $phone : Str::random(16),
+            'password' => self::DEFAULT_PASSWORD,
             'role' => 'patient',
         ];
-        if ($phone !== '' && Schema::hasColumn('users', 'password_is_default')) {
+        if (Schema::hasColumn('users', 'password_is_default')) {
             $data['password_is_default'] = true;
         }
 

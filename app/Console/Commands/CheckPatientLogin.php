@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Why can't this mobile number log in? Shows every account linked to the number, and with --fix
- * makes sure there is a patient account whose password is the mobile number.
+ * makes sure there is a patient account whose password is 12345678 (or, on older accounts, the mobile number).
  *
  *   php artisan patient:check-login 01954684449
  *   php artisan patient:check-login 01954684449 --fix
@@ -58,10 +58,12 @@ class CheckPatientLogin extends Command
         }
 
         $patientAccounts = $profiles->filter(fn ($p) => $p->user && $p->user->role === 'patient');
-        $working = $patientAccounts->first(fn ($p) => Hash::check($phone, $p->user->password));
+        $default = AutoAccount::DEFAULT_PASSWORD;
+        $working = $patientAccounts->first(fn ($p) => Hash::check($default, $p->user->password) || Hash::check($phone, $p->user->password));
 
         if ($working) {
-            $this->info("OK: user #{$working->user_id} can log in with {$phone} / {$phone}.");
+            $pw = Hash::check($default, $working->user->password) ? $default : $phone;
+            $this->info("OK: user #{$working->user_id} can log in with {$phone} / {$pw}.");
             if (!$this->option('fix')) {
                 $this->line('If login still fails on the website, the latest AuthController.php is probably not uploaded yet.');
             }
@@ -69,7 +71,7 @@ class CheckPatientLogin extends Command
         }
 
         if (!$this->option('fix')) {
-            $this->warn('No patient account here uses the mobile number as password. Run again with --fix to repair.');
+            $this->warn('No patient account here uses 12345678 or the mobile number as password. Run again with --fix to repair.');
             return self::SUCCESS;
         }
 
@@ -78,12 +80,12 @@ class CheckPatientLogin extends Command
             // Patient account exists with another password: set it back to the mobile number
             $target = AutoAccount::findPatientByPhone($phone) ?? $patientAccounts->first();
             $user = $target->user;
-            $user->password = $phone;
+            $user->password = $default;
             if (Schema::hasColumn('users', 'password_is_default')) {
                 $user->password_is_default = true;
             }
             $user->save();
-            $this->info("Fixed: password of user #{$user->id} ({$user->name}) is now {$phone}.");
+            $this->info("Fixed: password of user #{$user->id} ({$user->name}) is now {$default}.");
             return self::SUCCESS;
         }
 
@@ -91,7 +93,7 @@ class CheckPatientLogin extends Command
         $name = $profiles->first()?->user?->role === 'patient' ? $profiles->first()->user->name : 'Patient ' . $phone;
         $user = AutoAccount::createPatientUser($name, $phone, null, 'patient');
         Patient::create(['user_id' => $user->id, 'phone' => $phone, 'address' => '']);
-        $this->info("Fixed: created patient account user #{$user->id}. Login: {$phone} / {$phone}.");
+        $this->info("Fixed: created patient account user #{$user->id}. Login: {$phone} / {$default}.");
         if ($profiles->isNotEmpty()) {
             $this->warn('Older appointments with this number belong to a non-patient account (listed above) and were not moved.');
         }

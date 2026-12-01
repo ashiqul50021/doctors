@@ -1,6 +1,6 @@
 {{--
     Login details after a booking / order.
-    $newAccount: true when this booking/order created the account (password = mobile number)
+    $newAccount: true when this booking/order created the account (password = 12345678)
     $loginPhone: the mobile number used as login ID
     $loginRole:  'patient' (default) or 'buyer' - which account was used/created
 --}}
@@ -23,7 +23,7 @@
                         </p>
                         <div class="d-flex flex-wrap gap-3 p-2 px-3 rounded mb-2" style="background: #EFF6FF; border: 1px solid #DBEAFE; font-size: 13px;">
                             <div><span class="text-muted">লগইন আইডি (মোবাইল):</span> <strong style="color: #1D4ED8;">{{ $loginPhone }}</strong></div>
-                            <div><span class="text-muted">পাসওয়ার্ড:</span> <strong class="text-dark">আপনার মোবাইল নম্বর</strong></div>
+                            <div><span class="text-muted">পাসওয়ার্ড:</span> <strong class="text-dark">12345678</strong></div>
                         </div>
                         <p class="mb-0 small">
                             <i class="fas fa-key text-warning me-1"></i>

@@ -254,7 +254,7 @@
 
                     <div class="p-2 px-3 my-3 rounded-2" style="background-color: #EFF6FF; border-left: 3px solid #1D4ED8; font-size: 12.5px; color: #1E40AF; line-height: 1.5;">
                         <i class="fas fa-info-circle me-1" style="color: #1D4ED8;"></i> 
-                        <strong>টিপস:</strong> যারা মোবাইল নম্বর দিয়ে বুকিং করেছিলেন, পাসওয়ার্ড হিসেবেও আপনার <strong>মোবাইল নম্বরটিই</strong> ব্যবহার করুন।
+                        <strong>টিপস:</strong> অ্যাপয়েন্টমেন্ট বা কেনাকাটা থেকে অ্যাকাউন্ট তৈরি হলে মোবাইল নম্বর দিন, পাসওয়ার্ড <strong>12345678</strong> (পুরনো অ্যাকাউন্ট হলে আপনার মোবাইল নম্বর)।
                     </div>
 
                     <div class="text-end mb-4">

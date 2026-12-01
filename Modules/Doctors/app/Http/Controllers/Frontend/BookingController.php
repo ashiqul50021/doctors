@@ -323,7 +323,7 @@ class BookingController extends Controller
         }
 
         if (!$user) {
-            // 3. New: create the account automatically, password = mobile number
+            // 3. New: create the account automatically, password = 12345678
             $user = \App\Support\AutoAccount::createPatientUser($name, $rawPhone, $email, 'patient');
             $this->accountWasCreated = true;
 

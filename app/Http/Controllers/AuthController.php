@@ -205,7 +205,7 @@ class AuthController extends Controller
         // This number already has a patient account (e.g. created automatically at booking)
         if (\App\Support\AutoAccount::findPatientByPhone($mobile)) {
             return back()->withErrors([
-                'mobile' => 'এই মোবাইল নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। মোবাইল নম্বর দিয়ে লগইন করুন (অ্যাপয়েন্টমেন্ট/অর্ডার থেকে তৈরি হলে পাসওয়ার্ড আপনার মোবাইল নম্বর), অথবা Forgot Password ব্যবহার করুন।',
+                'mobile' => 'এই মোবাইল নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। মোবাইল নম্বর দিয়ে লগইন করুন (অ্যাপয়েন্টমেন্ট/অর্ডার থেকে তৈরি হলে পাসওয়ার্ড 12345678 বা আপনার মোবাইল নম্বর), অথবা Forgot Password ব্যবহার করুন।',
             ])->withInput();
         }
 

@@ -84,9 +84,9 @@ class AdminController extends Controller
     }
 
     /**
-     * Forgotten password: set it back to the user's mobile number (patient or buyer profile).
+     * Forgotten password: set it back to the default password 12345678 (patient or buyer).
      * Passwords are stored hashed and cannot be shown; after this reset the admin can tell the
-     * user "your password is your mobile number".
+     * user "your password is 12345678".
      */
     public function resetPasswordToPhone(\App\Models\User $user)
     {
@@ -94,20 +94,13 @@ class AdminController extends Controller
             return back()->with('error', 'Only patient and buyer passwords can be reset here.');
         }
 
-        $phone = \App\Support\AutoAccount::normalizePhone(
-            optional($user->patient)->phone ?: optional($user->buyerProfile)->phone
-        );
-        if (strlen($phone) < 10) {
-            return back()->with('error', 'No valid mobile number on this account, so the password was not changed.');
-        }
-
-        $user->password = $phone;
+        $user->password = \App\Support\AutoAccount::DEFAULT_PASSWORD;
         if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'password_is_default')) {
             $user->password_is_default = true;
         }
         $user->save();
 
-        return back()->with('success', "{$user->name}: password is now the mobile number {$phone}.");
+        return back()->with('success', "{$user->name}: password is now " . \App\Support\AutoAccount::DEFAULT_PASSWORD . '.');
     }
 
     public function appointments()
