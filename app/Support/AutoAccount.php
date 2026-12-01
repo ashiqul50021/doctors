@@ -66,9 +66,9 @@ class AutoAccount
     public static function createPatientUser(string $name, string $phone, ?string $email, string $emailPrefix = 'patient'): User
     {
         $email = $email ?: null;
-        if (!$email || User::where('email', $email)->exists()) {
+        if (!$email || User::where('email', $email)->where('role', 'patient')->exists()) {
             $email = $emailPrefix . '_' . ($phone ?: Str::random(8)) . '@abcsheba.com';
-            if (User::where('email', $email)->exists()) {
+            if (User::where('email', $email)->where('role', 'patient')->exists()) {
                 $email = $emailPrefix . '_' . ($phone ?: Str::random(6)) . '_' . time() . '@abcsheba.com';
             }
         }

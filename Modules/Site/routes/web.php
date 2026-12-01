@@ -33,9 +33,9 @@ Route::view('/video-call', 'frontend.video-call')->name('video.call');
 
 // Auth Routes
 // One shared login for every role: the old role-specific login URLs now redirect to /login.
-Route::redirect('/patient/login', '/login')->name('patient.login');
+Route::redirect('/patient/login', '/login?role=patient')->name('patient.login');
 Route::post('/patient/login', [App\Http\Controllers\AuthController::class, 'login'])->name('patient.login.submit');
-Route::redirect('/doctor/login', '/login')->name('doctor.login');
+Route::redirect('/doctor/login', '/login?role=doctor')->name('doctor.login');
 Route::post('/doctor/login', [App\Http\Controllers\AuthController::class, 'doctorLogin'])->name('doctor.login.submit');
 
 // Legacy login aliases (keep for compatibility with existing links/middleware)

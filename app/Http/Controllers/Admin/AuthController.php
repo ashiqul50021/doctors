@@ -24,7 +24,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['role' => 'admin'])) {
             $request->session()->regenerate();
 
             if (Auth::user()->role === 'admin') {

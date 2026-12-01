@@ -85,13 +85,16 @@ class PasswordResetController extends Controller
         }
 
         // Find user and update password
-        $user = User::where('email', $request->email)->first();
-        if (!$user) {
+        // One email can have several role accounts (patient, doctor, ...): reset all of them.
+        $users = User::where('email', $request->email)->get();
+        if ($users->isEmpty()) {
             return back()->withErrors(['email' => 'We cannot find a user with that email address.']);
         }
 
-        $user->password = Hash::make($request->password);
-        $user->save();
+        foreach ($users as $user) {
+            $user->password = Hash::make($request->password);
+            $user->save();
+        }
 
         // Clean up token
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();

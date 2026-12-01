@@ -631,7 +631,7 @@ class ProductController extends Controller
             $cleanPhone = \App\Support\AutoAccount::normalizePhone($request->phone);
             $customerUser = \App\Support\AutoAccount::findPatientByPhone($cleanPhone)?->user;
             if (!$customerUser && $request->filled('email')) {
-                $customerUser = \App\Models\User::where('email', $request->email)->first();
+                $customerUser = \App\Models\User::where('email', $request->email)->where('role', 'patient')->first();
             }
             if (!$customerUser) {
                 $customerUser = \App\Support\AutoAccount::createPatientUser($request->name, $cleanPhone, $request->email, 'guest');

@@ -31,7 +31,7 @@ class AgentAuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['role' => 'agent'])) {
             $user = Auth::user();
 
             if ($user->role !== 'agent') {
@@ -93,7 +93,7 @@ class AgentAuthController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'mobile' => ['required', 'string', 'max:15'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->where('role', 'agent')],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 

@@ -46,6 +46,58 @@
             margin-bottom: 2rem;
         }
 
+        .login-role-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .login-role-option {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .login-role-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-role-option span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 6px;
+            border: 1.5px solid #dbe3ef;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            background: #fff;
+            transition: all .15s;
+            user-select: none;
+        }
+
+        .login-role-option span i {
+            color: #2958B7;
+        }
+
+        .login-role-option input:checked + span {
+            background: #2958B7;
+            border-color: #2958B7;
+            color: #fff;
+        }
+
+        .login-role-option input:checked + span i {
+            color: #fff;
+        }
+
+        .login-role-option input:focus-visible + span {
+            outline: 2px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
         .form-title {
             font-size: 2rem;
             font-weight: 700;
@@ -157,6 +209,30 @@
 
                 <form action="{{ route('login.submit') }}" method="POST">
                     @csrf
+
+                    @php
+                        $loginRoles = [
+                            'patient' => ['Patient', 'fas fa-user-injured'],
+                            'doctor' => ['Doctor', 'fas fa-user-md'],
+                            'buyer' => ['Buyer', 'fas fa-shopping-bag'],
+                            'seller' => ['Seller', 'fas fa-store'],
+                            'agent' => ['Agent', 'fas fa-user-tie'],
+                            'supplier' => ['Supplier', 'fas fa-truck'],
+                        ];
+                        $selectedRole = old('role', request('role', 'patient'));
+                        if (!array_key_exists($selectedRole, $loginRoles)) { $selectedRole = 'patient'; }
+                    @endphp
+                    <div class="mb-3">
+                        <label class="split-label">আপনি কে হিসেবে লগইন করবেন? (Login as)</label>
+                        <div class="login-role-grid">
+                            @foreach($loginRoles as $value => [$label, $icon])
+                                <label class="login-role-option">
+                                    <input type="radio" name="role" value="{{ $value }}" {{ $selectedRole === $value ? 'checked' : '' }}>
+                                    <span><i class="{{ $icon }}"></i> {{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <label class="split-label">ইমেইল অথবা মোবাইল নম্বর (Email or Phone)</label>

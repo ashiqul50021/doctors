@@ -23,6 +23,9 @@ class AuthController extends Controller
     }
 
     // Handle Login (Email or Mobile Number)
+    /** Roles a person can pick on the login page. */
+    public const LOGIN_ROLES = ['patient', 'doctor', 'buyer', 'seller', 'agent', 'supplier'];
+
     public function login(Request $request)
     {
         $loginInput = trim($request->input('login', $request->input('email', '')));
@@ -36,22 +39,29 @@ class AuthController extends Controller
 
         $user = null;
 
-        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
-            // 1. Email login
-            $candidate = User::where('email', $loginInput)->first();
-            if ($candidate && Hash::check($password, $candidate->password)) {
+        // The same person can have a patient, doctor, agent, buyer, seller and supplier account
+        // with the same email/number. The role chosen on the login page picks which one.
+        $role = in_array($request->input('role'), self::LOGIN_ROLES, true) ? $request->input('role') : null;
+
+        $candidates = filter_var($loginInput, FILTER_VALIDATE_EMAIL)
+            ? User::where('email', $loginInput)->orderBy('id')->get()      // 1. email
+            : $this->accountsForPhone($loginInput);                         // 2. mobile number
+        if ($role) {
+            $candidates = $candidates->where('role', $role)->values();
+        }
+
+        foreach ($candidates as $candidate) {
+            if (Hash::check($password, $candidate->password)) {
                 $user = $candidate;
+                break;
             }
-        } else {
-            // 2. Mobile-number login. One number can belong to several accounts (e.g. a patient
-            //    account created at booking and a doctor/agent profile), so try every account that
-            //    uses this number and log in to the one whose password matches.
-            foreach ($this->accountsForPhone($loginInput) as $candidate) {
-                if (Hash::check($password, $candidate->password)) {
-                    $user = $candidate;
-                    break;
-                }
-            }
+        }
+
+        if (!$user && $role) {
+            $roleLabel = ucfirst($role);
+            return back()->withErrors([
+                'login' => "এই তথ্য দিয়ে কোনো {$roleLabel} অ্যাকাউন্ট পাওয়া যায়নি। সঠিক Role বেছে নিন অথবা মোবাইল নম্বর/পাসওয়ার্ড যাচাই করুন।",
+            ])->withInput();
         }
 
         if ($user) {
@@ -134,7 +144,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['role' => 'doctor'])) {
             $user = Auth::user();
 
             // Check if the user is a doctor
@@ -172,7 +182,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'mobile' => ['required', 'string', 'max:20'],
             // Email is optional; patients log in with their mobile number
-            'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['nullable', 'string', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->where('role', 'patient')],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -191,7 +201,7 @@ class AuthController extends Controller
         $email = $request->filled('email') ? $request->email : null;
         if (!$email) {
             $email = 'patient_' . $mobile . '@abcsheba.com';
-            if (User::where('email', $email)->exists()) {
+            if (User::where('email', $email)->where('role', 'patient')->exists()) {
                 $email = 'patient_' . $mobile . '_' . time() . '@abcsheba.com';
             }
         }
@@ -306,7 +316,7 @@ class AuthController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'mobile' => ['required', 'string', 'regex:/^(01)[3-9][0-9]{8}$/'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->where('role', 'doctor')],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'terms_accept' => ['accepted'],
         ], [
