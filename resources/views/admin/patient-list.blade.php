@@ -26,13 +26,13 @@
                                 <tr>
                                     <th>Patient ID</th>
                                     <th>Patient Name</th>
+                                    <th>Delete</th>
                                     <th>Age</th>
                                     <th>Address</th>
                                     <th>Phone</th>
                                     <th>Last Visit</th>
                                     <th class="text-end">Paid</th>
                                     <th>Password</th>
-                                    <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -48,15 +48,9 @@
                                                 <a href="#">{{ $patient->user->name ?? 'N/A' }} </a>
                                             </h2>
                                         </td>
-                                        <td>{{ $patient->date_of_birth ? \Carbon\Carbon::parse($patient->date_of_birth)->age : 'N/A' }}</td>
-                                        <td>{{ $patient->address ?? 'N/A' }}</td>
-                                        <td>{{ $patient->phone ?? 'N/A' }}</td>
-                                        <td>{{ $patient->appointments->isNotEmpty() ? $patient->appointments->max('appointment_date')->format('d/m/Y') : 'N/A' }}</td>
-                                        <td class="text-end">৳{{ number_format($patient->appointments->sum('fee') ?? 0, 2) }}</td>
-                                        <td class="text-nowrap">@include('admin.partials.password-status-cell', ['user' => $patient->user])</td>
-                                        <td class="text-end">
+                                        <td>
                                             <form action="{{ route('admin.patients.destroy', $patient->id) }}" method="POST" class="d-inline"
-                                                  onsubmit="return confirm(@js('Delete patient \"' . ($patient->user->name ?? 'N/A') . '\"? Their account, appointments, prescriptions and reviews will be permanently deleted. Shop orders are kept. This cannot be undone.'));">
+                                                  onsubmit="return confirm(@js('Delete patient: ' . ($patient->user->name ?? 'N/A') . '? Their account, appointments, prescriptions and reviews will be permanently deleted. Shop orders are kept. This cannot be undone.'));">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm bg-danger-light">
@@ -64,6 +58,12 @@
                                                 </button>
                                             </form>
                                         </td>
+                                        <td>{{ $patient->date_of_birth ? \Carbon\Carbon::parse($patient->date_of_birth)->age : 'N/A' }}</td>
+                                        <td>{{ $patient->address ?? 'N/A' }}</td>
+                                        <td>{{ $patient->phone ?? 'N/A' }}</td>
+                                        <td>{{ $patient->appointments->isNotEmpty() ? $patient->appointments->max('appointment_date')->format('d/m/Y') : 'N/A' }}</td>
+                                        <td class="text-end">৳{{ number_format($patient->appointments->sum('fee') ?? 0, 2) }}</td>
+                                        <td class="text-nowrap">@include('admin.partials.password-status-cell', ['user' => $patient->user])</td>
                                     </tr>
                                 @endforeach
                             </tbody>
