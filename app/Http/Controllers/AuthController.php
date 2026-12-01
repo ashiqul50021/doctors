@@ -304,7 +304,7 @@ class AuthController extends Controller
             case 'supplier':
                 return redirect()->route('supplier.dashboard');
             case 'buyer':
-                return redirect('/');
+                return redirect()->route('buyer.orders');
             case 'admin':
                 return redirect()->route('admin.dashboard');
         }

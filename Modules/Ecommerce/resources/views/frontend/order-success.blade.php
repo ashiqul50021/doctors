@@ -26,6 +26,7 @@
                 @include('frontend.partials.account-login-info', [
                     'newAccount' => (bool) session('new_account'),
                     'loginPhone' => session('login_phone'),
+                    'loginRole' => session('account_role', 'patient'),
                 ])
 
                 <div class="card mt-4">

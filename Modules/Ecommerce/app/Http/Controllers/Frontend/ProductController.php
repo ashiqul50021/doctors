@@ -620,32 +620,37 @@ class ProductController extends Controller
 
         $total = $this->calculateCartTotal($cart);
         
-        // Resolve patient (User might be guest, agent, or logged-in patient)
+        // Who owns the order:
+        //  - logged-in patient  -> their patient account (as before)
+        //  - logged-in buyer    -> their buyer account
+        //  - anyone else (guest, or an agent ordering for a customer) -> the customer's Buyer
+        //    account (admin > Buyers List), found by mobile number/email or created
+        //    automatically with the mobile number as password. Nobody is logged into an existing account.
         $patient = null;
+        $buyerUser = null;
         if (auth()->check() && auth()->user()->role === 'patient') {
             $patient = auth()->user()->patient;
-        } else {
-            // Guest checkout: reuse the account that owns this mobile number (or email), otherwise
-            // create one automatically with the mobile number as password so the buyer can log in
-            // later to see the order history. The guest is never logged into an existing account.
-            $cleanPhone = \App\Support\AutoAccount::normalizePhone($request->phone);
-            $customerUser = \App\Support\AutoAccount::findPatientByPhone($cleanPhone)?->user;
-            if (!$customerUser && $request->filled('email')) {
-                $customerUser = \App\Models\User::where('email', $request->email)->where('role', 'patient')->first();
-            }
-            if (!$customerUser) {
-                $customerUser = \App\Support\AutoAccount::createPatientUser($request->name, $cleanPhone, $request->email, 'guest');
-                session()->flash('new_account', true);
-                session()->flash('login_phone', $cleanPhone);
-            }
-            $patient = Patient::where('user_id', $customerUser->id)->first();
-            if (!$patient) {
-                $patient = Patient::create([
-                    'user_id' => $customerUser->id,
-                    'phone' => $request->phone,
+        } elseif (auth()->check() && auth()->user()->role === 'buyer') {
+            $buyerUser = auth()->user();
+            if (!$buyerUser->buyerProfile) {
+                \App\Models\BuyerProfile::create([
+                    'user_id' => $buyerUser->id,
+                    'phone' => \App\Support\AutoAccount::normalizePhone($request->phone),
                     'address' => $request->address,
                 ]);
             }
+        } else {
+            $cleanPhone = \App\Support\AutoAccount::normalizePhone($request->phone);
+            $buyerUser = \App\Support\AutoAccount::findBuyerByPhone($cleanPhone);
+            if (!$buyerUser && $request->filled('email')) {
+                $buyerUser = \App\Models\User::where('email', $request->email)->where('role', 'buyer')->first();
+            }
+            if (!$buyerUser) {
+                $buyerUser = \App\Support\AutoAccount::createBuyerUser($request->name, $cleanPhone, $request->email, $request->address);
+                session()->flash('new_account', true);
+                session()->flash('login_phone', $cleanPhone);
+            }
+            session()->flash('account_role', 'buyer');
         }
 
         // Coupon Logic
@@ -683,7 +688,7 @@ class ProductController extends Controller
         $totalAgentCommission = 0;
 
         try {
-            $order = DB::transaction(function () use ($cart, $request, $total, $discount, $couponCode, $grandTotal, $patient, $agent, $coupon, $shipping, $viaCoupon, &$totalAgentCommission) {
+            $order = DB::transaction(function () use ($cart, $request, $total, $discount, $couponCode, $grandTotal, $patient, $buyerUser, $agent, $coupon, $shipping, $viaCoupon, &$totalAgentCommission) {
                 $this->stockService->reserveCart($cart);
 
                 if ($coupon) {
@@ -693,6 +698,7 @@ class ProductController extends Controller
                 $order = Order::create([
                     'order_number' => 'ORD-' . strtoupper(uniqid()),
                     'patient_id' => $patient?->id,
+                    ...($this->ordersHaveUserId() ? ['user_id' => $buyerUser?->id ?? $patient?->user_id] : []),
                     'agent_id' => $agent?->id,
                     'customer_name' => $request->name,
                     'customer_email' => $request->email,
@@ -810,6 +816,12 @@ class ProductController extends Controller
         $order = Order::with('items.product', 'items.variant')->findOrFail($request->order);
 
         return view('ecommerce::frontend.order-success', compact('order'));
+    }
+
+    protected function ordersHaveUserId(): bool
+    {
+        static $has = null;
+        return $has ??= \Illuminate\Support\Facades\Schema::hasColumn('orders', 'user_id');
     }
 
     protected function buildCartKey(int $productId, ?int $variantId): string

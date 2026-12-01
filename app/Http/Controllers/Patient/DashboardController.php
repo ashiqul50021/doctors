@@ -38,7 +38,12 @@ class DashboardController extends Controller
         // Product orders (shop purchases are saved on the patient account).
         $orders = class_exists(\Modules\Ecommerce\Models\Order::class)
             ? \Modules\Ecommerce\Models\Order::with('items.product')
-                ->where('patient_id', $patient->id)
+                ->where(function ($q) use ($patient) {
+                    $q->where('patient_id', $patient->id);
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('orders', 'user_id')) {
+                        $q->orWhere('user_id', Auth::id());
+                    }
+                })
                 ->latest()
                 ->get()
             : collect();

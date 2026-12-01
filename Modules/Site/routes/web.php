@@ -134,6 +134,13 @@ Route::get('/api/doctors/filter', [App\Http\Controllers\HomeController::class, '
 */
 
 // Patient Pages
+// Buyer Pages (shop customers)
+Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->group(function () {
+    Route::get('/orders', [\App\Http\Controllers\Buyer\DashboardController::class, 'orders'])->name('orders');
+    Route::get('/change-password', [\App\Http\Controllers\Buyer\DashboardController::class, 'changePassword'])->name('change.password');
+    Route::post('/change-password', [\App\Http\Controllers\Buyer\DashboardController::class, 'updatePassword'])->name('change.password.update');
+});
+
 Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function () {
     Route::get('/patient-dashboard', [\App\Http\Controllers\Patient\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/prescription/{id}', [\App\Http\Controllers\Doctor\PrescriptionController::class, 'show'])->name('prescription.view');

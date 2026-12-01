@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\BuyerProfile;
 use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Support\Facades\Schema;
@@ -56,6 +57,56 @@ class AutoAccount
             ->whereHas('user', fn ($q) => $q->where('role', 'patient'))
             ->orderBy('id')
             ->get();
+    }
+
+    /** Existing buyer account (role buyer) whose buyer profile uses this mobile number. */
+    public static function findBuyerByPhone(string $phone): ?User
+    {
+        $phone = static::normalizePhone($phone);
+        if ($phone === '' || !class_exists(BuyerProfile::class)) {
+            return null;
+        }
+        $last10 = substr($phone, -10);
+
+        $profiles = BuyerProfile::with('user')
+            ->where(fn ($q) => $q->where('phone', $phone)->orWhere('phone', 'like', '%' . $last10))
+            ->whereHas('user', fn ($q) => $q->where('role', 'buyer'))
+            ->orderBy('id')
+            ->get();
+
+        return $profiles
+            ->sortBy(fn (BuyerProfile $b) => [$b->user->password_is_default ? 0 : 1, $b->id])
+            ->first()?->user;
+    }
+
+    /**
+     * Buyer account created automatically at checkout: password = mobile number,
+     * with a buyer profile so it appears in admin > Buyers List.
+     */
+    public static function createBuyerUser(string $name, string $phone, ?string $email, ?string $address = null): User
+    {
+        $email = $email ?: null;
+        if (!$email || User::where('email', $email)->where('role', 'buyer')->exists()) {
+            $email = 'buyer_' . ($phone ?: Str::random(8)) . '@abcsheba.com';
+            if (User::where('email', $email)->where('role', 'buyer')->exists()) {
+                $email = 'buyer_' . ($phone ?: Str::random(6)) . '_' . time() . '@abcsheba.com';
+            }
+        }
+
+        $data = [
+            'name' => $name ?: 'Guest Buyer',
+            'email' => $email,
+            'password' => $phone !== '' ? $phone : Str::random(16),
+            'role' => 'buyer',
+        ];
+        if ($phone !== '' && Schema::hasColumn('users', 'password_is_default')) {
+            $data['password_is_default'] = true;
+        }
+
+        $user = User::create($data);
+        BuyerProfile::create(['user_id' => $user->id, 'phone' => $phone, 'address' => $address]);
+
+        return $user;
     }
 
     /**

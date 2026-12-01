@@ -46,7 +46,7 @@ class RoleMiddleware
             } elseif ($user->role === 'supplier') {
                 return redirect()->route('supplier.dashboard');
             } elseif ($user->role === 'buyer') {
-                return redirect('/');
+                return redirect()->route('buyer.orders');
             }
             return redirect()->route('patient.dashboard');
         }

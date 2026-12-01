@@ -2,7 +2,12 @@
     Login details after a booking / order.
     $newAccount: true when this booking/order created the account (password = mobile number)
     $loginPhone: the mobile number used as login ID
+    $loginRole:  'patient' (default) or 'buyer' - which account was used/created
 --}}
+@php
+    $loginRole = ($loginRole ?? 'patient') === 'buyer' ? 'buyer' : 'patient';
+    $changePasswordUrl = $loginRole === 'buyer' ? route('buyer.change.password') : route('patient.change.password');
+@endphp
 @if(!empty($loginPhone))
     <div class="card mb-4 border-0 account-login-info" style="background: #F8FAFC; border: 1px dashed #93C5FD !important; border-radius: 8px;">
         <div class="card-body p-3 p-md-4 text-start">
@@ -22,7 +27,7 @@
                         </div>
                         <p class="mb-0 small">
                             <i class="fas fa-key text-warning me-1"></i>
-                            If you want to change password, <a href="{{ route('patient.change.password') }}" class="fw-semibold">Change Password</a>
+                            If you want to change password, <a href="{{ $changePasswordUrl }}" class="fw-semibold">Change Password</a>
                             (পাসওয়ার্ড পরিবর্তন করতে চাইলে)
                         </p>
                     @else
@@ -31,7 +36,7 @@
                             মোবাইল নম্বর <strong style="color: #1D4ED8;">{{ $loginPhone }}</strong> ও আপনার পাসওয়ার্ড দিয়ে লগইন করে সব দেখতে পারবেন।
                         </p>
                         <p class="mb-0 small">
-                            <a href="{{ route('login') }}" class="fw-semibold">Login</a>
+                            <a href="{{ route('login', ['role' => $loginRole]) }}" class="fw-semibold">Login</a>
                             · পাসওয়ার্ড ভুলে গেলে <a href="{{ route('forgot.password') }}" class="fw-semibold">Forgot Password</a> অথবা সাপোর্টে যোগাযোগ করুন।
                         </p>
                     @endif
