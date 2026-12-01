@@ -37,6 +37,9 @@
                                     <li class="nav-item">
                                         <a class="nav-link" href="#pat_billing" data-bs-toggle="tab">Billing</a>
                                     </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="#pat_orders" data-bs-toggle="tab">My Orders</a>
+                                    </li>
                                 </ul>
                             </nav>
                             <!-- /Tab Menu -->
@@ -202,6 +205,56 @@
                                 </div>
                                 <!-- /Prescription Tab -->
 
+                                <!-- Orders Tab -->
+                                <div id="pat_orders" class="tab-pane fade">
+                                    <div class="card card-table mb-0">
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover table-center mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Order No.</th>
+                                                            <th>Date</th>
+                                                            <th>Products</th>
+                                                            <th>Total</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @forelse($orders ?? [] as $order)
+                                                        <tr>
+                                                            <td>#{{ $order->order_number }}</td>
+                                                            <td>{{ optional($order->created_at)->format('d/m/Y') }}</td>
+                                                            <td>
+                                                                @foreach($order->items as $item)
+                                                                    <div>{{ optional($item->product)->name ?? ($item->product_name ?? 'Product') }} &times; {{ $item->quantity }}</div>
+                                                                @endforeach
+                                                            </td>
+                                                            <td>৳{{ number_format((float) $order->total, 2) }}</td>
+                                                            @php
+                                                                $orderStatusClass = [
+                                                                    'pending' => 'bg-warning-light',
+                                                                    'processing' => 'bg-info-light',
+                                                                    'shipped' => 'bg-primary-light',
+                                                                    'delivered' => 'bg-success-light',
+                                                                    'cancelled' => 'bg-danger-light',
+                                                                ][$order->status] ?? 'bg-info-light';
+                                                            @endphp
+                                                            <td><span class="badge rounded-pill {{ $orderStatusClass }}">{{ ucfirst($order->status) }}</span></td>
+                                                        </tr>
+                                                        @empty
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">No orders found</td>
+                                                        </tr>
+                                                        @endforelse
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /Orders Tab -->
+
                                 <!-- Medical Records Tab -->
                                 <div id="pat_medical_records" class="tab-pane fade">
                                     <div class="card card-table mb-0">
@@ -305,4 +358,16 @@
 
     </div>
     <!-- /Page Content -->
+
+    @push('scripts')
+    <script>
+        // Open the tab named in the URL hash (e.g. /patient-dashboard#pat_orders after buyer login).
+        document.addEventListener('DOMContentLoaded', function () {
+            var hash = window.location.hash;
+            if (!hash || !window.bootstrap) return;
+            var link = document.querySelector('.user-tabs a[href="' + hash + '"]');
+            if (link) bootstrap.Tab.getOrCreateInstance(link).show();
+        });
+    </script>
+    @endpush
 @endsection

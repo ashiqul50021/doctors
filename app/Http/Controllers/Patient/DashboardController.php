@@ -35,7 +35,15 @@ class DashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('frontend.patient-dashboard', compact('appointments', 'prescriptions'));
+        // Product orders (shop purchases are saved on the patient account).
+        $orders = class_exists(\Modules\Ecommerce\Models\Order::class)
+            ? \Modules\Ecommerce\Models\Order::with('items.product')
+                ->where('patient_id', $patient->id)
+                ->latest()
+                ->get()
+            : collect();
+
+        return view('frontend.patient-dashboard', compact('appointments', 'prescriptions', 'orders'));
     }
 
     public function profileSettings()

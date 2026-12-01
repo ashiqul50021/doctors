@@ -46,7 +46,13 @@ class AuthController extends Controller
         $candidates = filter_var($loginInput, FILTER_VALIDATE_EMAIL)
             ? User::where('email', $loginInput)->orderBy('id')->get()      // 1. email
             : $this->accountsForPhone($loginInput);                         // 2. mobile number
-        if ($role) {
+        if ($role === 'buyer') {
+            // Guest purchases are saved on a patient account (password = mobile number),
+            // so "Buyer" login accepts buyer accounts first, then that patient account.
+            $candidates = $candidates->where('role', 'buyer')
+                ->merge($candidates->where('role', 'patient'))
+                ->values();
+        } elseif ($role) {
             $candidates = $candidates->where('role', $role)->values();
         }
 
@@ -79,6 +85,11 @@ class AuthController extends Controller
 
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
+
+            // A buyer whose purchases live on a patient account lands on its order history.
+            if ($role === 'buyer' && $user->role === 'patient') {
+                return redirect()->to(route('patient.dashboard') . '#pat_orders');
+            }
 
             // Redirect based on role
             return $this->redirectUser($user);
