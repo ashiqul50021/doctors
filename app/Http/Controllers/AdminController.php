@@ -58,6 +58,32 @@ class AdminController extends Controller
     }
 
     /**
+     * Delete a patient: the patient profile and its login account (role patient only),
+     * with their appointments, prescriptions, favourites and reviews.
+     * Shop orders are kept for sales records (customer name/phone stay on the order).
+     */
+    public function destroyPatient(Patient $patient)
+    {
+        $name = $patient->user->name ?? ('#PT' . $patient->id);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($patient) {
+            if (\Illuminate\Support\Facades\Schema::hasTable('orders')) {
+                \Illuminate\Support\Facades\DB::table('orders')->where('patient_id', $patient->id)->update(['patient_id' => null]);
+            }
+
+            $user = $patient->user;
+            $patient->delete();
+
+            // Only the patient login is removed; the same person's doctor/buyer/... accounts stay.
+            if ($user && $user->role === 'patient') {
+                $user->delete();
+            }
+        });
+
+        return redirect()->route('admin.patients')->with('success', "Patient {$name} deleted.");
+    }
+
+    /**
      * Forgotten password: set it back to the user's mobile number (patient or buyer profile).
      * Passwords are stored hashed and cannot be shown; after this reset the admin can tell the
      * user "your password is your mobile number".
