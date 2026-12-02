@@ -35,6 +35,24 @@ class HealthCardSchema
         return static::$ready;
     }
 
+    /**
+     * Same idea for the "email unique per role" index: if the server still has the old
+     * unique(email), a patient and a buyer sharing one email collide on profile save.
+     */
+    public static function ensureRoleEmailIndex(): void
+    {
+        try {
+            $names = collect(Schema::getIndexes('users'))->pluck('name');
+            if (!$names->contains('users_email_unique') && $names->contains('users_email_role_unique')) {
+                return;
+            }
+            $migration = require database_path('migrations/2026_12_01_000001_make_user_email_unique_per_role.php');
+            $migration->up();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     /** Create whatever is missing. Never throws. */
     public static function ensure(): void
     {

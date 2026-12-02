@@ -65,6 +65,7 @@ class DashboardController extends Controller
     public function updateProfileSettings(Request $request)
     {
         \App\Support\HealthCardSchema::ensure();
+        \App\Support\HealthCardSchema::ensureRoleEmailIndex();
         $user = Auth::user();
         $patient = $user->patient;
         if (!$patient) {
@@ -73,6 +74,8 @@ class DashboardController extends Controller
                 'address' => '',
             ]);
         }
+
+        $request->merge(['email' => trim((string) $request->email)]);
 
         $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
@@ -105,10 +108,11 @@ class DashboardController extends Controller
         ]);
 
         $fullName = trim($request->first_name . ' ' . ($request->last_name ?? ''));
-        $user->update([
-            'name' => $fullName !== '' ? $fullName : $user->name,
-            'email' => $request->email,
-        ]);
+        $userData = ['name' => $fullName !== '' ? $fullName : $user->name];
+        if (strcasecmp($request->email, (string) $user->email) !== 0) {
+            $userData['email'] = $request->email; // only touch the email when it really changed
+        }
+        $user->update($userData);
 
         $profileImagePath = $patient->profile_image;
         if ($request->hasFile('profile_image')) {
