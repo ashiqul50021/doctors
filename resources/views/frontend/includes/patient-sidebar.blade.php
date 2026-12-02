@@ -50,6 +50,12 @@
                         @endif
                     </a>
                 </li>
+                <li class="{{ request()->routeIs('patient.health.card') ? 'active' : '' }}">
+                    <a href="{{ route('patient.health.card') }}">
+                        <i class="fas fa-id-card"></i>
+                        <span>Health Card</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('patient.profile.settings') ? 'active' : '' }}">
                     <a href="{{ route('patient.profile.settings') }}">
                         <i class="fas fa-user-cog"></i>

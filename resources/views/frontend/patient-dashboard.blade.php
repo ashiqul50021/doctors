@@ -17,6 +17,27 @@
                 <!-- / Profile Sidebar -->
 
                 <div class="col-md-7 col-lg-8 col-xl-9">
+                    @php $dashCard = optional(Auth::user()->patient)->healthCard; @endphp
+                    <div class="card border-primary-subtle">
+                        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+                            <div>
+                                <i class="fas fa-id-card text-primary me-2"></i>
+                                <strong>Health Card</strong>
+                                @if($dashCard && $dashCard->isActive())
+                                    <span class="badge bg-success ms-1">Active</span>
+                                    <span class="text-muted small ms-1">{{ $dashCard->card_number }}</span>
+                                @elseif($dashCard && $dashCard->status === 'pending')
+                                    <span class="badge bg-warning text-dark ms-1">Pending approval</span>
+                                @else
+                                    <span class="text-muted small ms-1">স্বাস্থ্য তথ্য দিয়ে কার্ড নিন, পার্টনার হাসপাতালে ডিসকাউন্ট পান</span>
+                                @endif
+                            </div>
+                            <a href="{{ route('patient.health.card') }}" class="btn btn-sm btn-primary">
+                                {{ $dashCard && $dashCard->isActive() ? 'কার্ড দেখুন / প্রিন্ট করুন' : 'Health Card' }}
+                            </a>
+                        </div>
+                    </div>
+
                     <div class="card">
                         <div class="card-body pt-0">
 

@@ -43,6 +43,9 @@
                                         <li>Blood Group <span>{{ $patient->blood_group }}</span></li>
                                         @endif
                                     </ul>
+                                    <a href="{{ route('doctors.patient.health', $patient->id) }}" class="btn btn-sm btn-outline-danger w-100 mt-2">
+                                        <i class="fas fa-heartbeat me-1"></i> Health Info
+                                    </a>
                                 </div>
                             </div>
                         </div>

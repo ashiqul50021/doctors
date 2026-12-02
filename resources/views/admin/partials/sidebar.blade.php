@@ -54,6 +54,17 @@
                     <li class="{{ request()->routeIs('admin.patients') ? 'active' : '' }}">
                         <a href="{{ route('admin.patients') }}" wire:navigate><i class="fe fe-user"></i> <span>Patients</span></a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.health-cards.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.health-cards.index') }}" wire:navigate><i class="fe fe-credit-card"></i>
+                            <span>Health Cards</span>
+                            @php $pendingCards = \App\Models\HealthCard::where('status', 'pending')->count(); @endphp
+                            @if($pendingCards > 0)<span class="badge bg-danger ms-1">{{ $pendingCards }}</span>@endif
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.partner-hospitals.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.partner-hospitals.index') }}" wire:navigate><i class="fe fe-home"></i>
+                            <span>Partner Hospitals</span></a>
+                    </li>
                     <li class="{{ request()->routeIs('admin.reviews') ? 'active' : '' }}">
                         <a href="{{ route('admin.reviews') }}" wire:navigate><i class="fe fe-star-o"></i> <span>Reviews</span></a>
                     </li>

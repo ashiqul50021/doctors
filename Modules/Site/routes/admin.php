@@ -47,6 +47,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/patients', [App\Http\Controllers\AdminController::class, 'patients'])->name('patients');
     Route::delete('/patients/{patient}', [App\Http\Controllers\AdminController::class, 'destroyPatient'])->name('patients.destroy');
+
+    // Health Cards & partner hospitals (discounts)
+    Route::get('/health-cards', [App\Http\Controllers\Admin\HealthCardController::class, 'index'])->name('health-cards.index');
+    Route::post('/health-cards/{card}/approve', [App\Http\Controllers\Admin\HealthCardController::class, 'approve'])->name('health-cards.approve');
+    Route::post('/health-cards/{card}/reject', [App\Http\Controllers\Admin\HealthCardController::class, 'reject'])->name('health-cards.reject');
+    Route::post('/health-cards/{card}/revoke', [App\Http\Controllers\Admin\HealthCardController::class, 'revoke'])->name('health-cards.revoke');
+    Route::resource('partner-hospitals', App\Http\Controllers\Admin\PartnerHospitalController::class)->except(['show', 'create']);
     Route::post('/users/{user}/reset-password-to-phone', [App\Http\Controllers\AdminController::class, 'resetPasswordToPhone'])->name('users.reset-password-to-phone');
     Route::get('/appointments', [App\Http\Controllers\AdminController::class, 'appointments'])->name('appointments');
     Route::get('/reviews', [App\Http\Controllers\AdminController::class, 'reviews'])->name('reviews');

@@ -181,6 +181,19 @@
                         </a>
                     @endif
                 </li>
+                <li class="{{ request()->routeIs('doctors.card.lookup') ? 'active' : '' }}">
+                    @if($isDoctorPending)
+                        <a href="javascript:void(0);" class="text-muted" title="Locked until account is approved" style="cursor: not-allowed; opacity: 0.6;">
+                            <i class="fas fa-lock"></i>
+                            <span>Scan Health Card</span>
+                        </a>
+                    @else
+                        <a href="{{ route('doctors.card.lookup') }}">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Scan Health Card</span>
+                        </a>
+                    @endif
+                </li>
                 <li class="{{ request()->routeIs('doctors.schedule.timings') ? 'active' : '' }}">
                     @if($isDoctorPending)
                         <a href="javascript:void(0);" class="text-muted" title="Locked until account is approved" style="cursor: not-allowed; opacity: 0.6;">

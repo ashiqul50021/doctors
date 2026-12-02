@@ -1,0 +1,279 @@
+@extends('layouts.app')
+
+@section('title', 'Health Card - ' . ($siteSettings['site_name'] ?? 'abcsheba'))
+
+@push('styles')
+<style>
+    .hc-wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+    /* Credit-card proportions (85.6 x 54 mm) */
+    .hc-card {
+        width: 428px; height: 270px; border-radius: 16px; position: relative; overflow: hidden;
+        color: #fff; box-shadow: 0 10px 30px rgba(15, 40, 100, .25); flex: 0 0 auto;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .hc-front { background: linear-gradient(135deg, #1e3a8a 0%, #2958B7 55%, #0ea5e9 100%); padding: 18px 20px; }
+    .hc-front::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
+    .hc-brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; }
+    .hc-brand small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 2px; opacity: .85; }
+    .hc-qr { position: absolute; right: 18px; bottom: 18px; background: #fff; padding: 6px; border-radius: 8px; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .hc-qr img, .hc-qr canvas { max-width: 100%; max-height: 100%; }
+    .hc-name { font-size: 19px; font-weight: 700; margin-top: 30px; text-transform: uppercase; max-width: 270px; line-height: 1.15; }
+    .hc-meta { font-size: 11px; opacity: .92; margin-top: 4px; }
+    .hc-number { font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: 2px; margin-top: 16px; font-weight: 700; }
+    .hc-foot { position: absolute; left: 20px; bottom: 16px; font-size: 10px; display: flex; gap: 18px; }
+    .hc-foot b { display: block; font-size: 13px; }
+    .hc-blood { position: absolute; right: 20px; top: 18px; background: #dc2626; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 14px; z-index: 2; }
+    .hc-back { background: #f8fafc; color: #0f172a; border: 1px solid #dbe3ef; }
+    .hc-stripe { background: #1e293b; height: 34px; margin-top: 16px; }
+    .hc-back-body { padding: 8px 18px; font-size: 10.5px; line-height: 1.45; }
+    .hc-back-body h6 { font-size: 11px; font-weight: 800; color: #b91c1c; margin: 0 0 2px; text-transform: uppercase; letter-spacing: .5px; }
+    .hc-back-body .row-line { display: flex; gap: 6px; }
+    .hc-back-body .row-line b { min-width: 88px; }
+    .hc-barcode { position: absolute; left: 18px; bottom: 46px; }
+    .hc-barcode svg { display: block; max-width: 230px; }
+    .hc-back-note { position: absolute; left: 18px; right: 18px; bottom: 8px; font-size: 8.5px; color: #475569; }
+    .hc-status { border-radius: 12px; padding: 18px 20px; }
+    @media (max-width: 480px) {
+        .hc-wrap { gap: 16px; }
+        .hc-card { zoom: .8; }
+    }
+    @media (max-width: 380px) { .hc-card { zoom: .68; } }
+
+    /* Print: only the two cards, at real card size */
+    @media print {
+        @page { size: A4; margin: 12mm; }
+        body * { visibility: hidden !important; }
+        .hc-print, .hc-print * { visibility: visible !important; }
+        .hc-print { position: absolute; left: 0; top: 0; }
+        .hc-wrap { display: block; }
+        .hc-card { zoom: 1 !important; width: 85.6mm; height: 54mm; border-radius: 3.5mm; box-shadow: none; margin: 0 0 8mm 0; page-break-inside: avoid; }
+        .hc-front, .hc-back { border: .2mm solid #94a3b8; }
+        .hc-name { font-size: 13pt; margin-top: 6mm; max-width: 52mm; }
+        .hc-number { font-size: 12pt; margin-top: 3mm; }
+        .hc-brand { font-size: 13pt; }
+        .hc-meta { font-size: 6.5pt; }
+        .hc-qr { width: 22mm; height: 22mm; right: 3.5mm; bottom: 3.5mm; padding: 1mm; }
+        .hc-foot { left: 4mm; bottom: 3mm; font-size: 6pt; }
+        .hc-foot b { font-size: 8pt; }
+        .hc-blood { font-size: 9pt; right: 4mm; top: 3.5mm; padding: .8mm 2.5mm; }
+        .hc-stripe { height: 7mm; margin-top: 3.5mm; }
+        .hc-back-body { padding: 1.5mm 4mm; font-size: 6.3pt; }
+        .hc-back-body h6 { font-size: 6.5pt; }
+        .hc-back-body .row-line b { min-width: 17mm; }
+        .hc-barcode { left: 4mm; bottom: 9mm; }
+        .hc-barcode svg { max-width: 48mm; }
+        .hc-back-note { left: 4mm; right: 4mm; bottom: 1.8mm; font-size: 5pt; }
+    }
+</style>
+@endpush
+
+@section('content')
+@php
+    $user = $patient->user;
+    $blood = $patient->blood_group;
+    $allergies = \App\Models\Patient::lines($patient->allergies);
+    $active = $card && $card->isActive();
+@endphp
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5 col-lg-4 col-xl-3 theiaStickySidebar">
+                @include('frontend.includes.patient-sidebar')
+            </div>
+
+            <div class="col-md-7 col-lg-8 col-xl-9">
+                @if(session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+                @if(session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
+
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h4 class="card-title mb-0"><i class="fas fa-id-card text-primary me-2"></i>My Health Card (স্বাস্থ্য কার্ড)</h4>
+                    </div>
+                    <div class="card-body">
+
+                        {{-- ---------- No card yet / pending / rejected / expired ---------- --}}
+                        @if(!$card)
+                            <div class="hc-status bg-light mb-3">
+                                <h5 class="mb-1">Virtual Health Card নিন</h5>
+                                <p class="text-muted mb-3">আপনার স্বাস্থ্য তথ্য দিয়ে একটি কার্ড তৈরি হবে। QR স্ক্যান করলে ডাক্তার আপনার তথ্য দেখতে পারবেন এবং পার্টনার হাসপাতালে ডিসকাউন্ট পাবেন। Admin অনুমোদন দিলে কার্ড চালু হবে (বিনামূল্যে)।</p>
+                                @if(!$patient->blood_group && !$patient->allergies && empty($patient->chronic_diseases) && !$patient->current_medications)
+                                    <div class="alert alert-warning py-2 small">
+                                        আপনার Medical Information এখনো ফাঁকা। আগে
+                                        <a href="{{ route('patient.profile.settings') }}">Profile Settings</a> এ তথ্য দিন, তাহলে কার্ডটি বেশি কাজে আসবে।
+                                    </div>
+                                @endif
+                                <form action="{{ route('patient.health.card.request') }}" method="POST">
+                                    @csrf
+                                    <button class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i> কার্ডের জন্য অনুরোধ করুন</button>
+                                </form>
+                            </div>
+                        @elseif($card->status === 'pending')
+                            <div class="hc-status bg-warning-subtle mb-3">
+                                <h5 class="mb-1"><i class="fas fa-hourglass-half me-1"></i> অনুমোদনের অপেক্ষায়</h5>
+                                <p class="mb-0 text-muted">আপনার কার্ডের অনুরোধ ({{ optional($card->requested_at)->format('d/m/Y') }}) Admin এর কাছে আছে। অনুমোদন হলে এখানে কার্ড দেখা যাবে।</p>
+                            </div>
+                        @elseif($card->status === 'rejected')
+                            <div class="hc-status bg-danger-subtle mb-3">
+                                <h5 class="mb-1"><i class="fas fa-times-circle me-1"></i> অনুরোধ গ্রহণ করা হয়নি</h5>
+                                @if($card->rejected_reason)<p class="mb-2">কারণ: {{ $card->rejected_reason }}</p>@endif
+                                <form action="{{ route('patient.health.card.request') }}" method="POST">
+                                    @csrf
+                                    <button class="btn btn-primary btn-sm">আবার অনুরোধ করুন</button>
+                                </form>
+                            </div>
+                        @elseif($card->status === 'revoked')
+                            <div class="hc-status bg-danger-subtle mb-3">
+                                <h5 class="mb-1"><i class="fas fa-ban me-1"></i> কার্ডটি বাতিল করা হয়েছে</h5>
+                                <p class="mb-0 text-muted">বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।</p>
+                            </div>
+                        @elseif($card->isExpired())
+                            <div class="hc-status bg-warning-subtle mb-3">
+                                <h5 class="mb-1"><i class="fas fa-calendar-times me-1"></i> কার্ডের মেয়াদ শেষ ({{ $card->expires_at->format('d/m/Y') }})</h5>
+                                <form action="{{ route('patient.health.card.request') }}" method="POST" class="mt-2">
+                                    @csrf
+                                    <button class="btn btn-primary btn-sm">নবায়নের অনুরোধ করুন</button>
+                                </form>
+                            </div>
+                        @endif
+
+                        {{-- ---------- The card ---------- --}}
+                        @if($active)
+                            <div class="hc-print">
+                                <div class="hc-wrap">
+                                    {{-- FRONT --}}
+                                    <div class="hc-card hc-front">
+                                        <div class="hc-brand">abcsheba<small>HEALTH CARD</small></div>
+                                        @if($blood)<div class="hc-blood">{{ $blood }}</div>@endif
+                                        <div class="hc-name">{{ $user->name }}</div>
+                                        <div class="hc-meta">Patient ID: PT{{ sprintf('%04d', $patient->id) }}@if($patient->phone) &nbsp;|&nbsp; {{ $patient->phone }}@endif</div>
+                                        <div class="hc-number">{{ $card->card_number }}</div>
+                                        <div class="hc-foot">
+                                            <div>ISSUED<b>{{ optional($card->approved_at)->format('m/y') }}</b></div>
+                                            <div>VALID THRU<b>{{ optional($card->expires_at)->format('m/y') }}</b></div>
+                                        </div>
+                                        <div class="hc-qr" id="hcQr" data-url="{{ $card->scanUrl() }}"></div>
+                                    </div>
+
+                                    {{-- BACK --}}
+                                    <div class="hc-card hc-back">
+                                        <div class="hc-stripe"></div>
+                                        <div class="hc-back-body">
+                                            <h6>Emergency</h6>
+                                            <div class="row-line"><b>Blood Group:</b><span>{{ $blood ?: '—' }}</span></div>
+                                            <div class="row-line"><b>Allergy:</b><span>{{ $allergies ? \Illuminate\Support\Str::limit(implode(', ', $allergies), 70) : '—' }}</span></div>
+                                            <div class="row-line"><b>Anticoagulant:</b><span>{{ $patient->anticoagulant_use ? 'YES' . ($patient->anticoagulant_details ? ' — ' . \Illuminate\Support\Str::limit($patient->anticoagulant_details, 40) : '') : 'No' }}</span></div>
+                                            <div class="row-line"><b>Emergency:</b><span>{{ $patient->emergency_contact_name ? $patient->emergency_contact_name . ($patient->emergency_contact_relation ? ' (' . $patient->emergency_contact_relation . ')' : '') . ' — ' . $patient->emergency_contact_phone : '—' }}</span></div>
+                                        </div>
+                                        <div class="hc-barcode"><svg id="hcBarcode" data-code="{{ $card->card_number }}"></svg></div>
+                                        <div class="hc-back-note">QR স্ক্যান করলে ডাক্তার পূর্ণ স্বাস্থ্য তথ্য দেখতে পারবেন। পার্টনার হাসপাতালে ডিসকাউন্টের জন্য এই কার্ড দেখান। {{ $siteSettings['site_name'] ?? 'abcsheba' }}@if(!empty($siteSettings['phone'])) · {{ $siteSettings['phone'] }}@endif</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+                                <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-1"></i> Print / PDF</button>
+                                <a href="{{ $card->scanUrl() }}" target="_blank" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i> স্ক্যান করলে যা দেখা যায়</a>
+                                <form action="{{ route('patient.health.card.regenerate') }}" method="POST"
+                                      onsubmit="return confirm('নতুন QR তৈরি করলে পুরনো QR ও প্রিন্ট করা কার্ড আর কাজ করবে না। চালিয়ে যাবেন?');">
+                                    @csrf
+                                    <button class="btn btn-outline-danger"><i class="fas fa-sync me-1"></i> নতুন QR তৈরি করুন</button>
+                                </form>
+                            </div>
+                            <p class="text-center text-muted small mt-2">কার্ড হারিয়ে গেলে "নতুন QR তৈরি করুন" চাপুন, পুরনো কার্ড অকেজো হয়ে যাবে।</p>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- ---------- Emergency scan switch ---------- --}}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-2"><i class="fas fa-ambulance text-danger me-2"></i>Emergency Scan</h5>
+                        <p class="text-muted small mb-3">
+                            চালু থাকলে কার্ডের QR স্ক্যান করে <b>লগইন ছাড়াই</b> যে কেউ শুধু Blood Group, Allergy, Anticoagulant, শরীরে স্থাপিত ডিভাইস ও Emergency Contact দেখতে পারবে।
+                            বন্ধ থাকলে শুধু লগইন করা ডাক্তার তথ্য দেখতে পারবেন।
+                        </p>
+                        <form action="{{ route('patient.health.card.emergency') }}" method="POST" class="d-flex align-items-center gap-3 flex-wrap">
+                            @csrf
+                            <label class="form-check form-switch mb-0">
+                                <input type="checkbox" class="form-check-input" name="emergency_scan_enabled" value="1" {{ $patient->emergency_scan_enabled ? 'checked' : '' }} onchange="this.form.submit()">
+                                <span class="form-check-label">{{ $patient->emergency_scan_enabled ? 'চালু আছে' : 'বন্ধ আছে' }}</span>
+                            </label>
+                            <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- ---------- Partner hospitals ---------- --}}
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-hospital text-success me-2"></i>Partner Hospitals — Discount</h5></div>
+                    <div class="card-body p-0">
+                        @forelse($hospitals as $h)
+                            <div class="p-3 border-bottom">
+                                <div class="fw-bold">{{ $h->name }}</div>
+                                <div class="small text-muted">{{ $h->address }}@if($h->phone) · {{ $h->phone }}@endif</div>
+                                @if($h->discountLabel())<span class="badge bg-success mt-1">{{ $h->discountLabel() }}</span>@endif
+                            </div>
+                        @empty
+                            <div class="p-3 text-muted">এখনো কোনো পার্টনার হাসপাতাল যোগ করা হয়নি।</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                {{-- ---------- Who viewed ---------- --}}
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-history text-secondary me-2"></i>কে আপনার তথ্য দেখেছে</h5></div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead><tr><th>তারিখ</th><th>কে</th><th>কীভাবে</th></tr></thead>
+                                <tbody>
+                                @forelse($logs as $log)
+                                    @php
+                                        $how = [
+                                            'doctor_scan' => 'ডাক্তার — QR স্ক্যান করে পূর্ণ তথ্য',
+                                            'doctor_profile' => 'ডাক্তার — আপনার প্রোফাইল থেকে পূর্ণ তথ্য',
+                                            'emergency' => 'Emergency scan (শুধু জরুরি তথ্য)',
+                                            'public' => 'QR স্ক্যান (শুধু কার্ড যাচাই)',
+                                        ][$log->type] ?? $log->type;
+                                        $who = $log->viewer ? $log->viewer->name : 'লগইন ছাড়া';
+                                        if ($log->viewer && $log->viewer->role === 'doctor') {
+                                            $who = (preg_match('/\bdr\.?\s/i', $log->viewer->name) ? '' : 'Dr. ') . $log->viewer->name;
+                                        }
+                                    @endphp
+                                    <tr>
+                                        <td class="text-nowrap">{{ $log->created_at->format('d/m/Y h:i A') }}</td>
+                                        <td>{{ $who }}</td>
+                                        <td>{{ $how }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="text-center text-muted py-3">এখনো কেউ দেখেনি।</td></tr>
+                                @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+@if($active)
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var qr = document.getElementById('hcQr');
+        if (qr && window.QRCode) {
+            new QRCode(qr, { text: qr.dataset.url, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M });
+        }
+        var bc = document.getElementById('hcBarcode');
+        if (bc && window.JsBarcode) {
+            JsBarcode(bc, bc.dataset.code, { format: 'CODE128', displayValue: true, fontSize: 11, height: 30, margin: 0, width: 1.5 });
+        }
+    });
+</script>
+@endif
+@endpush

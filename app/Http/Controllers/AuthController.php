@@ -86,6 +86,12 @@ class AuthController extends Controller
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
 
+            // A doctor who logged in from a scanned Health Card goes back to that card.
+            if ($user->role === 'doctor' && ($back = $request->session()->pull('card_scan_return'))
+                && str_starts_with($back, url('/card/'))) {
+                return redirect()->to($back);
+            }
+
             // A buyer whose purchases live on a patient account lands on its order history.
             if ($role === 'buyer' && $user->role === 'patient') {
                 return redirect()->to(route('patient.dashboard') . '#pat_orders');

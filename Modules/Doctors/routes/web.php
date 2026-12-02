@@ -53,6 +53,8 @@ Route::name('doctors.')->group(function () {
 
             // My Patients
             Route::get('/my-patients', [\App\Http\Controllers\Doctor\DashboardController::class, 'myPatients'])->name('my.patients');
+            Route::get('/patients/{patient}/health-info', [\App\Http\Controllers\HealthCardScanController::class, 'doctorPatient'])->name('patient.health');
+            Route::get('/health-card-lookup', [\App\Http\Controllers\HealthCardScanController::class, 'lookup'])->name('card.lookup');
 
             // Reviews
             Route::get('/reviews', [\App\Http\Controllers\Doctor\DashboardController::class, 'reviews'])->name('reviews');
