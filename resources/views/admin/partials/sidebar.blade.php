@@ -57,7 +57,7 @@
                     <li class="{{ request()->routeIs('admin.health-cards.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.health-cards.index') }}" wire:navigate><i class="fe fe-credit-card"></i>
                             <span>Health Cards</span>
-                            @php $pendingCards = \App\Models\HealthCard::where('status', 'pending')->count(); @endphp
+                            @php $pendingCards = \App\Support\HealthCardSchema::ready() ? \App\Models\HealthCard::where('status', 'pending')->count() : 0; @endphp
                             @if($pendingCards > 0)<span class="badge bg-danger ms-1">{{ $pendingCards }}</span>@endif
                         </a>
                     </li>

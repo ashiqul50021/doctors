@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * The Health Card feature needs new patient columns and three new tables. On a server where
+ * `php artisan migrate` has not been run yet (or cannot be run), create them on first use
+ * instead of crashing. The migration files are written to be safe to run again afterwards.
+ */
+class HealthCardSchema
+{
+    private const MIGRATIONS = [
+        '2026_12_03_000001_add_medical_info_to_patients_table',
+        '2026_12_03_000002_create_health_cards_tables',
+    ];
+
+    private static ?bool $ready = null;
+
+    public static function ready(): bool
+    {
+        if (static::$ready === null) {
+            try {
+                static::$ready = Schema::hasTable('health_cards')
+                    && Schema::hasTable('health_card_logs')
+                    && Schema::hasTable('partner_hospitals')
+                    && Schema::hasColumn('patients', 'allergies')
+                    && Schema::hasColumn('patients', 'emergency_scan_enabled');
+            } catch (\Throwable $e) {
+                static::$ready = false;
+            }
+        }
+
+        return static::$ready;
+    }
+
+    /** Create whatever is missing. Never throws. */
+    public static function ensure(): void
+    {
+        if (static::ready()) {
+            return;
+        }
+
+        try {
+            foreach (self::MIGRATIONS as $name) {
+                $migration = require database_path("migrations/{$name}.php");
+                $migration->up();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        static::$ready = null; // look again
+    }
+}

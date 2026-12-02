@@ -17,7 +17,7 @@
                 <!-- / Profile Sidebar -->
 
                 <div class="col-md-7 col-lg-8 col-xl-9">
-                    @php $dashCard = optional(Auth::user()->patient)->healthCard; @endphp
+                    @php $dashCard = \App\Support\HealthCardSchema::ready() ? optional(Auth::user()->patient)->healthCard : null; @endphp
                     <div class="card border-primary-subtle">
                         <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
                             <div>

@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Auth;
 /** Admin: approve / reject / revoke patients' Health Card requests. */
 class HealthCardController extends Controller
 {
+    public function __construct()
+    {
+        \App\Support\HealthCardSchema::ensure();
+    }
+
     public function index(Request $request)
     {
         $status = $request->query('status', 'pending');

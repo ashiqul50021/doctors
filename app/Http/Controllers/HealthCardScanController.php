@@ -20,6 +20,11 @@ use Illuminate\Support\Facades\Auth;
  */
 class HealthCardScanController extends Controller
 {
+    public function __construct()
+    {
+        \App\Support\HealthCardSchema::ensure();
+    }
+
     private function approvedDoctor(): bool
     {
         $user = Auth::user();

@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Auth;
 /** The patient's own Health Card: request, view/print, new QR, emergency-scan switch, access log. */
 class HealthCardController extends Controller
 {
+    public function __construct()
+    {
+        \App\Support\HealthCardSchema::ensure();
+    }
+
     private function patient(): Patient
     {
         $user = Auth::user();

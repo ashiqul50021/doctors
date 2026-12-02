@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('health_cards', function (Blueprint $table) {
+        if (!Schema::hasTable('health_cards')) Schema::create('health_cards', function (Blueprint $table) {
             $table->id();
             $table->foreignId('patient_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('card_number', 30)->unique();
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('health_card_logs', function (Blueprint $table) {
+        if (!Schema::hasTable('health_card_logs')) Schema::create('health_card_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
             $table->unsignedBigInteger('health_card_id')->nullable();
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->index(['patient_id', 'created_at']);
         });
 
-        Schema::create('partner_hospitals', function (Blueprint $table) {
+        if (!Schema::hasTable('partner_hospitals')) Schema::create('partner_hospitals', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('address')->nullable();

@@ -17,6 +17,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        \App\Support\HealthCardSchema::ensure();
         $patient = Auth::user()->patient;
         if (!$patient) {
             $patient = Patient::create([
@@ -48,6 +49,7 @@ class DashboardController extends Controller
 
     public function profileSettings()
     {
+        \App\Support\HealthCardSchema::ensure();
         $user = Auth::user();
         $patient = $user->patient;
         if (!$patient) {
@@ -62,6 +64,7 @@ class DashboardController extends Controller
 
     public function updateProfileSettings(Request $request)
     {
+        \App\Support\HealthCardSchema::ensure();
         $user = Auth::user();
         $patient = $user->patient;
         if (!$patient) {

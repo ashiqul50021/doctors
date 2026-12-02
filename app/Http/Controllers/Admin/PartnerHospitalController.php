@@ -9,6 +9,11 @@ use Illuminate\Http\Request;
 /** Admin: hospitals that give a discount to Health Card holders. */
 class PartnerHospitalController extends Controller
 {
+    public function __construct()
+    {
+        \App\Support\HealthCardSchema::ensure();
+    }
+
     private function rules(): array
     {
         return [
