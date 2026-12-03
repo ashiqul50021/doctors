@@ -885,3 +885,111 @@ input[type="color"] {
         display: none;
     }
 }
+
+
+/* ======================================================================
+   Mobile / tablet (admin panel)
+   ====================================================================== */
+@media (max-width: 991.98px) {
+    /* ---- Header: dark bar, white menu button, readable bell + avatar ---- */
+    .header { height: 56px !important; }
+    .header .header-left { height: 56px; z-index: 1; }
+    .page-wrapper { padding-top: 56px; }
+
+    .mobile_btn {
+        color: #fff !important;
+        height: 56px !important;
+        line-height: 56px !important;
+        width: 52px;
+        padding: 0 !important;
+        z-index: 1003 !important;
+    }
+
+    .user-menu {
+        position: absolute;
+        right: 8px;
+        top: 0;
+        height: 56px;
+        margin: 0;
+        z-index: 1003;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+    .user-menu.nav > li > a {
+        height: auto;
+        line-height: 1;
+        padding: 0;
+    }
+    .user-menu.nav > li.noti-dropdown > a.nav-link {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        color: #fff !important;
+    }
+    .user-menu.nav > li.noti-dropdown > a.nav-link > i {
+        font-size: 17px;
+        line-height: 1;
+        color: #fff !important;
+    }
+    .noti-dropdown .badge-pill { top: -3px; right: -3px; border-color: #0B132B; }
+    .user-menu .user-img img { width: 34px; height: 34px; object-fit: cover; border-color: rgba(255, 255, 255, 0.5); }
+    .user-menu .dropdown-menu { right: 0 !important; left: auto !important; max-width: calc(100vw - 16px); }
+    .user-menu .notifications { width: 320px; max-width: calc(100vw - 16px); }
+}
+
+@media (max-width: 767.98px) {
+    /* ---- Page ---- */
+    .page-wrapper { overflow-x: hidden; }
+    .page-wrapper > .content { padding: 14px 12px 0 !important; }
+    .page-header { margin-bottom: 14px; }
+    .page-title { font-size: 19px !important; }
+    .page-header .breadcrumb { font-size: 12px; flex-wrap: wrap; }
+    .card { margin-bottom: 12px; border-radius: 14px; }
+    .card-header { padding: 12px 14px; }
+    .card-header .card-title, .card-header h5 { font-size: 15px; }
+    .card-body { padding: 14px; }
+
+    /* ---- Dashboard stat cards: two per row, compact ---- */
+    .row > .col-xl-3.col-sm-6.col-12 { width: 50%; flex: 0 0 50%; max-width: 50%; padding-left: 6px; padding-right: 6px; }
+    .row:has(> .col-xl-3.col-sm-6.col-12) { margin-left: -6px; margin-right: -6px; }
+    .dash-widget-header { margin-bottom: 8px; }
+    .dash-widget-icon { width: 40px; height: 40px; font-size: 17px; border-radius: 11px !important; }
+    .dash-widget-header { gap: 6px; }
+    .dash-count { min-width: 0; text-align: right; }
+    .dash-count h3 { font-size: 18px !important; margin: 0 !important; white-space: nowrap; }
+    .dash-widget-icon { flex: 0 0 auto; }
+    .dash-widget-info h6 { font-size: 12px; margin-bottom: 6px; }
+
+    /* ---- Tables: scroll sideways inside the card, with a shadow hint, no cut-off ---- */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+        /* soft shadow on the side where more columns are hidden */
+        background:
+            linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+            linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
+            radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, .18), rgba(15, 23, 42, 0)),
+            radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, .18), rgba(15, 23, 42, 0)) 100% 0;
+        background-repeat: no-repeat;
+        background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+        background-attachment: local, local, scroll, scroll;
+    }
+    .card-body > .table-responsive,
+    .card > .table-responsive { margin: 0; }
+    .table thead th { font-size: 11px; padding: 10px 10px; white-space: nowrap; }
+    .table tbody td { padding: 10px; font-size: 13px; }
+    .table td .btn, .table td .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter { text-align: left; float: none; }
+    .dataTables_wrapper .dataTables_filter input { width: 100%; margin: 6px 0 0; }
+
+    /* ---- Forms and buttons ---- */
+    .form-control, .form-select { font-size: 16px; }   /* no zoom-in on iPhone */
+    .btn { font-size: 13px; }
+    .modal-dialog { margin: 10px; }
+    .modal-body { padding: 14px; }
+    .d-flex.flex-wrap.gap-2 > .btn-sm { flex: 1 1 auto; }
+}
