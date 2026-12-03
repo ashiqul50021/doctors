@@ -242,7 +242,7 @@
                                     </div>
                                     <div class="small text-muted">
                                         <i class="fas fa-id-card me-1"></i>
-                                        Emergency scan চালু/বন্ধ করা ও Health Card এর জন্য
+                                        Health Card দেখতে ও প্রিন্ট করতে
                                         <a href="{{ route('patient.health.card') }}">Health Card পেজে</a> যান।
                                     </div>
                                 </div>

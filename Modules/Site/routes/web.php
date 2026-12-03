@@ -151,7 +151,6 @@ Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function ()
     Route::get('/health-card', [\App\Http\Controllers\Patient\HealthCardController::class, 'show'])->name('health.card');
     Route::post('/health-card/request', [\App\Http\Controllers\Patient\HealthCardController::class, 'requestCard'])->name('health.card.request');
     Route::post('/health-card/regenerate', [\App\Http\Controllers\Patient\HealthCardController::class, 'regenerate'])->name('health.card.regenerate');
-    Route::post('/health-card/emergency', [\App\Http\Controllers\Patient\HealthCardController::class, 'toggleEmergency'])->name('health.card.emergency');
     Route::get('/patient-dashboard', [\App\Http\Controllers\Patient\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/prescription/{id}', [\App\Http\Controllers\Doctor\PrescriptionController::class, 'show'])->name('prescription.view');
     Route::view('/patient-profile', 'frontend.patient-profile')->name('profile');

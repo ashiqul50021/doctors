@@ -184,23 +184,10 @@
                     </div>
                 </div>
 
-                {{-- ---------- Emergency scan switch ---------- --}}
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="mb-2"><i class="fas fa-ambulance text-danger me-2"></i>Emergency Scan</h5>
-                        <p class="text-muted small mb-3">
-                            চালু থাকলে কার্ডের QR স্ক্যান করে <b>লগইন ছাড়াই</b> যে কেউ শুধু Blood Group, Allergy, Anticoagulant, শরীরে স্থাপিত ডিভাইস ও Emergency Contact দেখতে পারবে।
-                            বন্ধ থাকলে শুধু লগইন করা ডাক্তার তথ্য দেখতে পারবেন।
-                        </p>
-                        <form action="{{ route('patient.health.card.emergency') }}" method="POST" class="d-flex align-items-center gap-3 flex-wrap">
-                            @csrf
-                            <label class="form-check form-switch mb-0">
-                                <input type="checkbox" class="form-check-input" name="emergency_scan_enabled" value="1" {{ $patient->emergency_scan_enabled ? 'checked' : '' }} onchange="this.form.submit()">
-                                <span class="form-check-label">{{ $patient->emergency_scan_enabled ? 'চালু আছে' : 'বন্ধ আছে' }}</span>
-                            </label>
-                            <noscript><button class="btn btn-sm btn-primary">Save</button></noscript>
-                        </form>
-                    </div>
+                {{-- ---------- Who can see ---------- --}}
+                <div class="alert alert-info">
+                    <i class="fas fa-ambulance me-1"></i>
+                    কার্ডের QR স্ক্যান করলে <b>লগইন ছাড়াই</b> যে কেউ (যেকোনো ডাক্তার, যেকোনো দেশে) আপনার মেডিকেল তথ্য দেখতে পারবে, জরুরি অবস্থায় চিকিৎসার জন্য। আপনার ফোন নম্বর ও ঠিকানা শুধু লগইন করা ডাক্তার দেখতে পারেন। কার্ড হারালে "QR বদলান" চাপুন, পুরনো QR সাথে সাথে বন্ধ হয়ে যাবে।
                 </div>
 
                 {{-- ---------- Partner hospitals ---------- --}}
@@ -232,8 +219,9 @@
                                         $how = [
                                             'doctor_scan' => 'ডাক্তার — QR স্ক্যান করে পূর্ণ তথ্য',
                                             'doctor_profile' => 'ডাক্তার — আপনার প্রোফাইল থেকে পূর্ণ তথ্য',
-                                            'emergency' => 'Emergency scan (শুধু জরুরি তথ্য)',
-                                            'public' => 'QR স্ক্যান (শুধু কার্ড যাচাই)',
+                                            'public_scan' => 'QR স্ক্যান — লগইন ছাড়া, মেডিকেল তথ্য',
+                                            'emergency' => 'QR স্ক্যান (জরুরি তথ্য)',
+                                            'public' => 'QR স্ক্যান',
                                         ][$log->type] ?? $log->type;
                                         $who = $log->viewer ? $log->viewer->name : 'লগইন ছাড়া';
                                         if ($log->viewer && $log->viewer->role === 'doctor') {

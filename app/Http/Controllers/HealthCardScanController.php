@@ -12,10 +12,8 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * What happens when a Health Card QR is scanned.
- *  - Logged-in, approved doctor : full medical record.
- *  - Anyone else                : card validity + partner-hospital discounts, plus the emergency
- *                                 block (blood group, allergy, anticoagulant, devices, contact)
- *                                 only when the patient has Emergency Scan switched on.
+ *  - Anyone with the QR (no login needed): the full medical record + partner-hospital discounts.
+ *  - Logged-in, approved doctor           : the same, plus the patient's phone and address.
  * Every view is logged so the patient can see who looked.
  */
 class HealthCardScanController extends Controller
@@ -56,26 +54,15 @@ class HealthCardScanController extends Controller
 
         $patient = $card->patient;
 
-        if ($this->approvedDoctor()) {
-            $this->log($patient, $card, 'doctor_scan', $request);
-
-            return view('frontend.health-card-scan', [
-                'mode' => 'full', 'card' => $card, 'patient' => $patient,
-                'hospitals' => collect(), 'age' => $this->age($patient),
-            ]);
-        }
-
-        // After a doctor logs in from this page, bring them back here.
-        if (!Auth::check()) {
-            session(['card_scan_return' => $request->fullUrl()]);
-        }
-
-        $emergency = (bool) $patient->emergency_scan_enabled;
-        $this->log($patient, $card, $emergency ? 'emergency' : 'public', $request);
+        // Anyone holding the card can read the full medical record, with no login (any doctor,
+        // any country, in an emergency). Phone / address are shown to logged-in doctors only.
+        $isDoctor = $this->approvedDoctor();
+        $this->log($patient, $card, $isDoctor ? 'doctor_scan' : 'public_scan', $request);
 
         return view('frontend.health-card-scan', [
-            'mode' => $emergency ? 'emergency' : 'verify', 'card' => $card, 'patient' => $patient,
-            'hospitals' => PartnerHospital::active()->orderBy('name')->get(), 'age' => null,
+            'mode' => 'full', 'card' => $card, 'patient' => $patient, 'isDoctor' => $isDoctor,
+            'hospitals' => $isDoctor ? collect() : PartnerHospital::active()->orderBy('name')->get(),
+            'age' => $this->age($patient),
         ]);
     }
 
@@ -90,7 +77,7 @@ class HealthCardScanController extends Controller
 
         return view('frontend.health-card-scan', [
             'mode' => 'full', 'card' => $patient->healthCard, 'patient' => $patient,
-            'hospitals' => collect(), 'age' => $this->age($patient), 'fromProfile' => true,
+            'hospitals' => collect(), 'age' => $this->age($patient), 'fromProfile' => true, 'isDoctor' => true,
         ]);
     }
 

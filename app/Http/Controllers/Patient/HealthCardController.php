@@ -10,7 +10,7 @@ use App\Models\PartnerHospital;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/** The patient's own Health Card: request, view/print, new QR, emergency-scan switch, access log. */
+/** The patient's own Health Card: request, view/print, new QR, access log. */
 class HealthCardController extends Controller
 {
     public function __construct()
@@ -83,15 +83,5 @@ class HealthCardController extends Controller
         $card->update(['token' => HealthCard::newToken()]);
 
         return back()->with('success', 'নতুন QR তৈরি হয়েছে। পুরনো QR আর কাজ করবে না, নতুন কার্ডটি প্রিন্ট করে নিন।');
-    }
-
-    public function toggleEmergency(Request $request)
-    {
-        $patient = $this->patient();
-        $patient->update(['emergency_scan_enabled' => $request->boolean('emergency_scan_enabled')]);
-
-        return back()->with('success', $patient->emergency_scan_enabled
-            ? 'Emergency scan চালু হয়েছে।'
-            : 'Emergency scan বন্ধ হয়েছে। এখন শুধু লগইন করা ডাক্তার তথ্য দেখতে পারবেন।');
     }
 }
