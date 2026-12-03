@@ -42,9 +42,12 @@
     /* Print: only the two cards, at real card size */
     @media print {
         @page { size: A4; margin: 12mm; }
-        body * { visibility: hidden !important; }
-        .hc-print, .hc-print * { visibility: visible !important; }
-        .hc-print { position: absolute; left: 0; top: 0; }
+        /* The hidden page content would still take up room and push the cards onto pages 2-3:
+           collapse the page to nothing and pin the cards to the top of page 1. */
+        html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+        body *:not(.hc-print):not(.hc-print *):not(:has(.hc-print)) { display: none !important; }
+        body *:has(.hc-print) { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; min-height: 0 !important; height: auto !important; }
+        .hc-print { position: static; }
         .hc-wrap { display: block; }
         .hc-card { zoom: 1 !important; width: 85.6mm; height: 54mm; border-radius: 3.5mm; box-shadow: none; margin: 0 0 8mm 0; page-break-inside: avoid; }
         .hc-front, .hc-back { border: .2mm solid #94a3b8; }
