@@ -129,6 +129,7 @@ class AuthController extends Controller
             \Modules\Ecommerce\Models\SellerProfile::class,
             \App\Models\SupplierProfile::class,
             \Modules\Agents\Models\Agent::class,
+            \App\Models\PartnerHospital::class,   // hospital reception login by the hospital's phone
         ] as $model) {
             if (class_exists($model)) {
                 $userIds = $userIds->merge($model::where($matchPhone)->whereNotNull('user_id')->pluck('user_id'));
