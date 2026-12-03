@@ -35,7 +35,13 @@
                     </div>
                     <div class="col-sm-3 d-grid"><button class="btn btn-primary"><i class="fas fa-search me-1"></i> খুঁজুন</button></div>
                 </form>
-                <div class="text-muted small mt-2">কার্ডের পেছনে বারকোডের নিচে নম্বর লেখা আছে। QR ফোনে স্ক্যান করেও লিংক কপি করা যায়।</div>
+                <div class="text-muted small mt-2">কার্ডের পেছনে বারকোডের নিচে নম্বর লেখা আছে। USB বারকোড স্ক্যানার থাকলে ঘরটিতে ক্লিক করে কার্ডের বারকোড স্ক্যান করলেই নম্বর বসে যাবে।</div>
+
+                <div class="text-center mt-3">
+                    <button type="button" id="startScan" class="btn btn-outline-primary"><i class="fas fa-camera me-1"></i> ক্যামেরা দিয়ে কার্ড স্ক্যান করুন (QR / বারকোড)</button>
+                    <div id="qrReader" class="mx-auto mt-3" style="max-width: 360px;"></div>
+                    <div id="scanMsg" class="small text-muted mt-2"></div>
+                </div>
                 @if($error)<div class="alert alert-warning mt-3 mb-0">{{ $error }}</div>@endif
             </div>
         </div>
@@ -152,3 +158,42 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    (function () {
+        var btn = document.getElementById('startScan');
+        var msg = document.getElementById('scanMsg');
+        var scanner = null;
+        var go = @json(route('hospital.dashboard'));
+
+        btn.addEventListener('click', function () {
+            if (!window.Html5Qrcode) { msg.textContent = 'স্ক্যানার লোড হয়নি, কার্ড নম্বর লিখে খুঁজুন।'; return; }
+            btn.disabled = true;
+            msg.textContent = 'ক্যামেরায় কার্ডের QR বা বারকোড ধরুন...';
+            scanner = new Html5Qrcode('qrReader', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128] });
+            scanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 280, height: 200 } },
+                function (text) {
+                    text = (text || '').trim();
+                    // our QR link, or the card number printed as the barcode
+                    var isLink = /\/card\/[A-Za-z0-9]{40}$/.test(text) && text.indexOf(window.location.origin) === 0;
+                    var isNumber = /^ABC-\d{4}-\d{4}$/i.test(text);
+                    if (isLink || isNumber) {
+                        scanner.stop().catch(function () {});
+                        window.location.href = go + '?q=' + encodeURIComponent(text);
+                    } else {
+                        msg.textContent = 'এটি abcsheba এর Health Card নয়।';
+                    }
+                },
+                function () {}
+            ).catch(function () {
+                btn.disabled = false;
+                msg.textContent = 'ক্যামেরা চালু করা যায়নি। ক্যামেরার অনুমতি দিন অথবা কার্ড নম্বর লিখে খুঁজুন।';
+            });
+        });
+    })();
+</script>
+@endpush
