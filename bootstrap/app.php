@@ -47,5 +47,15 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // "419 Page Expired" (old form / session replaced by a login in another tab):
+        // go back to the form with what was typed (never the password) instead of a dead end.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->back(fallback: url('/'))
+                ->withInput($request->except(['password', 'password_confirmation', 'login_password', '_token']))
+                ->with('error', 'পেজের মেয়াদ শেষ হয়ে গিয়েছিল (অন্য ট্যাবে লগইন/লগআউট করলেও এটা হয়)। অনুগ্রহ করে আবার চেষ্টা করুন।');
+        });
     })->create();
