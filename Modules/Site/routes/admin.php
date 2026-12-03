@@ -53,6 +53,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/health-cards/{card}/approve', [App\Http\Controllers\Admin\HealthCardController::class, 'approve'])->name('health-cards.approve');
     Route::post('/health-cards/{card}/reject', [App\Http\Controllers\Admin\HealthCardController::class, 'reject'])->name('health-cards.reject');
     Route::post('/health-cards/{card}/revoke', [App\Http\Controllers\Admin\HealthCardController::class, 'revoke'])->name('health-cards.revoke');
+    Route::post('/health-cards/{card}/agent', [App\Http\Controllers\Admin\HealthCardController::class, 'setAgent'])->name('health-cards.agent');
+    Route::get('/hospital-redemptions', [App\Http\Controllers\Admin\HospitalRedemptionController::class, 'index'])->name('hospital-redemptions.index');
+    Route::post('/hospital-redemptions/{redemption}/received', [App\Http\Controllers\Admin\HospitalRedemptionController::class, 'received'])->name('hospital-redemptions.received');
+    Route::post('/hospital-redemptions/{redemption}/resolve', [App\Http\Controllers\Admin\HospitalRedemptionController::class, 'resolve'])->name('hospital-redemptions.resolve');
     Route::resource('partner-hospitals', App\Http\Controllers\Admin\PartnerHospitalController::class)->except(['show', 'create']);
     Route::post('/users/{user}/reset-password-to-phone', [App\Http\Controllers\AdminController::class, 'resetPasswordToPhone'])->name('users.reset-password-to-phone');
     Route::get('/appointments', [App\Http\Controllers\AdminController::class, 'appointments'])->name('appointments');

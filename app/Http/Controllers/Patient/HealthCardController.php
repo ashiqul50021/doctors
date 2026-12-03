@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Patient;
 use App\Http\Controllers\Controller;
 use App\Models\HealthCard;
 use App\Models\HealthCardLog;
+use App\Models\HospitalRedemption;
 use App\Models\Patient;
 use App\Models\PartnerHospital;
 use Illuminate\Http\Request;
@@ -38,14 +39,32 @@ class HealthCardController extends Controller
 
         $hospitals = PartnerHospital::active()->orderBy('name')->get();
 
-        return view('frontend.health-card', compact('patient', 'card', 'logs', 'hospitals'));
+        $redemptions = HospitalRedemption::with('hospital')
+            ->where('patient_id', $patient->id)
+            ->where('status', '!=', 'cancelled')
+            ->latest()
+            ->limit(30)
+            ->get();
+
+        return view('frontend.health-card', compact('patient', 'card', 'logs', 'hospitals', 'redemptions'));
     }
 
     /** Ask the admin for a card (first time, after a rejection, or after expiry). */
-    public function requestCard()
+    public function requestCard(Request $request)
     {
         $patient = $this->patient();
         $card = $patient->healthCard;
+
+        // Optional: the agent who told this person about the card.
+        $agentId = null;
+        $code = trim((string) $request->input('referral_code', ''));
+        if ($code !== '') {
+            $agent = \Modules\Agents\Models\Agent::active()->where('referral_code', $code)->first();
+            if (!$agent) {
+                return back()->with('error', 'এই Agent রেফারেল কোডটি পাওয়া যায়নি। কোডটি ঠিক করুন অথবা ফাঁকা রাখুন।')->withInput();
+            }
+            $agentId = $agent->id;
+        }
 
         if ($card && !$card->canRequest()) {
             return back()->with('error', 'আপনার Health Card এর অনুরোধ আগেই করা হয়েছে।');
@@ -58,7 +77,7 @@ class HealthCardController extends Controller
                 'rejected_reason' => null,
                 'approved_at' => null,
                 'approved_by' => null,
-            ]);
+            ] + ($agentId ? ['agent_id' => $agentId] : []));
         } else {
             HealthCard::create([
                 'patient_id' => $patient->id,
@@ -66,6 +85,7 @@ class HealthCardController extends Controller
                 'token' => HealthCard::newToken(),
                 'status' => 'pending',
                 'requested_at' => now(),
+                'agent_id' => $agentId,
             ]);
         }
 
@@ -83,5 +103,37 @@ class HealthCardController extends Controller
         $card->update(['token' => HealthCard::newToken()]);
 
         return back()->with('success', 'নতুন QR তৈরি হয়েছে। পুরনো QR আর কাজ করবে না, নতুন কার্ডটি প্রিন্ট করে নিন।');
+    }
+
+    /** The patient checks the bill the hospital entered. Only a confirmed bill earns commission. */
+    public function confirmRedemption(HospitalRedemption $redemption)
+    {
+        $patient = $this->patient();
+        abort_unless($redemption->patient_id === $patient->id, 403);
+
+        if ($redemption->status !== 'pending') {
+            return back()->with('error', 'এই এন্ট্রিটি আর নিশ্চিত করার অপেক্ষায় নেই।');
+        }
+
+        $redemption->update(['status' => 'verified', 'verified_at' => now(), 'dispute_reason' => null]);
+
+        return back()->with('success', 'ধন্যবাদ, বিলটি নিশ্চিত হয়েছে।');
+    }
+
+    /** The patient says the amount is wrong (e.g. the hospital asked for more than shown). */
+    public function disputeRedemption(Request $request, HospitalRedemption $redemption)
+    {
+        $patient = $this->patient();
+        abort_unless($redemption->patient_id === $patient->id, 403);
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+
+        if (!in_array($redemption->status, ['pending', 'verified'], true) || $redemption->received_at) {
+            return back()->with('error', 'এই এন্ট্রিতে এখন আর আপত্তি জানানো যাবে না।');
+        }
+
+        $redemption->update(['status' => 'disputed', 'dispute_reason' => $data['reason']]);
+
+        return back()->with('success', 'আপনার আপত্তি Admin এর কাছে পৌঁছেছে। আমরা যাচাই করে জানাব।');
     }
 }

@@ -23,7 +23,7 @@ class HealthCardController extends Controller
             $status = 'pending';
         }
 
-        $cards = HealthCard::with('patient.user')
+        $cards = HealthCard::with('patient.user', 'agent.user')
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->latest('requested_at')
             ->get();
@@ -61,5 +61,24 @@ class HealthCardController extends Controller
         $card->update(['status' => 'revoked']);
 
         return back()->with('success', 'Health Card বাতিল করা হয়েছে, QR আর কাজ করবে না।');
+    }
+
+    /** Link (or unlink, with an empty code) the agent who referred this card holder. */
+    public function setAgent(Request $request, HealthCard $card)
+    {
+        $code = trim((string) $request->input('referral_code', ''));
+        if ($code === '') {
+            $card->update(['agent_id' => null]);
+
+            return back()->with('success', 'Agent সরানো হয়েছে।');
+        }
+
+        $agent = \Modules\Agents\Models\Agent::where('referral_code', $code)->first();
+        if (!$agent) {
+            return back()->with('error', 'এই রেফারেল কোডের কোনো Agent নেই।');
+        }
+        $card->update(['agent_id' => $agent->id]);
+
+        return back()->with('success', 'Agent যুক্ত হয়েছে: ' . optional($agent->user)->name);
     }
 }

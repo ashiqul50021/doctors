@@ -1,0 +1,154 @@
+@extends('layouts.app')
+
+@section('title', 'Hospital Portal - ' . ($siteSettings['site_name'] ?? 'abcsheba'))
+
+@section('content')
+@php
+    $badge = ['pending' => 'bg-warning text-dark', 'verified' => 'bg-success', 'disputed' => 'bg-danger', 'cancelled' => 'bg-secondary'];
+    $label = ['pending' => 'রোগীর নিশ্চিতকরণের অপেক্ষায়', 'verified' => 'রোগী নিশ্চিত করেছেন', 'disputed' => 'রোগী আপত্তি করেছেন', 'cancelled' => 'বাতিল'];
+    $fmt = fn ($n) => number_format((float) $n, 2);
+@endphp
+<div class="content" style="padding-top: 110px;">
+    <div class="container" style="max-width: 980px;">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h3 class="mb-0"><i class="fas fa-hospital text-primary me-2"></i>{{ $hospital->name }}</h3>
+                <div class="text-muted small">
+                    Health Card ডিসকাউন্ট: <b>{{ $hospital->discount_percent !== null ? rtrim(rtrim(number_format($hospital->discount_percent, 2), '0'), '.') . '%' : 'এখনো ঠিক হয়নি' }}</b>
+                </div>
+            </div>
+            <form action="{{ route('logout') }}" method="POST">@csrf<button class="btn btn-sm btn-outline-secondary"><i class="fas fa-sign-out-alt me-1"></i> Logout</button></form>
+        </div>
+
+        @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+        @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+        @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+
+        {{-- ===== Step 1: find the card ===== --}}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="mb-3"><span class="badge bg-primary me-1">১</span> রোগীর Health Card খুঁজুন</h5>
+                <form action="{{ route('hospital.dashboard') }}" method="GET" class="row g-2">
+                    <div class="col-sm-9">
+                        <input type="text" name="q" value="{{ $q }}" class="form-control" placeholder="কার্ড নম্বর (ABC-1234-5678) বা স্ক্যান করা লিংক" autocomplete="off" autofocus>
+                    </div>
+                    <div class="col-sm-3 d-grid"><button class="btn btn-primary"><i class="fas fa-search me-1"></i> খুঁজুন</button></div>
+                </form>
+                <div class="text-muted small mt-2">কার্ডের পেছনে বারকোডের নিচে নম্বর লেখা আছে। QR ফোনে স্ক্যান করেও লিংক কপি করা যায়।</div>
+                @if($error)<div class="alert alert-warning mt-3 mb-0">{{ $error }}</div>@endif
+            </div>
+        </div>
+
+        {{-- ===== Step 2: enter the bill ===== --}}
+        @if($card)
+            @php
+                $p = $card->patient;
+                $photo = $p->profile_image ? asset($p->profile_image) : asset('assets/img/patients/patient.jpg');
+                $dp = (float) ($hospital->discount_percent ?? 0);
+            @endphp
+            <div class="card mb-3 border-success">
+                <div class="card-body">
+                    <h5 class="mb-3"><span class="badge bg-primary me-1">২</span> বিল এন্ট্রি</h5>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{{ $photo }}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">
+                        <div>
+                            <div class="fw-bold fs-5">{{ $p->user->name }}</div>
+                            <div class="small text-muted">PT{{ sprintf('%04d', $p->id) }} · <span class="badge bg-success">Valid</span> {{ $card->card_number }} · {{ optional($card->expires_at)->format('m/Y') }} পর্যন্ত</div>
+                        </div>
+                    </div>
+
+                    @if($hospital->discount_percent === null)
+                        <div class="alert alert-warning mb-0">Admin এখনো এই হাসপাতালের ডিসকাউন্ট % ঠিক করেননি, তাই এন্ট্রি করা যাচ্ছে না।</div>
+                    @else
+                        <form action="{{ route('hospital.redeem') }}" method="POST" class="row g-3" id="redeemForm">
+                            @csrf
+                            <input type="hidden" name="card_id" value="{{ $card->id }}">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">মোট বিল (৳) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="1" name="bill_amount" id="bill" class="form-control" required value="{{ old('bill_amount') }}">
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold">সেবার ধরন</label>
+                                <input type="text" name="service" class="form-control" maxlength="255" placeholder="যেমন: Consultation, Lab test, Admission" value="{{ old('service') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">তারিখ</label>
+                                <input type="date" name="visit_date" class="form-control" required max="{{ now()->toDateString() }}" min="{{ now()->subDays(7)->toDateString() }}" value="{{ old('visit_date', now()->toDateString()) }}">
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 rounded bg-light" id="calc" style="display:none;">
+                                    মোট বিল <b id="cBill">0</b> ৳ → ডিসকাউন্ট ({{ rtrim(rtrim(number_format($dp, 2), '0'), '.') }}%) <b id="cDisc" class="text-success">0</b> ৳ →
+                                    <span class="fs-5">রোগীর কাছ থেকে নিন: <b id="cPay" class="text-primary">0</b> ৳</span>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="alert alert-info small mb-2">
+                                    <i class="fas fa-shield-alt me-1"></i> সঠিক বিল লিখুন। রোগী নিজের Health Card পেজে এই পরিমাণ দেখে নিশ্চিত করবেন, কম লিখে বেশি নিলে রোগী আপত্তি জানাবেন।
+                                </div>
+                                <button class="btn btn-success"><i class="fas fa-check me-1"></i> ডিসকাউন্ট রেকর্ড করুন</button>
+                            </div>
+                        </form>
+                        <script>
+                            (function () {
+                                var pct = {{ $dp }};
+                                var bill = document.getElementById('bill'), box = document.getElementById('calc');
+                                function f(n) { return n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+                                function calc() {
+                                    var b = parseFloat(bill.value);
+                                    if (!(b > 0)) { box.style.display = 'none'; return; }
+                                    var d = Math.round(b * pct) / 100;
+                                    document.getElementById('cBill').textContent = f(b);
+                                    document.getElementById('cDisc').textContent = f(d);
+                                    document.getElementById('cPay').textContent = f(b - d);
+                                    box.style.display = 'block';
+                                }
+                                bill.addEventListener('input', calc); calc();
+                            })();
+                        </script>
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        {{-- ===== Summary ===== --}}
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="small text-muted">অপেক্ষমান</div><div class="fs-4 fw-bold">{{ $totals['pending']->c ?? 0 }}</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="small text-muted">নিশ্চিত হয়েছে</div><div class="fs-4 fw-bold">{{ $totals['verified']->c ?? 0 }}</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="small text-muted">মোট ডিসকাউন্ট দেওয়া</div><div class="fs-4 fw-bold">৳{{ $fmt(($totals['verified']->disc ?? 0)) }}</div></div></div></div>
+            <div class="col-6 col-md-3"><div class="card border-warning"><div class="card-body py-3"><div class="small text-muted">কমিশন বাকি</div><div class="fs-4 fw-bold text-warning">৳{{ $fmt($unpaid) }}</div></div></div></div>
+        </div>
+
+        {{-- ===== History ===== --}}
+        <div class="card mb-5">
+            <div class="card-header bg-white"><h5 class="mb-0">সাম্প্রতিক এন্ট্রি</h5></div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>তারিখ</th><th>রোগী</th><th class="text-end">বিল</th><th class="text-end">ডিসকাউন্ট</th><th class="text-end">রোগী দেবেন</th><th class="text-end">কমিশন</th><th>অবস্থা</th><th></th></tr></thead>
+                    <tbody>
+                    @forelse($rows as $r)
+                        <tr>
+                            <td class="text-nowrap">{{ $r->visit_date->format('d/m/Y') }}</td>
+                            <td>{{ optional(optional($r->patient)->user)->name ?? '-' }}<div class="small text-muted">{{ $r->service }}</div></td>
+                            <td class="text-end">{{ $fmt($r->bill_amount) }}</td>
+                            <td class="text-end">{{ $fmt($r->discount_amount) }}</td>
+                            <td class="text-end">{{ $fmt($r->patient_pays) }}</td>
+                            <td class="text-end">{{ $fmt($r->commission_amount) }}@if($r->status === 'verified')<div class="small {{ $r->received_at ? 'text-success' : 'text-warning' }}">{{ $r->received_at ? 'পরিশোধিত' : 'বাকি' }}</div>@endif</td>
+                            <td><span class="badge {{ $badge[$r->status] ?? 'bg-secondary' }}">{{ $label[$r->status] ?? $r->status }}</span>
+                                @if($r->status === 'disputed' && $r->dispute_reason)<div class="small text-danger">{{ $r->dispute_reason }}</div>@endif</td>
+                            <td class="text-end">
+                                @if($r->status === 'pending')
+                                    <form action="{{ route('hospital.cancel', $r->id) }}" method="POST" onsubmit="return confirm('এই এন্ট্রি বাতিল করবেন?');">@csrf<button class="btn btn-sm btn-outline-danger">বাতিল</button></form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="8" class="text-center text-muted py-4">এখনো কোনো এন্ট্রি নেই।</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

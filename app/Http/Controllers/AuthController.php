@@ -24,7 +24,7 @@ class AuthController extends Controller
 
     // Handle Login (Email or Mobile Number)
     /** Roles a person can pick on the login page. */
-    public const LOGIN_ROLES = ['patient', 'doctor', 'buyer', 'seller', 'agent', 'supplier'];
+    public const LOGIN_ROLES = ['patient', 'doctor', 'buyer', 'seller', 'agent', 'supplier', 'hospital'];
 
     public function login(Request $request)
     {
@@ -281,6 +281,9 @@ class AuthController extends Controller
                     return 'Your agent account has been suspended.';
                 }
                 return $status ? null : 'Agent profile not found for this account.';
+            case 'hospital':
+                $hospital = \App\Models\PartnerHospital::where('user_id', $user->id)->first();
+                return $hospital && $hospital->is_active ? null : 'এই হাসপাতাল অ্যাকাউন্টটি সচল নয়।';
             case 'supplier':
                 $status = $user->supplierProfile->status ?? null;
                 if ($status === 'pending') {
@@ -311,6 +314,8 @@ class AuthController extends Controller
                 return redirect()->route('supplier.dashboard');
             case 'buyer':
                 return redirect()->route('buyer.orders');
+            case 'hospital':
+                return redirect()->route('hospital.dashboard');
             case 'admin':
                 return redirect()->route('admin.dashboard');
         }

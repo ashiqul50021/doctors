@@ -41,6 +41,7 @@ class AdminAgentController extends Controller
             'booking_commission_rate' => ['required', 'numeric', 'min:0'],
             'product_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'course_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'health_card_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'status' => ['required', 'in:pending,active,suspended'],
         ]);
 
@@ -68,6 +69,7 @@ class AdminAgentController extends Controller
                 'booking_commission_rate' => $request->booking_commission_rate,
                 'product_commission_rate' => $request->product_commission_rate,
                 'course_commission_rate' => $request->course_commission_rate,
+                'health_card_commission_rate' => $request->input('health_card_commission_rate', 20) ?? 20,
                 'wallet_balance' => 0.00,
                 'status' => $request->status,
             ]);
@@ -99,6 +101,7 @@ class AdminAgentController extends Controller
             'booking_commission_rate' => ['required', 'numeric', 'min:0'],
             'product_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'course_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'health_card_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'status' => ['required', 'in:pending,active,suspended'],
         ]);
 
@@ -123,6 +126,7 @@ class AdminAgentController extends Controller
                 'booking_commission_rate' => $request->booking_commission_rate,
                 'product_commission_rate' => $request->product_commission_rate,
                 'course_commission_rate' => $request->course_commission_rate,
+                'health_card_commission_rate' => $request->input('health_card_commission_rate', 20) ?? 20,
                 'status' => $request->status,
             ]);
 

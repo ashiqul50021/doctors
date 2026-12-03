@@ -34,13 +34,15 @@
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
-                <thead><tr><th>Hospital</th><th>Address / Phone</th><th>Discount</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <thead><tr><th>Hospital</th><th>Address / Phone</th><th>Discount</th><th>Commission</th><th>Login</th><th>Status</th><th class="text-end">Action</th></tr></thead>
                 <tbody>
                 @forelse($hospitals as $h)
                     <tr>
                         <td><strong>{{ $h->name }}</strong></td>
                         <td>{{ $h->address }}<div class="small text-muted">{{ $h->phone }}</div></td>
                         <td>{{ $h->discountLabel() ?: '-' }}</td>
+                        <td>{{ $h->commission_percent !== null ? rtrim(rtrim(number_format($h->commission_percent, 2), '0'), '.') . '%' : '-' }}</td>
+                        <td>{!! $h->user_id ? '<span class="badge bg-success">আছে</span>' : '<span class="badge bg-secondary">নেই</span>' !!}</td>
                         <td><span class="badge {{ $h->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $h->is_active ? 'Active' : 'Hidden' }}</span></td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('admin.partner-hospitals.edit', $h->id) }}" class="btn btn-sm bg-success-light"><i class="fe fe-pencil"></i> Edit</a>
@@ -52,7 +54,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">এখনো কোনো hospital যোগ করা হয়নি।</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">এখনো কোনো hospital যোগ করা হয়নি।</td></tr>
                 @endforelse
                 </tbody>
             </table>

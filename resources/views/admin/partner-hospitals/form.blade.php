@@ -21,6 +21,19 @@
         <input type="text" name="discount_details" class="form-control" maxlength="1000" placeholder="যেমন: Consultation 20% off, Lab test 10% off"
                value="{{ old('discount_details', optional($hospital)->discount_details) }}">
     </div>
+    <div class="col-md-3 mb-3">
+        <label>আমাদের কমিশন % (বিলের উপর)</label>
+        <input type="number" step="0.01" min="0" max="100" name="commission_percent" class="form-control" value="{{ old('commission_percent', optional($hospital)->commission_percent) }}">
+        <small class="text-muted">হাসপাতাল আমাদের দেবে। যেমন: 10</small>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label>Reception login email (Hospital Portal)</label>
+        <input type="email" name="login_email" class="form-control" maxlength="255" autocomplete="off" value="{{ old('login_email', optional($loginUser ?? null)->email) }}" placeholder="hospital@example.com">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label>Login password {{ !empty($loginUser) ? '(বদলাতে চাইলে লিখুন)' : '' }}</label>
+        <input type="password" name="login_password" class="form-control" minlength="8" maxlength="100" autocomplete="new-password" placeholder="{{ !empty($loginUser) ? 'ফাঁকা = আগের পাসওয়ার্ড' : 'কমপক্ষে ৮ অক্ষর' }}">
+    </div>
     <div class="col-12">
         <label class="form-check">
             <input type="checkbox" class="form-check-input" name="is_active" value="1" {{ old('is_active', $hospital ? $hospital->is_active : true) ? 'checked' : '' }}>

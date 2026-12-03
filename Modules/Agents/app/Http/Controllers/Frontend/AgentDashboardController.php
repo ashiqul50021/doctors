@@ -20,7 +20,7 @@ class AgentDashboardController extends Controller
         $availableBalance = $agent->wallet_balance;
         
         $totalEarned = AgentTransaction::where('agent_id', $agent->id)
-            ->whereIn('type', ['commission_booking', 'commission_product', 'commission_course'])
+            ->whereIn('type', ['commission_booking', 'commission_product', 'commission_course', 'commission_health_card'])
             ->sum('amount');
             
         $bookingsCount = Appointment::where('agent_id', $agent->id)->count();

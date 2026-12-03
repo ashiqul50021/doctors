@@ -14,6 +14,7 @@ class HealthCardSchema
     private const MIGRATIONS = [
         '2026_12_03_000001_add_medical_info_to_patients_table',
         '2026_12_03_000002_create_health_cards_tables',
+        '2026_12_04_000001_create_hospital_redemptions',
     ];
 
     private static ?bool $ready = null;
@@ -26,7 +27,11 @@ class HealthCardSchema
                     && Schema::hasTable('health_card_logs')
                     && Schema::hasTable('partner_hospitals')
                     && Schema::hasColumn('patients', 'allergies')
-                    && Schema::hasColumn('patients', 'emergency_scan_enabled');
+                    && Schema::hasColumn('patients', 'emergency_scan_enabled')
+                    && Schema::hasTable('hospital_redemptions')
+                    && Schema::hasColumn('partner_hospitals', 'commission_percent')
+                    && Schema::hasColumn('health_cards', 'agent_id')
+                    && Schema::hasColumn('agents', 'health_card_commission_rate');
             } catch (\Throwable $e) {
                 static::$ready = false;
             }

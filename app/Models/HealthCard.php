@@ -23,6 +23,11 @@ class HealthCard extends Model
         return $this->belongsTo(Patient::class);
     }
 
+    public function agent()
+    {
+        return $this->belongsTo(\Modules\Agents\Models\Agent::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'approved' && (!$this->expires_at || !$this->expires_at->isPast());

@@ -10,6 +10,11 @@ class PartnerHospital extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

@@ -111,6 +111,14 @@
 
                             <div class="col-md-6 col-sm-12 mt-3">
                                 <div class="form-group mb-3">
+                                    <label>Health Card Commission (% of OUR hospital commission)</label>
+                                    <input type="number" name="health_card_commission_rate" class="form-control" step="0.01" min="0" max="100" value="{{ old('health_card_commission_rate', '20') }}">
+                                    <small class="text-muted">যেমন 20 = হাসপাতাল থেকে আমরা যে কমিশন পাই তার 20% এই Agent পাবে (হাসপাতাল টাকা দেওয়ার পর)।</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-sm-12 mt-3">
+                                <div class="form-group mb-3">
                                     <label>Account Status</label>
                                     <select name="status" class="form-select">
                                         <option value="active">Active</option>

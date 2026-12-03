@@ -147,10 +147,19 @@ Route::get('/card/{token}', [\App\Http\Controllers\HealthCardScanController::cla
     ->middleware('throttle:30,1')
     ->name('health-card.scan');
 
+// Partner hospital reception portal
+Route::middleware(['auth', 'role:hospital'])->prefix('hospital')->name('hospital.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Hospital\PortalController::class, 'index'])->name('dashboard');
+    Route::post('/redeem', [\App\Http\Controllers\Hospital\PortalController::class, 'redeem'])->name('redeem');
+    Route::post('/redemptions/{redemption}/cancel', [\App\Http\Controllers\Hospital\PortalController::class, 'cancel'])->name('cancel');
+});
+
 Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function () {
     Route::get('/health-card', [\App\Http\Controllers\Patient\HealthCardController::class, 'show'])->name('health.card');
     Route::post('/health-card/request', [\App\Http\Controllers\Patient\HealthCardController::class, 'requestCard'])->name('health.card.request');
     Route::post('/health-card/regenerate', [\App\Http\Controllers\Patient\HealthCardController::class, 'regenerate'])->name('health.card.regenerate');
+    Route::post('/health-card/redemptions/{redemption}/confirm', [\App\Http\Controllers\Patient\HealthCardController::class, 'confirmRedemption'])->name('health.card.redemption.confirm');
+    Route::post('/health-card/redemptions/{redemption}/dispute', [\App\Http\Controllers\Patient\HealthCardController::class, 'disputeRedemption'])->name('health.card.redemption.dispute');
     Route::get('/patient-dashboard', [\App\Http\Controllers\Patient\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/prescription/{id}', [\App\Http\Controllers\Doctor\PrescriptionController::class, 'show'])->name('prescription.view');
     Route::view('/patient-profile', 'frontend.patient-profile')->name('profile');

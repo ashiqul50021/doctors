@@ -36,6 +36,7 @@
                                 <th>Patient</th>
                                 <th>Phone</th>
                                 <th>Blood</th>
+                                <th>Agent</th>
                                 <th>Requested</th>
                                 <th>Status</th>
                                 <th>Expires</th>
@@ -53,6 +54,14 @@
                                 <td>{{ optional(optional($p)->user)->name ?? 'N/A' }}<div class="small text-muted">PT{{ sprintf('%04d', optional($p)->id) }}</div></td>
                                 <td>{{ optional($p)->phone ?? '-' }}</td>
                                 <td>{{ optional($p)->blood_group ?? '-' }}</td>
+                                <td style="min-width:170px;">
+                                    <form action="{{ route('admin.health-cards.agent', $card->id) }}" method="POST" class="d-flex gap-1">
+                                        @csrf
+                                        <input type="text" name="referral_code" class="form-control form-control-sm" placeholder="Agent code" value="{{ optional($card->agent)->referral_code }}">
+                                        <button class="btn btn-sm btn-outline-primary" title="Save"><i class="fe fe-check"></i></button>
+                                    </form>
+                                    @if($card->agent)<div class="small text-muted">{{ optional($card->agent->user)->name }}</div>@endif
+                                </td>
                                 <td class="text-nowrap">{{ optional($card->requested_at)->format('d/m/Y') ?? '-' }}</td>
                                 <td>
                                     <span class="badge {{ $badge }}">{{ ucfirst($card->status) }}</span>
@@ -85,7 +94,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="text-center text-muted py-4">কোনো কার্ড নেই।</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-4">কোনো কার্ড নেই।</td></tr>
                         @endforelse
                         </tbody>
                     </table>

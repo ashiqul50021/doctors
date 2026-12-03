@@ -61,6 +61,13 @@
                             @if($pendingCards > 0)<span class="badge bg-danger ms-1">{{ $pendingCards }}</span>@endif
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.hospital-redemptions.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.hospital-redemptions.index') }}" wire:navigate><i class="fe fe-file-text"></i>
+                            <span>Hospital Redemptions</span>
+                            @php $disputed = \App\Support\HealthCardSchema::ready() ? \App\Models\HospitalRedemption::where('status', 'disputed')->count() : 0; @endphp
+                            @if($disputed > 0)<span class="badge bg-danger ms-1">{{ $disputed }}</span>@endif
+                        </a>
+                    </li>
                     <li class="{{ request()->routeIs('admin.partner-hospitals.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.partner-hospitals.index') }}" wire:navigate><i class="fe fe-home"></i>
                             <span>Partner Hospitals</span></a>

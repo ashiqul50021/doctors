@@ -107,6 +107,10 @@
                                 @endif
                                 <form action="{{ route('patient.health.card.request') }}" method="POST">
                                     @csrf
+                                    <div class="mb-3" style="max-width: 320px;">
+                                        <label class="form-label small mb-1">Agent রেফারেল কোড (থাকলে)</label>
+                                        <input type="text" name="referral_code" class="form-control" maxlength="40" value="{{ old('referral_code') }}" placeholder="ঐচ্ছিক">
+                                    </div>
                                     <button class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i> কার্ডের জন্য অনুরোধ করুন</button>
                                 </form>
                             </div>
@@ -192,6 +196,57 @@
                     <i class="fas fa-ambulance me-1"></i>
                     কার্ডের QR স্ক্যান করলে <b>লগইন ছাড়াই</b> যে কেউ (যেকোনো ডাক্তার, যেকোনো দেশে) আপনার মেডিকেল তথ্য দেখতে পারবে, জরুরি অবস্থায় চিকিৎসার জন্য। আপনার ফোন নম্বর ও ঠিকানা শুধু লগইন করা ডাক্তার দেখতে পারেন। কার্ড হারালে "QR বদলান" চাপুন, পুরনো QR সাথে সাথে বন্ধ হয়ে যাবে।
                 </div>
+
+                {{-- ---------- Discount bills to confirm ---------- --}}
+                @php
+                    $redemptions = $redemptions ?? collect();
+                    $pendingR = $redemptions->where('status', 'pending');
+                    $rBadge = ['pending' => 'bg-warning text-dark', 'verified' => 'bg-success', 'disputed' => 'bg-danger'];
+                    $rLabel = ['pending' => 'আপনার নিশ্চিতকরণ দরকার', 'verified' => 'নিশ্চিত', 'disputed' => 'আপত্তি জানানো হয়েছে'];
+                @endphp
+                @if($pendingR->count())
+                    <div class="card border-warning" id="redemptions">
+                        <div class="card-header bg-warning-subtle"><h5 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i>হাসপাতালের বিল নিশ্চিত করুন</h5></div>
+                        <div class="card-body">
+                            <p class="small text-muted">হাসপাতাল নিচের বিল আপনার কার্ডে এন্ট্রি করেছে। হাসপাতাল আপনার কাছে <b>"আপনি দেবেন"</b> পরিমাণের বেশি চাইলে বা বিল ভুল হলে <b>আপত্তি</b> জানান।</p>
+                            @foreach($pendingR as $r)
+                                <div class="border rounded p-3 mb-2">
+                                    <div class="fw-bold">{{ optional($r->hospital)->name }} <span class="text-muted small">· {{ $r->visit_date->format('d/m/Y') }}@if($r->service) · {{ $r->service }}@endif</span></div>
+                                    <div class="my-2">মোট বিল <b>৳{{ number_format($r->bill_amount, 2) }}</b> − ডিসকাউন্ট ({{ rtrim(rtrim(number_format($r->discount_percent, 2), '0'), '.') }}%) <b class="text-success">৳{{ number_format($r->discount_amount, 2) }}</b> = <span class="fs-5">আপনি দেবেন: <b class="text-primary">৳{{ number_format($r->patient_pays, 2) }}</b></span></div>
+                                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                                        <form action="{{ route('patient.health.card.redemption.confirm', $r->id) }}" method="POST">@csrf<button class="btn btn-success btn-sm"><i class="fas fa-check me-1"></i> সঠিক, নিশ্চিত করছি</button></form>
+                                        <form action="{{ route('patient.health.card.redemption.dispute', $r->id) }}" method="POST" onsubmit="var t = prompt('কী ভুল? সংক্ষেপে লিখুন:'); if (!t) return false; this.reason.value = t; return true;">
+                                            @csrf<input type="hidden" name="reason" value=""><button class="btn btn-outline-danger btn-sm"><i class="fas fa-flag me-1"></i> ভুল / আপত্তি</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                @if($redemptions->count())
+                    <div class="card">
+                        <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-percent text-success me-2"></i>আমার ডিসকাউন্টের ইতিহাস</h5></div>
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead><tr><th>তারিখ</th><th>হাসপাতাল</th><th class="text-end">বিল</th><th class="text-end">ডিসকাউন্ট</th><th class="text-end">আমি দিয়েছি</th><th>অবস্থা</th></tr></thead>
+                                <tbody>
+                                @foreach($redemptions as $r)
+                                    <tr>
+                                        <td class="text-nowrap">{{ $r->visit_date->format('d/m/Y') }}</td>
+                                        <td>{{ optional($r->hospital)->name }}<div class="small text-muted">{{ $r->service }}</div></td>
+                                        <td class="text-end">৳{{ number_format($r->bill_amount, 2) }}</td>
+                                        <td class="text-end text-success">৳{{ number_format($r->discount_amount, 2) }}</td>
+                                        <td class="text-end">৳{{ number_format($r->patient_pays, 2) }}</td>
+                                        <td><span class="badge {{ $rBadge[$r->status] ?? 'bg-secondary' }}">{{ $rLabel[$r->status] ?? $r->status }}</span></td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- ---------- Partner hospitals ---------- --}}
                 <div class="card">

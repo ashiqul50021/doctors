@@ -738,15 +738,15 @@
                                                     <tr>
                                                         <td>{{ $tx->created_at->format('d/m/Y, h:i A') }}</td>
                                                         <td>
-                                                            <span class="badge bg-{{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course']) ? 'success' : 'danger' }}">
+                                                            <span class="badge bg-{{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course', 'commission_health_card']) ? 'success' : 'danger' }}">
                                                                 {{ str_replace('_', ' ', ucfirst($tx->type)) }}
                                                             </span>
                                                         </td>
                                                         <td>{{ $tx->reference_id ?? '-' }}</td>
                                                         <td>{{ $tx->description }}</td>
                                                         <td>
-                                                            <span class="font-weight-bold text-{{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course']) ? 'success' : 'danger' }}">
-                                                                {{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course']) ? '+' : '-' }}৳{{ number_format($tx->amount, 2) }}
+                                                            <span class="font-weight-bold text-{{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course', 'commission_health_card']) ? 'success' : 'danger' }}">
+                                                                {{ in_array($tx->type, ['commission_booking', 'commission_product', 'commission_course', 'commission_health_card']) ? '+' : '-' }}৳{{ number_format($tx->amount, 2) }}
                                                             </span>
                                                         </td>
                                                         <td>

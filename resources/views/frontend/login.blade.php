@@ -218,6 +218,7 @@
                             'seller' => ['Seller', 'fas fa-store'],
                             'agent' => ['Agent', 'fas fa-user-tie'],
                             'supplier' => ['Supplier', 'fas fa-truck'],
+                            'hospital' => ['Hospital', 'fas fa-hospital'],
                         ];
                         $selectedRole = old('role', request('role', 'patient'));
                         if (!array_key_exists($selectedRole, $loginRoles)) { $selectedRole = 'patient'; }
