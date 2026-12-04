@@ -102,7 +102,7 @@
                                 @if(!$patient->blood_group && !$patient->allergies && empty($patient->chronic_diseases) && !$patient->current_medications)
                                     <div class="alert alert-warning py-2 small">
                                         আপনার Medical Information এখনো ফাঁকা। আগে
-                                        <a href="{{ route('patient.profile.settings') }}">Profile Settings</a> এ তথ্য দিন, তাহলে কার্ডটি বেশি কাজে আসবে।
+                                        <a href="#health-info">নিচের Health Information</a> এ তথ্য দিন, তাহলে কার্ডটি বেশি কাজে আসবে।
                                     </div>
                                 @endif
                                 <form action="{{ route('patient.health.card.request') }}" method="POST">
@@ -190,6 +190,8 @@
                         @endif
                     </div>
                 </div>
+
+                @include('frontend.partials.health-info-form')
 
                 {{-- ---------- Who can see ---------- --}}
                 <div class="alert alert-info">

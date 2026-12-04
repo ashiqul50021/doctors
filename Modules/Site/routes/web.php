@@ -156,6 +156,7 @@ Route::middleware(['auth', 'role:hospital'])->prefix('hospital')->name('hospital
 
 Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function () {
     Route::get('/health-card', [\App\Http\Controllers\Patient\HealthCardController::class, 'show'])->name('health.card');
+    Route::post('/health-card/info', [\App\Http\Controllers\Patient\HealthCardController::class, 'updateHealthInfo'])->name('health.card.info');
     Route::post('/health-card/request', [\App\Http\Controllers\Patient\HealthCardController::class, 'requestCard'])->name('health.card.request');
     Route::post('/health-card/regenerate', [\App\Http\Controllers\Patient\HealthCardController::class, 'regenerate'])->name('health.card.regenerate');
     Route::post('/health-card/redemptions/{redemption}/confirm', [\App\Http\Controllers\Patient\HealthCardController::class, 'confirmRedemption'])->name('health.card.redemption.confirm');
