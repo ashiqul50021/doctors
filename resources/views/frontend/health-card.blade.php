@@ -22,7 +22,8 @@
     .hc-number { font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: 2px; margin-top: 16px; font-weight: 700; }
     .hc-foot { position: absolute; left: 20px; bottom: 16px; font-size: 10px; display: flex; gap: 18px; }
     .hc-foot b { display: block; font-size: 13px; }
-    .hc-blood { position: absolute; right: 20px; top: 18px; background: #dc2626; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 14px; z-index: 2; }
+    .hc-photo { position: absolute; right: 20px; top: 14px; width: 70px; height: 86px; object-fit: cover; background: #fff; border: 3px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.3); z-index: 2; }
+    .hc-blood { position: absolute; right: 100px; top: 18px; background: #dc2626; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 14px; z-index: 2; }
     .hc-back { background: #f8fafc; color: #0f172a; border: 1px solid #dbe3ef; }
     .hc-stripe { background: #1e293b; height: 34px; margin-top: 16px; }
     .hc-back-body { padding: 8px 18px; font-size: 10.5px; line-height: 1.45; }
@@ -58,7 +59,8 @@
         .hc-qr { width: 22mm; height: 22mm; right: 3.5mm; bottom: 3.5mm; padding: 1mm; }
         .hc-foot { left: 4mm; bottom: 3mm; font-size: 6pt; }
         .hc-foot b { font-size: 8pt; }
-        .hc-blood { font-size: 9pt; right: 4mm; top: 3.5mm; padding: .8mm 2.5mm; }
+        .hc-photo { width: 15mm; height: 18.5mm; right: 4mm; top: 3mm; border-width: .7mm; border-radius: .8mm; box-shadow: none; }
+        .hc-blood { font-size: 9pt; right: 21.5mm; top: 3.5mm; padding: .8mm 2.5mm; }
         .hc-stripe { height: 7mm; margin-top: 3.5mm; }
         .hc-back-body { padding: 1.5mm 4mm; font-size: 6.3pt; }
         .hc-back-body h6 { font-size: 6.5pt; }
@@ -150,6 +152,7 @@
                                     {{-- FRONT --}}
                                     <div class="hc-card hc-front">
                                         <div class="hc-brand">abcsheba<small>HEALTH CARD</small></div>
+                                        <img class="hc-photo" src="{{ $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="">
                                         @if($blood)<div class="hc-blood">{{ $blood }}</div>@endif
                                         <div class="hc-name">{{ $user->name }}</div>
                                         <div class="hc-meta">Patient ID: PT{{ sprintf('%04d', $patient->id) }}@if($patient->phone) &nbsp;|&nbsp; {{ $patient->phone }}@endif</div>
