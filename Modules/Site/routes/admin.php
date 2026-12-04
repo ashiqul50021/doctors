@@ -50,6 +50,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Health Cards & partner hospitals (discounts)
     Route::get('/health-cards', [App\Http\Controllers\Admin\HealthCardController::class, 'index'])->name('health-cards.index');
+    Route::get('/health-cards/{card}', [App\Http\Controllers\Admin\HealthCardController::class, 'show'])->whereNumber('card')->name('health-cards.show');
+    Route::post('/health-cards/{card}/update', [App\Http\Controllers\Admin\HealthCardController::class, 'update'])->name('health-cards.update');
     Route::post('/health-cards/{card}/approve', [App\Http\Controllers\Admin\HealthCardController::class, 'approve'])->name('health-cards.approve');
     Route::post('/health-cards/{card}/reject', [App\Http\Controllers\Admin\HealthCardController::class, 'reject'])->name('health-cards.reject');
     Route::post('/health-cards/{card}/revoke', [App\Http\Controllers\Admin\HealthCardController::class, 'revoke'])->name('health-cards.revoke');

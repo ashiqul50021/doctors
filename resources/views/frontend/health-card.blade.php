@@ -280,6 +280,7 @@
                                             'doctor_scan' => 'ডাক্তার — QR স্ক্যান করে পূর্ণ তথ্য',
                                             'doctor_profile' => 'ডাক্তার — আপনার প্রোফাইল থেকে পূর্ণ তথ্য',
                                             'public_scan' => 'QR স্ক্যান — লগইন ছাড়া, মেডিকেল তথ্য',
+                                            'admin_edit' => 'Admin — আপনার Health Information সংশোধন করেছেন',
                                             'emergency' => 'QR স্ক্যান (জরুরি তথ্য)',
                                             'public' => 'QR স্ক্যান',
                                         ][$log->type] ?? $log->type;

@@ -43,7 +43,9 @@ class HealthCardController extends Controller
             'rejected_reason' => null,
         ]);
 
-        return back()->with('success', 'Health Card অনুমোদিত হয়েছে (' . $card->card_number . ').');
+        $mail = \App\Support\HealthCardNotifier::send($card, 'approved');
+
+        return back()->with('success', 'Health Card অনুমোদিত হয়েছে (' . $card->card_number . ').' . \App\Support\HealthCardNotifier::describe($mail));
     }
 
     public function reject(Request $request, HealthCard $card)
@@ -52,7 +54,9 @@ class HealthCardController extends Controller
 
         $card->update(['status' => 'rejected', 'rejected_reason' => $data['reason']]);
 
-        return back()->with('success', 'Health Card অনুরোধ বাতিল করা হয়েছে।');
+        $mail = \App\Support\HealthCardNotifier::send($card, 'rejected');
+
+        return back()->with('success', 'Health Card অনুরোধ বাতিল করা হয়েছে।' . \App\Support\HealthCardNotifier::describe($mail));
     }
 
     /** Switch off a card that was already approved (QR stops working at once). */
@@ -60,7 +64,39 @@ class HealthCardController extends Controller
     {
         $card->update(['status' => 'revoked']);
 
-        return back()->with('success', 'Health Card বাতিল করা হয়েছে, QR আর কাজ করবে না।');
+        $mail = \App\Support\HealthCardNotifier::send($card, 'revoked');
+
+        return back()->with('success', 'Health Card বাতিল করা হয়েছে, QR আর কাজ করবে না।' . \App\Support\HealthCardNotifier::describe($mail));
+    }
+
+    /** One card with the patient's full record: check it, correct it, then approve / reject. */
+    public function show(HealthCard $card)
+    {
+        $card->load('patient.user', 'agent.user');
+        abort_unless($card->patient && $card->patient->user, 404);
+
+        $logs = \App\Models\HealthCardLog::with('viewer')->where('patient_id', $card->patient_id)->latest()->limit(10)->get();
+
+        return view('admin.health-cards.show', ['card' => $card, 'patient' => $card->patient, 'logs' => $logs]);
+    }
+
+    /** Admin corrects the Health Information (never the mobile number) and the edit is logged. */
+    public function update(Request $request, HealthCard $card)
+    {
+        abort_unless($card->patient, 404);
+
+        \App\Support\HealthInfo::save($request, $card->patient);
+
+        \App\Models\HealthCardLog::create([
+            'patient_id' => $card->patient_id,
+            'health_card_id' => $card->id,
+            'viewer_user_id' => Auth::id(),
+            'viewer_role' => 'admin',
+            'type' => 'admin_edit',
+            'ip' => $request->ip(),
+        ]);
+
+        return redirect()->route('admin.health-cards.show', $card->id)->with('success', 'Health Information সংশোধন সেভ হয়েছে।');
     }
 
     /** Link (or unlink, with an empty code) the agent who referred this card holder. */

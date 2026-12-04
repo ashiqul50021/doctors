@@ -70,6 +70,7 @@
                                 </td>
                                 <td class="text-nowrap">{{ optional($card->expires_at)->format('d/m/Y') ?? '-' }}</td>
                                 <td class="text-end text-nowrap">
+                                    <a href="{{ route('admin.health-cards.show', $card->id) }}" class="btn btn-sm bg-primary-light"><i class="fe fe-eye"></i> Details / Edit</a>
                                     @if($card->status !== 'approved')
                                         <form action="{{ route('admin.health-cards.approve', $card->id) }}" method="POST" class="d-inline">
                                             @csrf

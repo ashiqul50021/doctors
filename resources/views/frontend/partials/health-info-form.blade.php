@@ -1,4 +1,5 @@
-{{-- Health Information: date of birth, blood group and the medical details shown on the Health Card.
+{{-- Optional: $healthInfoAction (form URL, default = patient's own), $adminMode (true on the admin page).
+     Health Information: date of birth, blood group and the medical details shown on the Health Card.
      Needs $patient. Saved by Patient\HealthCardController@updateHealthInfo. --}}
 <div class="card" id="health-info">
     <div class="card-header bg-white">
@@ -9,9 +10,25 @@
         @if($errors->any())
             <div class="alert alert-danger py-2"><ul class="mb-0 small">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
         @endif
-        <form action="{{ route('patient.health.card.info') }}" method="POST">
+        @php $adminMode = $adminMode ?? false; @endphp
+        <form action="{{ $healthInfoAction ?? route('patient.health.card.info') }}" method="POST">
             @csrf
             <div class="row">
+                <div class="col-12 col-md-6">
+                    <div class="mb-3">
+                        <label>Mobile No.</label>
+                        <input type="text" class="form-control" value="{{ $patient->phone }}" readonly disabled
+                               placeholder="{{ $adminMode ? 'রোগী এখনো মোবাইল নম্বর দেয়নি' : 'মোবাইল নম্বর দেওয়া নেই' }}">
+                        <small class="text-muted">
+                            @if($adminMode)
+                                মোবাইল নম্বর এখান থেকে বদলানো যায় না (রোগীর লগইন ও অর্ডারের সাথে যুক্ত)।
+                            @else
+                                Profile Settings থেকে আসে। বদলাতে <a href="{{ route('patient.profile.settings') }}">Profile Settings</a> এ যান।
+                            @endif
+                        </small>
+                    </div>
+                </div>
+                <div class="d-none d-md-block col-md-6"></div>
                                 <div class="col-12 col-md-6">
                                     <div class="mb-3">
                                         <label>Date of Birth</label>
@@ -130,7 +147,7 @@
                                         </div>
                                     </div>
             <div class="mt-2">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Health Information সেভ করুন</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> {{ $adminMode ? 'সংশোধন সেভ করুন' : 'Health Information সেভ করুন' }}</button>
             </div>
         </form>
     </div>
