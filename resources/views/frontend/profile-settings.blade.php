@@ -55,7 +55,7 @@
                                             <div class="upload-img">
                                                 <div class="change-photo-btn">
                                                     <span><i class="fa fa-upload"></i> Upload Photo</span>
-                                                    <input type="file" class="upload" name="profile_image">
+                                                    <input type="file" class="upload" name="profile_image" accept="image/jpeg,image/png,image/gif,image/webp" data-upload-url="{{ route('patient.profile.photo') }}">
                                                 </div>
                                                 <small class="form-text text-muted">Allowed JPG, PNG, GIF or WebP. Auto compressed.</small>
                                             </div>

@@ -165,6 +165,7 @@ Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function ()
     Route::get('/prescription/{id}', [\App\Http\Controllers\Doctor\PrescriptionController::class, 'show'])->name('prescription.view');
     Route::view('/patient-profile', 'frontend.patient-profile')->name('profile');
     Route::get('/profile-settings', [\App\Http\Controllers\Patient\DashboardController::class, 'profileSettings'])->name('profile.settings');
+    Route::post('/profile-settings/photo', [\App\Http\Controllers\Patient\DashboardController::class, 'uploadProfilePhoto'])->name('profile.photo');
     Route::post('/profile-settings', [\App\Http\Controllers\Patient\DashboardController::class, 'updateProfileSettings'])->name('profile.settings.update');
     Route::get('/change-password', [\App\Http\Controllers\Patient\DashboardController::class, 'changePassword'])->name('change.password');
     Route::post('/change-password', [\App\Http\Controllers\Patient\DashboardController::class, 'updatePassword'])->name('change.password.update');

@@ -118,6 +118,36 @@ class DashboardController extends Controller
         return redirect()->back()->with('success', 'Profile updated successfully!');
     }
 
+    /** Saves the profile photo the moment it is picked (the rest of the form is saved with "Save Changes"). */
+    public function uploadProfilePhoto(Request $request)
+    {
+        $request->validate([
+            'profile_image' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240'],
+        ], [
+            'profile_image.image' => 'ফাইলটি একটি ছবি হতে হবে (JPG, PNG, GIF বা WebP)।',
+            'profile_image.max' => 'ছবির সাইজ ১০ MB এর বেশি হওয়া যাবে না।',
+            'profile_image.uploaded' => 'ছবি আপলোড করা যায়নি। ছোট সাইজের ছবি দিয়ে আবার চেষ্টা করুন।',
+        ]);
+
+        $user = Auth::user();
+        $patient = $user->patient ?: Patient::create(['user_id' => $user->id, 'address' => '']);
+
+        try {
+            $path = ImageService::upload($request->file('profile_image'), 'patients', 80, 400);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'ছবি সেভ করা যায়নি। অন্য একটি ছবি দিয়ে আবার চেষ্টা করুন।'], 500);
+        }
+
+        if ($patient->profile_image) {
+            ImageService::delete($patient->profile_image);
+        }
+        $patient->update(['profile_image' => $path]);
+
+        return response()->json(['url' => asset($path) . '?v=' . time()]);
+    }
+
     public function changePassword()
     {
         return view('frontend.change-password');

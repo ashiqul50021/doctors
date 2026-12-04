@@ -307,7 +307,8 @@
 
     @include('layouts.partials.date-format')
     <script>
-        // Photo pickers: show the chosen picture at once (it is only saved when the form is saved).
+        // Photo pickers: show the chosen picture at once. With data-upload-url the photo is also
+        // uploaded and saved right away; otherwise it is saved with the form.
         document.addEventListener('change', function (e) {
             var input = e.target;
             if (!(input && input.type === 'file' && input.name === 'profile_image') || !input.files || !input.files[0]) { return; }
@@ -316,16 +317,52 @@
             var box = input.closest('.change-avatar') || input.closest('form');
             var img = box && box.querySelector('.profile-img img, .avatar-preview, img');
             if (!img) { return; }
-            var reader = new FileReader();
-            reader.onload = function (ev) { img.src = ev.target.result; };
-            reader.readAsDataURL(file);
+            var oldSrc = img.getAttribute('src');
+            var uploadUrl = input.getAttribute('data-upload-url');
+
             var note = box.querySelector('.photo-save-note');
             if (!note) {
                 note = document.createElement('div');
-                note.className = 'photo-save-note small text-success mt-1';
+                note.className = 'photo-save-note small mt-1';
                 (input.closest('.upload-img') || input.parentNode).appendChild(note);
             }
-            note.textContent = 'ছবি বাছাই হয়েছে। সেভ করতে নিচে "Save Changes" চাপুন।';
+            function say(text, cls) { note.className = 'photo-save-note small mt-1 ' + cls; note.textContent = text; }
+
+            var reader = new FileReader();
+            reader.onload = function (ev) { img.src = ev.target.result; };
+            reader.readAsDataURL(file);
+
+            if (!uploadUrl) { say('ছবি বাছাই হয়েছে। সেভ করতে নিচে "Save Changes" চাপুন।', 'text-success'); return; }
+
+            var form = input.closest('form');
+            var tokenEl = form && form.querySelector('input[name="_token"]');
+            var fd = new FormData();
+            fd.append('profile_image', file);
+            if (tokenEl) { fd.append('_token', tokenEl.value); }
+            say('ছবি আপলোড হচ্ছে...', 'text-muted');
+
+            fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                .then(function (res) {
+                    if (!res.ok) {
+                        var msg = (res.body && res.body.errors && res.body.errors.profile_image && res.body.errors.profile_image[0]) || (res.body && res.body.message) || 'ছবি আপলোড করা যায়নি।';
+                        img.src = oldSrc;
+                        input.value = '';
+                        say(msg, 'text-danger');
+                        return;
+                    }
+                    var url = res.body.url;
+                    img.src = url;
+                    // the same picture in the sidebar / header
+                    document.querySelectorAll('img').forEach(function (el) { if (el.getAttribute('src') === oldSrc) { el.src = url; } });
+                    input.value = '';   // already saved: do not upload it a second time with the form
+                    say('ছবি সেভ হয়েছে ✓', 'text-success');
+                })
+                .catch(function () {
+                    img.src = oldSrc;
+                    input.value = '';
+                    say('ইন্টারনেট সমস্যা, ছবি আপলোড হয়নি। আবার চেষ্টা করুন।', 'text-danger');
+                });
         });
     </script>
     @stack('scripts')
