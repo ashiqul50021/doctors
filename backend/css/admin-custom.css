@@ -993,3 +993,18 @@ input[type="color"] {
     .modal-body { padding: 14px; }
     .d-flex.flex-wrap.gap-2 > .btn-sm { flex: 1 1 auto; }
 }
+
+/* ---- Tablet (768px - 991px) ---- */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .page-wrapper { overflow-x: hidden; }
+    .page-wrapper > .content { padding: 18px 18px 0 !important; }
+    .page-title { font-size: 21px !important; }
+    .card-body { padding: 16px; }
+    .dash-count h3 { font-size: 22px !important; white-space: nowrap; }
+    .row > .col-md-12.col-lg-6, .row > .col-md-12.col-lg-8, .row > .col-md-12.col-lg-4 { flex: 0 0 100%; max-width: 100%; }
+    .table-responsive { -webkit-overflow-scrolling: touch; }
+    .table thead th { white-space: nowrap; }
+    .table tbody td { font-size: 13.5px; }
+    .dataTables_wrapper .dataTables_filter input { width: 220px; }
+    .user-menu { right: 14px; }
+}
