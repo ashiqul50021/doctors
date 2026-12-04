@@ -22,7 +22,7 @@
                                     <div class="user-details">
                                         <div class="float-start user-img">
                                             <a class="avatar avatar-sm me-2" href="{{ route('patient.profile') }}" title="Charlene Reed">
-                                                <img src="{{ asset('assets/img/patients/patient1.jpg') }}" alt="User Image" class="rounded-circle">
+                                                <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image" class="rounded-circle">
                                                 <span class="status online"></span>
                                             </a>
                                         </div>
@@ -52,7 +52,7 @@
                                     <div class="my-video">
                                         <ul>
                                             <li>
-                                                <img src="{{ asset('assets/img/patients/patient1.jpg') }}" class="img-fluid" alt="User Image">
+                                                <img src="{{ asset('assets/img/default-avatar.svg') }}" class="img-fluid" alt="User Image">
                                             </li>
                                         </ul>
                                     </div>

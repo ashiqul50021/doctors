@@ -51,7 +51,7 @@
                                 <div class="media">
                                     <span class="avatar avatar-sm">
                                         <img class="avatar-img rounded-circle" alt="User Image"
-                                            src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}">
+                                            src="{{ asset('assets/img/default-avatar.svg') }}">
                                     </span>
                                     <div class="media-body">
                                         <p class="noti-details"><span class="noti-title">Dr. Ruby Perrin</span> Schedule
@@ -66,7 +66,7 @@
                                 <div class="media">
                                     <span class="avatar avatar-sm">
                                         <img class="avatar-img rounded-circle" alt="User Image"
-                                            src="{{ asset('assets/img/patients/patient1.jpg') }}">
+                                            src="{{ asset('assets/img/default-avatar.svg') }}">
                                     </span>
                                     <div class="media-body">
                                         <p class="noti-details"><span class="noti-title">Charlene Reed</span> has booked
@@ -81,7 +81,7 @@
                                 <div class="media">
                                     <span class="avatar avatar-sm">
                                         <img class="avatar-img rounded-circle" alt="User Image"
-                                            src="{{ asset('assets/img/patients/patient2.jpg') }}">
+                                            src="{{ asset('assets/img/default-avatar.svg') }}">
                                     </span>
                                     <div class="media-body">
                                         <p class="noti-details"><span class="noti-title">Travis Trimble</span> sent a
@@ -104,12 +104,12 @@
         <li class="nav-item dropdown has-arrow">
             <a href="#" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
                 <span class="user-img"><img class="rounded-circle"
-                        src="{{ asset('backend/img/profiles/avatar-01.jpg') }}" width="31" alt="{{ Auth::user()->name ?? 'Admin' }}"></span>
+                        src="{{ asset('assets/img/default-avatar.svg') }}" width="31" alt="{{ Auth::user()->name ?? 'Admin' }}"></span>
             </a>
             <div class="dropdown-menu">
                 <div class="user-header">
                     <div class="avatar avatar-sm">
-                        <img src="{{ asset('backend/img/profiles/avatar-01.jpg') }}" alt="User Image"
+                        <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image"
                             class="avatar-img rounded-circle">
                     </div>
                     <div class="user-text">

@@ -31,7 +31,7 @@
     @include('components.search-doctor-card', [
         'id' => $doctor->id,
         'isFavourite' => in_array($doctor->id, $favDoctorIds),
-        'image' => $doctor->profile_image ? (filter_var($doctor->profile_image, FILTER_VALIDATE_URL) ? $doctor->profile_image : asset($doctor->profile_image)) : asset('assets/img/doctors/doctor-thumb-01.jpg'),
+        'image' => $doctor->profile_image ? (filter_var($doctor->profile_image, FILTER_VALIDATE_URL) ? $doctor->profile_image : asset($doctor->profile_image)) : asset('assets/img/default-avatar.svg'),
         'name' => $doctor->user->name,
         'speciality' => $doctor->speciality->name ?? 'General',
         'department' => $doctor->speciality->name ?? 'General',

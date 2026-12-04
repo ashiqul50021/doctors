@@ -17,7 +17,7 @@
                         <div class="pro-widget-content">
                             <div class="profile-info-widget">
                                 <a href="#" class="booking-doc-img">
-                                    <img src="{{ asset('assets/img/patients/patient.jpg') }}" alt="User Image">
+                                    <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                 </a>
                                 <div class="profile-det-info">
                                     <h3><a href="{{ route('patient.profile') }}">Richard Wilson</a></h3>

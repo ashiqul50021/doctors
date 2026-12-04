@@ -23,22 +23,22 @@
 										</div>
 										<div class="card-body">
 											<div class="avatar avatar-xxl">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-xl">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-lg">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-sm">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-xs">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 										</div>
 									</div>
@@ -50,13 +50,13 @@
 										</div>
 										<div class="card-body">
 											<div class="avatar avatar-online">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-offline">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar avatar-away">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 										</div>
 									</div>
@@ -68,10 +68,10 @@
 										</div>
 										<div class="card-body">
 											<div class="avatar">
-												<img class="avatar-img rounded" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 											<div class="avatar">
-												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+												<img class="avatar-img rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 											</div>
 										</div>
 									</div>
@@ -84,13 +84,13 @@
 										<div class="card-body">
 											<div class="avatar-group">
 												<div class="avatar">
-													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/patients/patient8.jpg') }}">
+													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 												</div>
 												<div class="avatar">
-													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/patients/patient2.jpg') }}">
+													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 												</div>
 												<div class="avatar">
-													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/patients/patient3.jpg') }}">
+													<img class="avatar-img rounded-circle border border-white" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
 												</div>
 												<div class="avatar">
 													<span class="avatar-title rounded-circle border border-white">CF</span>

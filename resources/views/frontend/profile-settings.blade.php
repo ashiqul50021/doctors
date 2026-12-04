@@ -50,7 +50,7 @@
                                     <div class="mb-3">
                                         <div class="change-avatar">
                                             <div class="profile-img">
-                                                <img src="{{ $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/patients/patient.jpg') }}" alt="User Image">
+                                                <img src="{{ $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                             </div>
                                             <div class="upload-img">
                                                 <div class="change-photo-btn">

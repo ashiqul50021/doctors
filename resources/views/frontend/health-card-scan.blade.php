@@ -40,7 +40,7 @@
 @section('content')
 @php
     $user = $patient->user;
-    $photo = $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/patients/patient.jpg');
+    $photo = $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/default-avatar.svg');
     $allergies = \App\Models\Patient::lines($patient->allergies);
     $chronic = $patient->chronicDiseaseLabels();
     $devices = $patient->implantedDeviceLabels();

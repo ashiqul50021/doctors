@@ -93,7 +93,7 @@
                                                                     <a href="{{ route('doctors.profile', $appt->doctor->id) }}"
                                                                         class="avatar avatar-sm me-2">
                                                                         <img class="avatar-img rounded-circle"
-                                                                            src="{{ $appt->doctor->profile_image ? asset($appt->doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                                            src="{{ $appt->doctor->profile_image ? asset($appt->doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                                             alt="User Image">
                                                                     </a>
                                                                     <a href="{{ route('doctors.profile', $appt->doctor->id) }}" style="text-decoration: none;">
@@ -195,7 +195,7 @@
                                                                     <a href="{{ route('doctors.profile', $prescription->doctor_id) }}"
                                                                         class="avatar avatar-sm me-2">
                                                                         <img class="avatar-img rounded-circle"
-                                                                            src="{{ optional($prescription->doctor)->profile_image ? asset($prescription->doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                                            src="{{ optional($prescription->doctor)->profile_image ? asset($prescription->doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                                             alt="User Image">
                                                                     </a>
                                                                     <a href="{{ route('doctors.profile', $prescription->doctor_id) }}" style="text-decoration: none;">
@@ -330,7 +330,7 @@
                                                                     <a href="{{ route('doctors.profile', $appt->doctor->id) }}"
                                                                         class="avatar avatar-sm me-2">
                                                                         <img class="avatar-img rounded-circle"
-                                                                            src="{{ $appt->doctor->profile_image ? asset($appt->doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                                            src="{{ $appt->doctor->profile_image ? asset($appt->doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                                             alt="User Image">
                                                                     </a>
                                                                     <a href="{{ route('doctors.profile', $appt->doctor->id) }}" style="text-decoration: none;">

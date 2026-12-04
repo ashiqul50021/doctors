@@ -58,7 +58,7 @@
         ];
     }
 
-    $profileImage = asset('assets/img/doctors/doctor-thumb-02.jpg');
+    $profileImage = asset('assets/img/default-avatar.svg');
     if (!empty($doctor->profile_image)) {
         $profileImage = (str_starts_with($doctor->profile_image, 'uploads/') || str_starts_with($doctor->profile_image, 'assets/'))
             ? asset($doctor->profile_image)

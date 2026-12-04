@@ -131,7 +131,7 @@
                         <div class="course-description-box">
                             <h3>Instructor</h3>
                             <div class="d-flex align-items-start">
-                                <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                <img src="{{ asset('assets/img/default-avatar.svg') }}"
                                     class="rounded-circle mr-4" width="80" height="80" alt="Instructor">
                                 <div>
                                     <h5 class="mb-1">{{ $course->instructor->name }}</h5>

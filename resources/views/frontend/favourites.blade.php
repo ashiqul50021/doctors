@@ -207,7 +207,7 @@
                         <div class="doctor-card-new">
                             <div class="doctor-img-wrapper">
                                 <a href="{{ route('doctors.profile', $doctor->id) }}">
-                                    <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                    <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                         class="doctor-img" alt="{{ $doctor->user->name }}">
                                 </a>
                                 <div class="doctor-fee-badge">

@@ -28,7 +28,7 @@
             <div class="doctor-profile-header">
                 <div class="row">
                     <div class="col-md-2 text-center text-md-start">
-                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}"
+                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                             class="doc-img" alt="User Image">
                     </div>
                     <div class="col-md-6">
@@ -285,7 +285,7 @@
                                 <div class="review-item border-bottom pb-3 mb-3">
                                     <div class="d-flex gap-3">
                                         <img class="avatar avatar-sm rounded-circle" alt="User Image"
-                                            src="{{ optional($review->patient->user)->profile_image ? asset($review->patient->user->profile_image) : asset('assets/img/patients/patient.jpg') }}"
+                                            src="{{ optional($review->patient->user)->profile_image ? asset($review->patient->user->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                             style="width: 40px; height: 40px; object-fit: cover;">
                                         <div class="flex-grow-1">
                                             <div class="d-flex justify-content-between align-items-center mb-1">

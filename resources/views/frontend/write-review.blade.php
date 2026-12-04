@@ -39,7 +39,7 @@
                             <div class="card-body">
                                 <div class="doctor-widget d-flex align-items-center gap-3">
                                     <a href="{{ route('doctors.profile', $appointment->doctor->id) }}" class="booking-doc-img">
-                                        <img src="{{ $appointment->doctor->profile_image ? asset($appointment->doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}" 
+                                        <img src="{{ $appointment->doctor->profile_image ? asset($appointment->doctor->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                             class="img-fluid rounded-circle" alt="User Image" style="width: 70px; height: 70px; object-fit: cover;">
                                     </a>
                                     <div class="doc-info-cont ms-2">

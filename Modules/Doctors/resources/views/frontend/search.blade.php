@@ -285,7 +285,7 @@
                                 @include('components.doctor-card-compact', [
                                     'id' => $doctor->id,
                                     'isFavourite' => in_array($doctor->id, $favDoctorIds),
-                                    'image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg'),
+                                    'image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg'),
                                     'name' => preg_match('/\bdr\.?\s/i', (string) ($doctor->user->name ?? '')) ? $doctor->user->name : 'Dr. ' . ($doctor->user->name ?? ''),
                                     'speciality' => $doctor->speciality->name ?? 'General',
                                     'rawRating' => $doctor->average_rating,
@@ -315,7 +315,7 @@
                     @include('components.search-doctor-card', [
                         'id' => $doctor->id,
                         'isFavourite' => in_array($doctor->id, $favDoctorIds),
-                        'image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg'),
+                        'image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg'),
                         'name' => preg_match('/\bdr\.?\s/i', (string) ($doctor->user->name ?? '')) ? $doctor->user->name : 'Dr. ' . ($doctor->user->name ?? ''),
                         'speciality' => $doctor->speciality->name ?? 'General',
                         'department' => $doctor->speciality->name ?? 'General',

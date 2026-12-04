@@ -15,7 +15,7 @@
                         <div style="height: 150px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); position: relative;">
                             <div class="position-absolute bottom-0 start-50 translate-middle-x" style="transform: translateY(50%) !important;">
                                 <div class="profile-img-wrapper" style="width: 130px; height: 130px; border-radius: 50%; border: 5px solid #fff; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #fff;">
-                                    <img src="{{ $agent->profile_image ? asset($agent->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
+                                    <img src="{{ $agent->profile_image ? asset($agent->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                          alt="{{ $agent->user->name }}" 
                                          style="width: 100%; height: 100%; object-fit: cover;">
                                 </div>

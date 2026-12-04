@@ -41,7 +41,7 @@
                                 <a href="{{ route('chat', ['user_id' => $contact->id]) }}" class="media {{ $activeContact && $activeContact->id == $contact->id ? 'active read-chat' : '' }}">
                                     <div class="media-img-wrap">
                                         <div class="avatar {{ $contact->is_online ? 'avatar-online' : 'avatar-offline' }}">
-                                            <img src="{{ $contact->doctor && $contact->doctor->profile_image ? asset($contact->doctor->profile_image) : ($contact->patient && $contact->patient->profile_image ? asset($contact->patient->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg')) }}" alt="User Image" class="avatar-img rounded-circle">
+                                            <img src="{{ $contact->doctor && $contact->doctor->profile_image ? asset($contact->doctor->profile_image) : ($contact->patient && $contact->patient->profile_image ? asset($contact->patient->profile_image) : asset('assets/img/default-avatar.svg')) }}" alt="User Image" class="avatar-img rounded-circle">
                                         </div>
                                     </div>
                                     <div class="media-body">
@@ -67,7 +67,7 @@
                             <div class="media">
                                 <div class="media-img-wrap">
                                     <div class="avatar {{ $activeContact->is_online ? 'avatar-online' : 'avatar-offline' }}">
-                                        <img src="{{ $activeContact->doctor && $activeContact->doctor->profile_image ? asset($activeContact->doctor->profile_image) : ($activeContact->patient && $activeContact->patient->profile_image ? asset($activeContact->patient->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg')) }}" alt="User Image" class="avatar-img rounded-circle">
+                                        <img src="{{ $activeContact->doctor && $activeContact->doctor->profile_image ? asset($activeContact->doctor->profile_image) : ($activeContact->patient && $activeContact->patient->profile_image ? asset($activeContact->patient->profile_image) : asset('assets/img/default-avatar.svg')) }}" alt="User Image" class="avatar-img rounded-circle">
                                     </div>
                                 </div>
                                 <div class="media-body">
@@ -112,7 +112,7 @@
                                     @else
                                     <li class="media received">
                                         <div class="avatar">
-                                            <img src="{{ $activeContact->doctor && $activeContact->doctor->profile_image ? asset($activeContact->doctor->profile_image) : ($activeContact->patient && $activeContact->patient->profile_image ? asset($activeContact->patient->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg')) }}" alt="User Image" class="avatar-img rounded-circle">
+                                            <img src="{{ $activeContact->doctor && $activeContact->doctor->profile_image ? asset($activeContact->doctor->profile_image) : ($activeContact->patient && $activeContact->patient->profile_image ? asset($activeContact->patient->profile_image) : asset('assets/img/default-avatar.svg')) }}" alt="User Image" class="avatar-img rounded-circle">
                                         </div>
                                         <div class="media-body">
                                             <div class="msg-box">
@@ -174,7 +174,7 @@
                     <div class="call-wrapper">
                         <div class="call-inner">
                             <div class="call-user">
-                                <img alt="User Image" src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" class="call-avatar">
+                                <img alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}" class="call-avatar">
                                 <h4>Dr. Darren Elder</h4>
                                 <span>Connecting...</span>
                             </div>
@@ -204,7 +204,7 @@
                     <div class="call-wrapper">
                         <div class="call-inner">
                             <div class="call-user">
-                                <img alt="User Image" src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" class="call-avatar">
+                                <img alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}" class="call-avatar">
                                 <h4>Dr. Darren Elder</h4>
                                 <span>Calling ...</span>
                             </div>

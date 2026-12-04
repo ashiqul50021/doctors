@@ -27,7 +27,7 @@
                             <div class="mb-3">
                                 <div class="change-avatar">
                                     <div class="profile-img">
-                                        <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="User Image">
+                                        <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                     </div>
                                     <div class="upload-img">
                                         <div class="change-photo-btn">

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Profile">
+  <defs>
+    <clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="256" fill="#1a73fb"/>
+  <g clip-path="url(#c)">
+    <path d="M318 96 L512 290 L512 512 L214 512 Z" fill="#0d52d6" opacity=".55"/>
+    <ellipse cx="256" cy="196" rx="64" ry="80" fill="#fff"/>
+    <path d="M232 262 h48 v34 h-48 z" fill="#fff"/>
+    <path d="M104 420 C104 340 184 296 256 296 C328 296 408 340 408 420 L408 430 L104 430 Z" fill="#fff"/>
+  </g>
+</svg>

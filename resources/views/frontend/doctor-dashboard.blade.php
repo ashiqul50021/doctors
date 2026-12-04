@@ -363,7 +363,7 @@
                                                                             <a href="{{ route('patient.profile', $appt->patient->id ?? '') }}"
                                                                                 class="avatar avatar-sm me-2"><img
                                                                                     class="avatar-img rounded-circle"
-                                                                                    src="{{ optional($appt->patient)->profile_image ? asset($appt->patient->profile_image) : asset('assets/img/patients/patient.jpg') }}"
+                                                                                    src="{{ optional($appt->patient)->profile_image ? asset($appt->patient->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                                                     alt="Patient Image"></a>
                                                                             <a href="{{ route('patient.profile', $appt->patient->id ?? '') }}">
                                                                                 {{ optional(optional($appt->patient)->user)->name ?? 'Unknown' }} 
@@ -719,7 +719,7 @@
                                                                             <a href="{{ route('patient.profile', $appt->patient->id ?? '') }}"
                                                                                 class="avatar avatar-sm me-2"><img
                                                                                     class="avatar-img rounded-circle"
-                                                                                    src="{{ optional($appt->patient)->profile_image ? asset($appt->patient->profile_image) : asset('assets/img/patients/patient.jpg') }}"
+                                                                                    src="{{ optional($appt->patient)->profile_image ? asset($appt->patient->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                                                     alt="Patient Image"></a>
                                                                             <a href="{{ route('patient.profile', $appt->patient->id ?? '') }}">
                                                                                 {{ optional(optional($appt->patient)->user)->name ?? 'Unknown' }} 

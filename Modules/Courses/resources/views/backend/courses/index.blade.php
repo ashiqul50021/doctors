@@ -62,7 +62,7 @@
                                             <h2 class="table-avatar">
                                                 <a href="#" class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded-circle"
-                                                        src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                        src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/default-avatar.svg') }}"
                                                         alt="Instructor">
                                                 </a>
                                                 <a href="#">{{ $course->instructor->name ?? 'Admin' }}</a>

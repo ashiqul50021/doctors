@@ -109,7 +109,7 @@
 
 <div class="profile-sidebar">
     @php
-        $doctorImage = asset('assets/img/doctors/doctor-thumb-02.jpg');
+        $doctorImage = asset('assets/img/default-avatar.svg');
         if (!empty($doctor->profile_image)) {
             $doctorImage = (str_starts_with($doctor->profile_image, 'uploads/') || str_starts_with($doctor->profile_image, 'assets/'))
                 ? asset($doctor->profile_image)

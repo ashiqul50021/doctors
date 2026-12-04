@@ -47,7 +47,7 @@
                         <div class="card-body">
                             <div class="booking-doc-info">
                                 <a href="#" class="booking-doc-img">
-                                    <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="Doctor Image">
+                                    <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="Doctor Image">
                                 </a>
                                 <div class="booking-info">
                                     <h4>Dr. {{ $doctor->user->name }}</h4>

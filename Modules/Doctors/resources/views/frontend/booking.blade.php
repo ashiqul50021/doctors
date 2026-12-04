@@ -71,9 +71,9 @@
             <div class="bk-hero">
                 <div class="bk-hero-photo">
                     <a href="{{ route('doctors.profile', $doctor->id) }}">
-                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}"
+                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                              alt="{{ $displayName }}"
-                             onerror="this.src='{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}'">
+                             onerror="this.src='{{ asset('assets/img/default-avatar.svg') }}'">
                     </a>
                 </div>
                 <div class="bk-hero-body">
@@ -482,9 +482,9 @@
                                 <div class="summary-card-body">
                                     <!-- Doctor Mini Profile -->
                                     <div class="summary-doctor-mini">
-                                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}"
+                                        <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                              alt="{{ $displayName }}"
-                                             onerror="this.src='{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}'"
+                                             onerror="this.src='{{ asset('assets/img/default-avatar.svg') }}'"
                                              class="mini-doctor-avatar">
                                         <div class="mini-doctor-info">
                                             <h6 class="mb-0 text-dark fw-bold">{{ $displayName }}</h6>

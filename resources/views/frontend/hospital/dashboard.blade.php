@@ -55,7 +55,7 @@
         @if($card)
             @php
                 $p = $card->patient;
-                $photo = $p->profile_image ? asset($p->profile_image) : asset('assets/img/patients/patient.jpg');
+                $photo = $p->profile_image ? asset($p->profile_image) : asset('assets/img/default-avatar.svg');
                 $dp = (float) ($hospital->discount_percent ?? 0);
             @endphp
             <div class="card mb-3 border-success">

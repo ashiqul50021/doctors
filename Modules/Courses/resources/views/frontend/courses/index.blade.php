@@ -108,7 +108,7 @@
 
                                         <div class="course-footer">
                                             <div class="course-instructor">
-                                                <img src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                <img src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/default-avatar.svg') }}"
                                                     alt="Instructor">
                                                 <span>Dr. {{ $course->instructor->name ?? 'Instructor' }}</span>
                                             </div>

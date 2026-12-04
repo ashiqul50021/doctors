@@ -761,8 +761,8 @@
                             <span class="dt-price">৳ 100.00</span>
                         </div>
                         <div class="doctor-type-photos">
-                            <img src="{{ asset('assets/img/doctors/doctor-01.jpg') }}" alt="MBBS Doctor">
-                            <img src="{{ asset('assets/img/doctors/doctor-02.jpg') }}" alt="MBBS Doctor" class="second">
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="MBBS Doctor">
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="MBBS Doctor" class="second">
                         </div>
                     </div>
                 </div>
@@ -773,7 +773,7 @@
                             <span class="dt-title">Doctor</span>
                         </div>
                         <div class="doctor-type-photos">
-                            <img src="{{ asset('assets/img/doctors/doctor-05.jpg') }}" alt="Specialist Doctor">
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="Specialist Doctor">
                         </div>
                     </div>
                 </div>
@@ -821,7 +821,7 @@
                                 <div class="doctor-card-new">
                                     <div class="doctor-img-wrapper">
                                         <a href="{{ route('doctors.profile', $doctor->id) }}">
-                                            <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                            <img src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                 class="doctor-img" alt="{{ $doctor->user->name }}">
                                         </a>
                                         <div class="doctor-fee-badge">
@@ -969,7 +969,7 @@
                                     <div class="course-footer">
                                         <div class="course-instructor">
                                             @if($courseInstructor)
-                                                <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="Instructor">
+                                                <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="Instructor">
                                                 <span>{{ $courseInstructor }}</span>
                                             @endif
                                         </div>
@@ -1001,7 +1001,7 @@
                                 for diabetes control.</p>
                             <div class="course-footer">
                                 <div class="course-instructor">
-                                    <img src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="Instructor">
+                                    <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="Instructor">
                                     <span>Dr. Sarah Wilson</span>
                                 </div>
                                 <a href="{{ route('ecommerce.products') }}" class="btn-enroll">Enroll <i
@@ -1031,7 +1031,7 @@
                                 and heart-healthy lifestyle.</p>
                             <div class="course-footer">
                                 <div class="course-instructor">
-                                    <img src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="Instructor">
+                                    <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="Instructor">
                                     <span>Dr. John Smith</span>
                                 </div>
                                 <a href="{{ route('ecommerce.products') }}" class="btn-enroll">Enroll <i
@@ -1129,7 +1129,7 @@
                         <p class="testimonial-text">"Excellent service! The doctor was very professional and the
                             booking process was seamless. Highly recommend abcsheba to everyone."</p>
                         <div class="testimonial-author mt-auto pt-2 border-top">
-                            <img src="{{ asset('assets/img/patients/patient1.jpg') }}" class="rounded-circle"
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" class="rounded-circle"
                                 alt="Patient">
                             <div>
                                 <h6 class="author-name mb-0">Sarah Johnson</h6>
@@ -1150,7 +1150,7 @@
                         <p class="testimonial-text">"Found the best dentist through abcsheba. The platform is easy to
                             use and the doctor profiles are very detailed. Great experience!"</p>
                         <div class="testimonial-author mt-auto pt-2 border-top">
-                            <img src="{{ asset('assets/img/patients/patient2.jpg') }}" class="rounded-circle"
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" class="rounded-circle"
                                 alt="Patient">
                             <div>
                                 <h6 class="author-name mb-0">Michael Chen</h6>
@@ -1171,7 +1171,7 @@
                         <p class="testimonial-text">"Very convenient way to book appointments. No more waiting in
                             long queues. The reminder system is also very helpful."</p>
                         <div class="testimonial-author mt-auto pt-2 border-top">
-                            <img src="{{ asset('assets/img/patients/patient3.jpg') }}" class="rounded-circle"
+                            <img src="{{ asset('assets/img/default-avatar.svg') }}" class="rounded-circle"
                                 alt="Patient">
                             <div>
                                 <h6 class="author-name mb-0">Emily Davis</h6>
@@ -1770,7 +1770,7 @@
                 }
 
                 doctors.forEach(function (doctor) {
-                    var imageSrc = doctor.profile_image || '/assets/img/doctors/doctor-thumb-01.jpg';
+                    var imageSrc = doctor.profile_image || '/assets/img/default-avatar.svg';
                     var fee = doctor.pricing === 'free' ? 'Free' : '৳ ' + numberFormat(doctor.custom_price || 0);
                     var isFav = favDoctorIds.includes(doctor.id);
                     var favClass = isFav ? 'active' : '';

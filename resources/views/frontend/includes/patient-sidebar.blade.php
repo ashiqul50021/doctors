@@ -2,7 +2,7 @@
     <div class="widget-profile pro-widget-content">
         <div class="profile-info-widget">
             <a href="#" class="booking-doc-img">
-                <img src="{{ Auth::user()->patient && Auth::user()->patient->profile_image ? asset(Auth::user()->patient->profile_image) : asset('assets/img/patients/patient.jpg') }}" alt="User Image">
+                <img src="{{ Auth::user()->patient && Auth::user()->patient->profile_image ? asset(Auth::user()->patient->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="User Image">
             </a>
             <div class="profile-det-info">
                 <h3>{{ Auth::user()->name }}</h3>

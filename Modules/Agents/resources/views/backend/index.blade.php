@@ -44,7 +44,7 @@
                                         <td>
                                             <h2 class="table-avatar">
                                                 <span class="avatar avatar-sm me-2">
-                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/patients/patient.jpg') }}" alt="User Image">
+                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                                 </span>
                                                 <span>
                                                     <strong>{{ $agent->user->name ?? 'N/A' }}</strong><br>

@@ -100,6 +100,28 @@
     </script>
 
     @include('layouts.partials.date-format')
+    <script>
+        // Photo pickers: show the chosen picture at once (it is only saved when the form is saved).
+        document.addEventListener('change', function (e) {
+            var input = e.target;
+            if (!(input && input.type === 'file' && input.name === 'profile_image') || !input.files || !input.files[0]) { return; }
+            var file = input.files[0];
+            if (file.type.indexOf('image/') !== 0) { return; }
+            var box = input.closest('.change-avatar') || input.closest('form');
+            var img = box && box.querySelector('.profile-img img, .avatar-preview, img');
+            if (!img) { return; }
+            var reader = new FileReader();
+            reader.onload = function (ev) { img.src = ev.target.result; };
+            reader.readAsDataURL(file);
+            var note = box.querySelector('.photo-save-note');
+            if (!note) {
+                note = document.createElement('div');
+                note.className = 'photo-save-note small text-success mt-1';
+                (input.closest('.upload-img') || input.parentNode).appendChild(note);
+            }
+            note.textContent = 'ছবি বাছাই হয়েছে। সেভ করতে নিচে "Save Changes" চাপুন।';
+        });
+    </script>
     @stack('scripts')
 
     <!-- Custom JS -->

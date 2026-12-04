@@ -44,7 +44,7 @@
                                             <h2 class="table-avatar">
                                                 <a href="#" class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded-circle"
-                                                        src="{{ $order->patient && $order->patient->user->profile_image ? asset($order->patient->user->profile_image) : asset('assets/img/patients/patient.jpg') }}"
+                                                        src="{{ $order->patient && $order->patient->user->profile_image ? asset($order->patient->user->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                         alt="User Image">
                                                 </a>
                                                 <a href="#">{{ $order->customer_name }}</a>

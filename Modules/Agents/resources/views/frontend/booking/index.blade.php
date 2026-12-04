@@ -62,7 +62,7 @@
                             <div class="col-md-4 col-sm-6 mb-4">
                                 <div class="card h-100 shadow-sm border-0 overflow-hidden">
                                     <div class="position-relative text-center py-4 bg-light">
-                                        <img src="{{ $doc->profile_image ? asset($doc->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
+                                        <img src="{{ $doc->profile_image ? asset($doc->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                             class="rounded-circle border border-4 border-white shadow-sm" 
                                             style="width: 100px; height: 100px; object-fit: cover;" 
                                             alt="{{ $doc->user->name }}">

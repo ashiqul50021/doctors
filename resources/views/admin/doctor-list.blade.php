@@ -38,7 +38,7 @@
                                             <h2 class="table-avatar">
                                                 <a href="javascript:void(0);" class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded-circle"
-                                                        src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                        src="{{ $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                         alt="User Image">
                                                 </a>
                                                 <a href="javascript:void(0);">Dr. {{ $doctor->user->name }}</a>

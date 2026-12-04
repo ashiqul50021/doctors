@@ -365,7 +365,7 @@
             <div class="store-hero-content">
                 <div class="store-profile-flex">
                     <div class="store-logo-info-wrap">
-                        <img src="{{ $sellerProfile->store_logo ? asset($sellerProfile->store_logo) : asset('assets/img/patients/patient.jpg') }}" 
+                        <img src="{{ $sellerProfile->store_logo ? asset($sellerProfile->store_logo) : asset('assets/img/default-avatar.svg') }}" 
                              alt="{{ $sellerProfile->store_name }}" class="store-avatar-img">
                         
                         <div class="store-title-box">

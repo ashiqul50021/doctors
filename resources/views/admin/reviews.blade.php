@@ -37,7 +37,7 @@
                                         <h2 class="table-avatar">
                                             <a href="profile.html" class="avatar avatar-sm me-2"><img
                                                     class="avatar-img rounded-circle"
-                                                    src="{{ asset('backend/img/patients/patient1.jpg') }}"
+                                                    src="{{ asset('assets/img/default-avatar.svg') }}"
                                                     alt="User Image"></a>
                                             <a href="profile.html">Charlene Reed </a>
                                         </h2>
@@ -46,7 +46,7 @@
                                         <h2 class="table-avatar">
                                             <a href="profile.html" class="avatar avatar-sm me-2"><img
                                                     class="avatar-img rounded-circle"
-                                                    src="{{ asset('backend/img/doctors/doctor-thumb-01.jpg') }}"
+                                                    src="{{ asset('assets/img/default-avatar.svg') }}"
                                                     alt="User Image"></a>
                                             <a href="profile.html">Dr. Ruby Perrin</a>
                                         </h2>

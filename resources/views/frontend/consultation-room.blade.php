@@ -863,7 +863,7 @@
                         </div>
 
                         <div class="doctor-preview-box">
-                            <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
+                            <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                  alt="Doctor Avatar" class="doctor-avatar-circle">
                             <div>
                                 <h5 class="mb-1 text-white fw-bold">{{ $roomDoctorName }}</h5>
@@ -977,7 +977,7 @@
                     @if($isDoctor)
                         <!-- Patient Profile (Visible to Doctor) -->
                         <div class="profile-summary-box">
-                            <img src="{{ $appointment->patient?->user?->profile_image ? asset($appointment->patient->user->profile_image) : asset('assets/img/patients/patient.jpg') }}" 
+                            <img src="{{ $appointment->patient?->user?->profile_image ? asset($appointment->patient->user->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                  alt="Patient Avatar" 
                                  class="summary-avatar">
                             <h4 class="summary-name">{{ $appointment->patient?->user?->name ?? 'Patient' }}</h4>
@@ -1029,7 +1029,7 @@
                     @else
                         <!-- Doctor Profile (Visible to Patient) -->
                         <div class="profile-summary-box">
-                            <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/doctors/doctor-thumb-02.jpg') }}" 
+                            <img src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/default-avatar.svg') }}" 
                                  alt="Doctor Avatar" 
                                  class="summary-avatar">
                             <h4 class="summary-name">{{ $roomDoctorName }}</h4>

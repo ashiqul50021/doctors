@@ -288,7 +288,7 @@
                     <div class="appointment-list">
                         <div class="profile-info-widget">
                             <a href="#" class="booking-doc-img">
-                                <img src="{{ optional($appointment->patient)->profile_image ? asset($appointment->patient->profile_image) : asset('assets/img/patients/patient.jpg') }}" alt="Patient">
+                                <img src="{{ optional($appointment->patient)->profile_image ? asset($appointment->patient->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="Patient">
                             </a>
                             <div class="profile-det-info">
                                 <h3>
@@ -453,7 +453,7 @@
                     <div class="appointment-list">
                         <div class="profile-info-widget">
                             <a href="#" class="booking-doc-img">
-                                <img src="{{ optional($appointment->patient)->profile_image ? asset($appointment->patient->profile_image) : asset('assets/img/patients/patient.jpg') }}" alt="Patient">
+                                <img src="{{ optional($appointment->patient)->profile_image ? asset($appointment->patient->profile_image) : asset('assets/img/default-avatar.svg') }}" alt="Patient">
                             </a>
                             <div class="profile-det-info">
                                 <h3>

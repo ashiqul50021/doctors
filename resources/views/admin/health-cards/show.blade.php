@@ -5,7 +5,7 @@
 @section('content')
 @php
     $user = $patient->user;
-    $photo = $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/patients/patient.jpg');
+    $photo = $patient->profile_image ? asset($patient->profile_image) : asset('assets/img/default-avatar.svg');
     $badge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'revoked' => 'bg-secondary'][$card->status] ?? 'bg-secondary';
     $age = $patient->date_of_birth ? \Carbon\Carbon::parse($patient->date_of_birth)->age : null;
     $realEmail = \App\Support\HealthCardNotifier::realEmail($user->email);

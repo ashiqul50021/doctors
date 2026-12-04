@@ -24,7 +24,7 @@
             <div class="profile-header">
                 <div class="row align-items-center">
                     <div class="col-auto profile-image">
-                        <img class="rounded-circle" alt="User Image" src="{{ asset('backend/img/profiles/avatar-01.jpg') }}">
+                        <img class="rounded-circle" alt="User Image" src="{{ asset('assets/img/default-avatar.svg') }}">
                     </div>
                     <div class="col ms-md-n2 profile-user-info">
                         <h4 class="user-name mb-0">{{ $admin->name }}</h4>

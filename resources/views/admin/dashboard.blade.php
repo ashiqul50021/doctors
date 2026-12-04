@@ -149,7 +149,7 @@
                                     <td class="table-avatar">
                                         <a href="{{ route('doctors.admin.doctors.index') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}"
+                                                src="{{ asset('assets/img/default-avatar.svg') }}"
                                                 alt="User Image">
                                         </a>
                                         <a href="{{ route('doctors.admin.doctors.index') }}">Dr. Ruby Perrin</a>
@@ -158,7 +158,7 @@
                                     <td>
                                         <a href="{{ route('admin.patients') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/patients/patient1.jpg') }}" alt="User Image">
+                                                src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                         </a>
                                         <a href="{{ route('admin.patients') }}">Charlene Reed</a>
                                     </td>
@@ -175,7 +175,7 @@
                                     <td class="table-avatar">
                                         <a href="{{ route('doctors.admin.doctors.index') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}"
+                                                src="{{ asset('assets/img/default-avatar.svg') }}"
                                                 alt="User Image">
                                         </a>
                                         <a href="{{ route('doctors.admin.doctors.index') }}">Dr. Darren Elder</a>
@@ -184,7 +184,7 @@
                                     <td>
                                         <a href="{{ route('admin.patients') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/patients/patient2.jpg') }}" alt="User Image">
+                                                src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                         </a>
                                         <a href="{{ route('admin.patients') }}">Travis Trimble</a>
                                     </td>
@@ -201,7 +201,7 @@
                                     <td class="table-avatar">
                                         <a href="{{ route('doctors.admin.doctors.index') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/doctors/doctor-thumb-03.jpg') }}"
+                                                src="{{ asset('assets/img/default-avatar.svg') }}"
                                                 alt="User Image">
                                         </a>
                                         <a href="{{ route('doctors.admin.doctors.index') }}">Dr. Deborah Angel</a>
@@ -210,7 +210,7 @@
                                     <td>
                                         <a href="{{ route('admin.patients') }}" class="avatar avatar-sm me-2">
                                             <img class="avatar-img rounded-circle"
-                                                src="{{ asset('assets/img/patients/patient3.jpg') }}" alt="User Image">
+                                                src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                         </a>
                                         <a href="{{ route('admin.patients') }}">Carl Kelly</a>
                                     </td>

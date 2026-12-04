@@ -376,7 +376,7 @@
 @php
     $profileImage = $doctor->profile_image
         ? (filter_var($doctor->profile_image, FILTER_VALIDATE_URL) ? $doctor->profile_image : asset($doctor->profile_image))
-        : asset('assets/img/doctors/doctor-thumb-02.jpg');
+        : asset('assets/img/default-avatar.svg');
 
     $specialityImage = ($doctor->speciality && $doctor->speciality->image)
         ? (filter_var($doctor->speciality->image, FILTER_VALIDATE_URL) ? $doctor->speciality->image : asset($doctor->speciality->image))

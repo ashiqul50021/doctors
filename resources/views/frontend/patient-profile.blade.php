@@ -17,7 +17,7 @@
                         <div class="pro-widget-content">
                             <div class="profile-info-widget">
                                 <a href="#" class="booking-doc-img">
-                                    <img src="{{ asset('assets/img/patients/patient.jpg') }}" alt="User Image">
+                                    <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                 </a>
                                 <div class="profile-det-info">
                                     <h3>Richard Wilson</h3>
@@ -49,7 +49,7 @@
                         <li class="list-group-item">
                             <div class="media align-items-center">
                                 <div class="me-3">
-                                    <img alt="Image placeholder" src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" class="avatar  rounded-circle">
+                                    <img alt="Image placeholder" src="{{ asset('assets/img/default-avatar.svg') }}" class="avatar  rounded-circle">
                                 </div>
                                 <div class="media-body">
                                     <h5 class="d-block mb-0">Dr. Darren Elder </h5>
@@ -61,7 +61,7 @@
                         <li class="list-group-item">
                             <div class="media align-items-center">
                                 <div class="me-3">
-                                    <img alt="Image placeholder" src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" class="avatar  rounded-circle">
+                                    <img alt="Image placeholder" src="{{ asset('assets/img/default-avatar.svg') }}" class="avatar  rounded-circle">
                                 </div>
                                 <div class="media-body">
                                     <h5 class="d-block mb-0">Dr. Darren Elder </h5>
@@ -119,7 +119,7 @@
                                                         <td>
                                                             <h2 class="table-avatar">
                                                                 <a href="{{ route('doctor.profile') }}" class="avatar avatar-sm me-2">
-                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="User Image">
+                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                                                 </a>
                                                                 <a href="{{ route('doctor.profile') }}">Dr. Darren Elder <span>Dental</span></a>
                                                             </h2>
@@ -170,7 +170,7 @@
                                                         <td>
                                                             <h2 class="table-avatar">
                                                                 <a href="{{ route('doctor.profile') }}" class="avatar avatar-sm me-2">
-                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="User Image">
+                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                                                 </a>
                                                                 <a href="{{ route('doctor.profile') }}">Dr. Ruby Perrin <span>Dental</span></a>
                                                             </h2>
@@ -223,7 +223,7 @@
                                                         <td>
                                                             <h2 class="table-avatar">
                                                                 <a href="{{ route('doctor.profile') }}" class="avatar avatar-sm me-2">
-                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="User Image">
+                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                                                 </a>
                                                                 <a href="{{ route('doctor.profile') }}">Dr. Ruby Perrin <span>Dental</span></a>
                                                             </h2>
@@ -275,7 +275,7 @@
                                                         <td>
                                                             <h2 class="table-avatar">
                                                                 <a href="{{ route('doctor.profile') }}" class="avatar avatar-sm me-2">
-                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/doctors/doctor-thumb-01.jpg') }}" alt="User Image">
+                                                                    <img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                                                 </a>
                                                                 <a href="{{ route('doctor.profile') }}">Ruby Perrin <span>Dental</span></a>
                                                             </h2>

@@ -43,7 +43,7 @@
                                             <h2 class="table-avatar">
                                                 <a href="#" class="avatar avatar-sm me-2"><img
                                                         class="avatar-img rounded-circle"
-                                                        src="{{ asset('assets/img/patients/patient.jpg') }}"
+                                                        src="{{ asset('assets/img/default-avatar.svg') }}"
                                                         alt="User Image"></a>
                                                 <a href="#">{{ $patient->user->name ?? 'N/A' }} </a>
                                             </h2>

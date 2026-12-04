@@ -16,7 +16,7 @@
                     <div class="widget-profile pro-widget-content">
                         <div class="profile-info-widget">
                             <a href="#" class="booking-doc-img">
-                                <img src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="User Image">
+                                <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                             </a>
                             <div class="profile-det-info">
                                 <h3>Dr. Darren Elder</h3>
@@ -200,7 +200,7 @@
                                                         <tr>
                                                             <td>
                                                                 <h2 class="table-avatar">
-                                                                    <a href="{{ route('patient.profile') }}" class="avatar avatar-sm mr-2"><img class="avatar-img rounded-circle" src="{{ asset('assets/img/patients/patient.jpg') }}" alt="User Image"></a>
+                                                                    <a href="{{ route('patient.profile') }}" class="avatar avatar-sm mr-2"><img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image"></a>
                                                                     <a href="{{ route('patient.profile') }}">Richard Wilson <span>#PT0016</span></a>
                                                                 </h2>
                                                             </td>
@@ -251,7 +251,7 @@
                                                         <tr>
                                                             <td>
                                                                 <h2 class="table-avatar">
-                                                                    <a href="{{ route('patient.profile') }}" class="avatar avatar-sm mr-2"><img class="avatar-img rounded-circle" src="{{ asset('assets/img/patients/patient6.jpg') }}" alt="User Image"></a>
+                                                                    <a href="{{ route('patient.profile') }}" class="avatar avatar-sm mr-2"><img class="avatar-img rounded-circle" src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image"></a>
                                                                     <a href="{{ route('patient.profile') }}">Elsie Gilley <span>#PT0006</span></a>
                                                                 </h2>
                                                             </td>

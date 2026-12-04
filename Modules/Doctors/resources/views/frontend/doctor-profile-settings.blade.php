@@ -25,7 +25,7 @@
                     <div class="widget-profile pro-widget-content">
                         <div class="profile-info-widget">
                             <a href="#" class="booking-doc-img">
-                                <img src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="User Image">
+                                <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                             </a>
                             <div class="profile-det-info">
                                 <h3>Dr. Darren Elder</h3>
@@ -124,7 +124,7 @@
                                 <div class="form-group">
                                     <div class="change-avatar">
                                         <div class="profile-img">
-                                            <img src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="User Image">
+                                            <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image">
                                         </div>
                                         <div class="upload-img">
                                             <div class="change-photo-btn">

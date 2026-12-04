@@ -22,7 +22,7 @@
                                     <div class="user-details me-auto">
                                         <div class="float-start user-img">
                                             <a class="avatar avatar-sm me-2" href="{{ route('patient.profile') }}" title="Charlene Reed">
-                                                <img src="{{ asset('assets/img/patients/patient1.jpg') }}" alt="User Image" class="rounded-circle">
+                                                <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image" class="rounded-circle">
                                                 <span class="status online"></span>
                                             </a>
                                         </div>
@@ -47,7 +47,7 @@
                             <div class="call-contents">
                                 <div class="call-content-wrap">
                                     <div class="voice-call-avatar">
-                                        <img src="{{ asset('assets/img/doctors/doctor-thumb-02.jpg') }}" alt="User Image" class="call-avatar">
+                                        <img src="{{ asset('assets/img/default-avatar.svg') }}" alt="User Image" class="call-avatar">
                                         <span class="username">Dr. Darren Elder</span>
                                         <span class="call-timing-count">00:59</span>
                                     </div>
@@ -55,7 +55,7 @@
                                         <ul>
                                             <li>
                                                 <a href="#">
-                                                    <img src="{{ asset('assets/img/patients/patient1.jpg') }}" class="img-fluid" alt="User Image">
+                                                    <img src="{{ asset('assets/img/default-avatar.svg') }}" class="img-fluid" alt="User Image">
                                                     <span class="call-mute"><i class="fa fa-microphone-slash"></i></span>
                                                 </a>
                                             </li>

@@ -147,7 +147,7 @@ class HomeController extends Controller
             return [
                 'id' => $doctor->id,
                 'name' => $doctor->user->name ?? 'Doctor',
-                'profile_image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/doctors/doctor-thumb-01.jpg'),
+                'profile_image' => $doctor->profile_image ? asset($doctor->profile_image) : asset('assets/img/default-avatar.svg'),
                 'pricing' => $doctor->pricing,
                 'custom_price' => $doctor->custom_price,
                 'speciality' => $doctor->speciality->name ?? 'General',

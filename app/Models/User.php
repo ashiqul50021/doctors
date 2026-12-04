@@ -122,27 +122,27 @@ class User extends Authenticatable
             if ($this->doctor && $this->doctor->profile_image) {
                 return asset($this->doctor->profile_image);
             }
-            return asset('assets/img/doctors/doctor-thumb-02.jpg');
+            return asset('assets/img/default-avatar.svg');
         }
         if ($this->role === 'agent') {
             if ($this->agent && $this->agent->profile_image) {
                 return asset($this->agent->profile_image);
             }
-            return asset('assets/img/patients/patient.jpg');
+            return asset('assets/img/default-avatar.svg');
         }
         if ($this->role === 'seller') {
             if ($this->sellerProfile && $this->sellerProfile->store_logo) {
                 return asset($this->sellerProfile->store_logo);
             }
-            return asset('assets/img/patients/patient.jpg');
+            return asset('assets/img/default-avatar.svg');
         }
         if ($this->role === 'patient') {
             if ($this->patient && $this->patient->profile_image) {
                 return asset($this->patient->profile_image);
             }
-            return asset('assets/img/patients/patient.jpg');
+            return asset('assets/img/default-avatar.svg');
         }
         
-        return asset('assets/img/patients/patient.jpg');
+        return asset('assets/img/default-avatar.svg');
     }
 }

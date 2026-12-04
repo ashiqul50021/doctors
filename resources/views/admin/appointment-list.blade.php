@@ -43,7 +43,7 @@
                                             <div class="table-avatar">
                                                 <a href="#" class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded-circle"
-                                                        src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('backend/img/doctors/doctor-default.jpg') }}"
+                                                        src="{{ $appointment->doctor?->user?->profile_image ? asset($appointment->doctor->user->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                         alt="Doctor"
                                                         style="width: 40px; height: 40px; object-fit: cover;">
                                                 </a>
@@ -57,7 +57,7 @@
                                             <div class="table-avatar">
                                                 <a href="#" class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded-circle"
-                                                        src="{{ $appointment->patient?->user?->profile_image ? asset($appointment->patient->user->profile_image) : asset('backend/img/patients/patient-default.jpg') }}"
+                                                        src="{{ $appointment->patient?->user?->profile_image ? asset($appointment->patient->user->profile_image) : asset('assets/img/default-avatar.svg') }}"
                                                         alt="Patient"
                                                         style="width: 40px; height: 40px; object-fit: cover;">
                                                 </a>
