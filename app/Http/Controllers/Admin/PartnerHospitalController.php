@@ -23,6 +23,8 @@ class PartnerHospitalController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'area' => ['nullable', 'string', 'max:100'],
             'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'discount_details' => ['nullable', 'string', 'max:1000'],
             'commission_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],

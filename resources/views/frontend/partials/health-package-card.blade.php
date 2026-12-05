@@ -20,7 +20,7 @@
         <span class="price">৳{{ number_format($package->price, 0) }}</span>
         <span class="period">{{ $package->price_label }}</span>
     </div>
-    <a href="{{ $package->link ?? route('ecommerce.products') }}" class="btn-package">
+    <a href="{{ $package->link ?: (isset($package->id) ? route('health-packages.book', $package->id) : route('ecommerce.products')) }}" class="btn-package">
         Book Now <i class="fas fa-arrow-right"></i>
     </a>
 </div>

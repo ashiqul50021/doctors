@@ -8,6 +8,15 @@
         <label>Address</label>
         <input type="text" name="address" class="form-control" maxlength="255" value="{{ old('address', optional($hospital)->address) }}">
     </div>
+    <div class="col-md-3 mb-3">
+        <label>District (জেলা)</label>
+        <input type="text" name="district" class="form-control" maxlength="100" value="{{ old('district', optional($hospital)->district) }}" list="dlDistricts" placeholder="যেমন: Dhaka">
+        <datalist id="dlDistricts">@foreach(\App\Models\PartnerHospital::whereNotNull('district')->distinct()->pluck('district') as $d)<option value="{{ $d }}">@endforeach</datalist>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label>Area (এলাকা)</label>
+        <input type="text" name="area" class="form-control" maxlength="100" value="{{ old('area', optional($hospital)->area) }}" placeholder="যেমন: Dhanmondi">
+    </div>
     <div class="col-md-4 mb-3">
         <label>Phone</label>
         <input type="text" name="phone" class="form-control" maxlength="50" value="{{ old('phone', optional($hospital)->phone) }}">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Hospital;
 use App\Http\Controllers\Controller;
 use App\Models\HealthCard;
 use App\Models\HospitalRedemption;
+use App\Models\PackageBooking;
 use App\Models\PartnerHospital;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,22 @@ class PortalController extends Controller
             }
         }
 
+        // Health package invoice lookup (Step 0)
+        $inv = trim((string) $request->query('inv', ''));
+        $invBooking = null;
+        $invError = null;
+        if ($inv !== '') {
+            $invBooking = PackageBooking::with(['patient.user', 'redemption'])
+                ->where('partner_hospital_id', $hospital->id)
+                ->where('invoice_no', strtoupper($inv))->first();
+            if (!$invBooking || $invBooking->cancelled_at) {
+                $invBooking = null;
+                $invError = 'এই ইনভয়েস নম্বরে এই হাসপাতালের কোনো প্যাকেজ বুকিং পাওয়া যায়নি।';
+            }
+        }
+        $pkgBookings = PackageBooking::with(['patient.user', 'redemption'])
+            ->where('partner_hospital_id', $hospital->id)->whereNull('cancelled_at')->latest()->limit(20)->get();
+
         $rows = HospitalRedemption::with('patient.user')
             ->where('partner_hospital_id', $hospital->id)
             ->latest()
@@ -67,7 +84,7 @@ class PortalController extends Controller
         $unpaid = (float) HospitalRedemption::where('partner_hospital_id', $hospital->id)
             ->where('status', 'verified')->whereNull('received_at')->sum('commission_amount');
 
-        return view('frontend.hospital.dashboard', compact('hospital', 'q', 'card', 'error', 'rows', 'totals', 'unpaid'));
+        return view('frontend.hospital.dashboard', compact('hospital', 'q', 'card', 'error', 'rows', 'totals', 'unpaid', 'inv', 'invBooking', 'invError', 'pkgBookings'));
     }
 
     public function redeem(Request $request)
@@ -140,5 +157,67 @@ class PortalController extends Controller
         $redemption->update(['status' => 'cancelled']);
 
         return back()->with('success', 'এন্ট্রি বাতিল হয়েছে।');
+    }
+
+    /**
+     * Hospital confirms it is serving this package invoice. This creates the usual bill record
+     * (so the patient confirms it and our commission is tracked) and messages the patient.
+     */
+    public function billPackage(PackageBooking $booking)
+    {
+        $hospital = $this->hospital();
+        abort_unless($booking->partner_hospital_id === $hospital->id, 403);
+
+        if ($booking->cancelled_at) {
+            return back()->with('error', 'এই ইনভয়েস বাতিল হয়ে গেছে।');
+        }
+        if ($booking->stage() !== 'booked') {
+            return back()->with('error', 'এই ইনভয়েসের বিল ইতিমধ্যে এন্ট্রি করা আছে।');
+        }
+
+        $patient = $booking->patient()->with('user')->first();
+        $card = HealthCard::with('agent')->where('patient_id', $patient->id)->where('status', 'approved')->latest('id')->first();
+        $card = $card && $card->isActive() ? $card : null;
+        $agent = $card && $card->agent && $card->agent->status === 'active' ? $card->agent : null;
+        $agentRate = $agent ? (float) ($agent->health_card_commission_rate ?? 20) : 0;
+        $commissionPct = (float) ($hospital->commission_percent ?? 0);
+
+        // Commission is worked out on the package total (before discount); the doctor fee is not part of it.
+        $bill = (float) $booking->subtotal;
+        $redemption = HospitalRedemption::create([
+            'partner_hospital_id' => $hospital->id,
+            'health_card_id' => $card?->id,
+            'patient_id' => $patient->id,
+            'agent_id' => $agent?->id,
+            'entered_by' => Auth::id(),
+            'service' => 'Package: ' . $booking->package_title . ' (' . $booking->invoice_no . ') + ডাক্তার ফি ' . number_format((float) $booking->doctor_fee, 2),
+            'visit_date' => now()->toDateString(),
+            'bill_amount' => $bill,
+            'discount_percent' => (float) $booking->discount_percent,
+            'commission_percent' => $commissionPct,
+            'agent_rate' => $agentRate,
+            'status' => 'pending',
+        ] + HospitalRedemption::amounts($bill, (float) $booking->discount_percent, $commissionPct, $agentRate));
+
+        $booking->update(['redemption_id' => $redemption->id]);
+
+        // Message to the patient (email when they have a real one; the booking page always shows it).
+        $email = \App\Support\HealthCardNotifier::realEmail(optional($patient->user)->email);
+        if ($email) {
+            try {
+                $total = number_format((float) $booking->total_payable, 2);
+                \Illuminate\Support\Facades\Mail::raw(
+                    "প্রিয় {$patient->user->name},\n\n{$hospital->name} আপনার প্যাকেজ ইনভয়েস {$booking->invoice_no} ({$booking->package_title}) গ্রহণ করেছে।\n" .
+                    "হাসপাতালে পরিশোধযোগ্য মোট: ৳{$total}\n\nপেমেন্টের পর আপনার অ্যাকাউন্টের \"Package Bookings\" পেজ থেকে বিলটি নিশ্চিত করুন:\n" .
+                    route('patient.package.booking.show', $booking->id),
+                    fn ($m) => $m->to($email)->subject('আপনার হেলথ প্যাকেজ বিল - ' . $booking->invoice_no)
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('hospital.dashboard')->with('success',
+            'বিল এন্ট্রি হয়েছে। রোগীকে জানানো হয়েছে। রোগীর কাছ থেকে মোট ৳' . number_format((float) $booking->total_payable, 2) . ' নিন; রোগী নিজের অ্যাকাউন্টে নিশ্চিত করবেন।');
     }
 }

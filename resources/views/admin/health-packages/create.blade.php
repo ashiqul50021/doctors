@@ -60,8 +60,8 @@
                         </div>
                         <div class="col-12 col-sm-3">
                             <div class="mb-3">
-                                <label>Price (৳) <span class="text-danger">*</span></label>
-                                <input type="number" name="price" class="form-control" value="{{ old('price') }}" min="0" step="0.01" required>
+                                <label>Price (৳) <small class="text-muted">(টেস্ট দিলে অটো)</small></label>
+                                <input type="number" name="price" class="form-control" value="{{ old('price') }}" min="0" step="0.01">
                             </div>
                         </div>
                         <div class="col-12 col-sm-3">
@@ -82,6 +82,7 @@
                                 <textarea name="features" class="form-control" rows="5" placeholder="Blood Sugar Test&#10;Lipid Profile&#10;Liver Function">{{ old('features') }}</textarea>
                             </div>
                         </div>
+                        @include('admin.health-packages._pricing')
                         <div class="col-12 col-sm-6">
                             <div class="mb-3">
                                 <label>Custom Link (optional)</label>

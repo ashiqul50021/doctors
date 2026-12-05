@@ -8,6 +8,32 @@ use Illuminate\Http\Request;
 
 class HealthPackageController extends Controller
 {
+    private function tests(Request $request): array
+    {
+        $out = [];
+        foreach ((array) $request->input('test_name', []) as $i => $name) {
+            $name = trim((string) $name);
+            if ($name !== '') {
+                $out[] = ['name' => $name, 'price' => round((float) ($request->input('test_price')[$i] ?? 0), 2)];
+            }
+        }
+
+        return $out;
+    }
+
+    /** With tests the package price is simply their sum. */
+    private function price(Request $request): float
+    {
+        $tests = $this->tests($request);
+
+        return $tests ? round((float) collect($tests)->sum('price'), 2) : round((float) $request->price, 2);
+    }
+
+    public function __construct()
+    {
+        \App\Support\HealthCardSchema::ensure();
+    }
+
     public function index()
     {
         $packages = HealthPackage::ordered()->get();
@@ -27,7 +53,13 @@ class HealthPackageController extends Controller
             'icon' => 'required|string|max:100',
             'test_count' => 'required|integer|min:0',
             'features' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
+            'test_name' => 'nullable|array',
+            'test_name.*' => 'nullable|string|max:255',
+            'test_price' => 'nullable|array',
+            'test_price.*' => 'nullable|numeric|min:0',
+            'discount_percent' => 'required|numeric|min:0|max:100',
+            'doctor_fee' => 'required|numeric|min:0',
             'price_label' => 'required|string|max:50',
             'link' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer',
@@ -41,7 +73,10 @@ class HealthPackageController extends Controller
             'icon' => $request->icon,
             'test_count' => $request->test_count,
             'features' => $features,
-            'price' => $request->price,
+            'price' => $this->price($request),
+            'tests' => $this->tests($request),
+            'discount_percent' => $request->discount_percent,
+            'doctor_fee' => $request->doctor_fee,
             'price_label' => $request->price_label,
             'link' => $request->link,
             'is_featured' => $request->has('is_featured'),
@@ -65,7 +100,13 @@ class HealthPackageController extends Controller
             'icon' => 'required|string|max:100',
             'test_count' => 'required|integer|min:0',
             'features' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
+            'test_name' => 'nullable|array',
+            'test_name.*' => 'nullable|string|max:255',
+            'test_price' => 'nullable|array',
+            'test_price.*' => 'nullable|numeric|min:0',
+            'discount_percent' => 'required|numeric|min:0|max:100',
+            'doctor_fee' => 'required|numeric|min:0',
             'price_label' => 'required|string|max:50',
             'link' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer',
@@ -79,7 +120,10 @@ class HealthPackageController extends Controller
             'icon' => $request->icon,
             'test_count' => $request->test_count,
             'features' => $features,
-            'price' => $request->price,
+            'price' => $this->price($request),
+            'tests' => $this->tests($request),
+            'discount_percent' => $request->discount_percent,
+            'doctor_fee' => $request->doctor_fee,
             'price_label' => $request->price_label,
             'link' => $request->link,
             'is_featured' => $request->has('is_featured'),

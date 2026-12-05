@@ -25,6 +25,49 @@
         @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
         @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
+        {{-- ===== Health package invoice ===== --}}
+        <div class="card mb-3 border-success">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="fas fa-file-invoice text-success me-2"></i>Health Package ইনভয়েস</h5>
+                <form action="{{ route('hospital.dashboard') }}" method="GET" class="row g-2">
+                    <div class="col-sm-9"><input type="text" name="inv" value="{{ $inv }}" class="form-control" placeholder="ইনভয়েস নম্বর (PKG-241206-1234)" autocomplete="off"></div>
+                    <div class="col-sm-3 d-grid"><button class="btn btn-success"><i class="fas fa-search me-1"></i> খুঁজুন</button></div>
+                </form>
+                @if($invError)<div class="alert alert-warning mt-3 mb-0">{{ $invError }}</div>@endif
+                @if($invBooking)
+                    @php $st = $invBooking->stage(); @endphp
+                    <div class="border rounded p-3 mt-3">
+                        <div class="d-flex justify-content-between flex-wrap">
+                            <div><b>{{ $invBooking->package_title }}</b> <span class="text-muted">· {{ $invBooking->invoice_no }}</span><br>
+                                রোগী: {{ optional($invBooking->patient->user)->name }}@if($invBooking->patient->phone) · {{ $invBooking->patient->phone }}@endif</div>
+                            <div class="text-end"><span class="badge bg-{{ ['booked'=>'warning text-dark','billed'=>'info','confirmed'=>'success','disputed'=>'danger'][$st] ?? 'secondary' }}">{{ ['booked'=>'বিলের অপেক্ষায়','billed'=>'রোগীর নিশ্চিতকরণের অপেক্ষায়','confirmed'=>'রোগী নিশ্চিত করেছেন','disputed'=>'রোগী আপত্তি করেছেন'][$st] ?? $st }}</span></div>
+                        </div>
+                        <table class="table table-sm mt-2 mb-2">
+                            @foreach($invBooking->tests as $t)<tr><td>{{ $t['name'] }}</td><td class="text-end">{{ $fmt($t['price']) }}</td></tr>@endforeach
+                            <tr class="fw-bold"><td>Total price</td><td class="text-end">{{ $fmt($invBooking->subtotal) }}</td></tr>
+                            <tr><td>Discount ({{ rtrim(rtrim(number_format($invBooking->discount_percent, 2), '0'), '.') }}%)</td><td class="text-end">− {{ $fmt($invBooking->discount_amount) }}</td></tr>
+                            <tr><td>Doctor fee</td><td class="text-end">+ {{ $fmt($invBooking->doctor_fee) }}</td></tr>
+                            <tr class="fw-bold table-success"><td>Total payable (রোগীর কাছ থেকে নিন)</td><td class="text-end">৳{{ $fmt($invBooking->total_payable) }}</td></tr>
+                        </table>
+                        @if($st === 'booked')
+                            <form action="{{ route('hospital.package.bill', $invBooking->id) }}" method="POST" onsubmit="return confirm('রোগীকে সেবা দিচ্ছেন? রোগীকে বিলের মেসেজ চলে যাবে।');">
+                                @csrf
+                                <button class="btn btn-success"><i class="fas fa-paper-plane me-1"></i> বিল নিশ্চিত করে রোগীকে জানান</button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
+                @if($pkgBookings->isNotEmpty())
+                    <div class="small text-muted mt-3 mb-1">সাম্প্রতিক প্যাকেজ ইনভয়েস</div>
+                    <div class="table-responsive"><table class="table table-sm mb-0">
+                        @foreach($pkgBookings as $b)
+                            <tr><td><a href="{{ route('hospital.dashboard', ['inv' => $b->invoice_no]) }}">{{ $b->invoice_no }}</a></td><td>{{ optional($b->patient->user)->name }}</td><td>{{ $b->package_title }}</td><td class="text-end">৳{{ $fmt($b->total_payable) }}</td><td>{{ ['booked'=>'বিলের অপেক্ষায়','billed'=>'রোগীর নিশ্চিতকরণের অপেক্ষায়','confirmed'=>'নিশ্চিত','disputed'=>'আপত্তি'][$b->stage()] ?? '' }}</td></tr>
+                        @endforeach
+                    </table></div>
+                @endif
+            </div>
+        </div>
+
         {{-- ===== Step 1: find the card ===== --}}
         <div class="card mb-3">
             <div class="card-body">

@@ -61,7 +61,7 @@
                         </div>
                         <div class="col-12 col-sm-3">
                             <div class="mb-3">
-                                <label>Price (৳) <span class="text-danger">*</span></label>
+                                <label>Price (৳) <small class="text-muted">(টেস্ট দিলে অটো)</small></label>
                                 <input type="number" name="price" class="form-control" value="{{ old('price', $healthPackage->price) }}" min="0" step="0.01" required>
                             </div>
                         </div>
@@ -83,6 +83,7 @@
                                 <textarea name="features" class="form-control" rows="5">{{ old('features', is_array($healthPackage->features) ? implode("\n", $healthPackage->features) : $healthPackage->features) }}</textarea>
                             </div>
                         </div>
+                        @include('admin.health-packages._pricing')
                         <div class="col-12 col-sm-6">
                             <div class="mb-3">
                                 <label>Custom Link (optional)</label>

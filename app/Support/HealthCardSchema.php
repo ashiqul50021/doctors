@@ -15,6 +15,7 @@ class HealthCardSchema
         '2026_12_03_000001_add_medical_info_to_patients_table',
         '2026_12_03_000002_create_health_cards_tables',
         '2026_12_04_000001_create_hospital_redemptions',
+        '2026_12_06_000001_health_package_booking',
     ];
 
     private static ?bool $ready = null;
@@ -31,7 +32,10 @@ class HealthCardSchema
                     && Schema::hasTable('hospital_redemptions')
                     && Schema::hasColumn('partner_hospitals', 'commission_percent')
                     && Schema::hasColumn('health_cards', 'agent_id')
-                    && Schema::hasColumn('agents', 'health_card_commission_rate');
+                    && Schema::hasColumn('agents', 'health_card_commission_rate')
+                    && Schema::hasTable('package_bookings')
+                    && Schema::hasColumn('health_packages', 'doctor_fee')
+                    && Schema::hasColumn('partner_hospitals', 'district');
             } catch (\Throwable $e) {
                 static::$ready = false;
             }

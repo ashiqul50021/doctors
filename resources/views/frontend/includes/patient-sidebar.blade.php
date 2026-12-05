@@ -56,6 +56,12 @@
                         <span>Health Card</span>
                     </a>
                 </li>
+                <li class="{{ request()->routeIs('patient.package.booking*') || request()->routeIs('patient.package.bookings') ? 'active' : '' }}">
+                    <a href="{{ route('patient.package.bookings') }}">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>Package Bookings</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('patient.profile.settings') ? 'active' : '' }}">
                     <a href="{{ route('patient.profile.settings') }}">
                         <i class="fas fa-user-cog"></i>

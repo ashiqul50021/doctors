@@ -21,14 +21,43 @@ class HealthPackage extends Model
         'is_featured',
         'is_active',
         'sort_order',
+        'tests',
+        'discount_percent',
+        'doctor_fee',
     ];
 
     protected $casts = [
         'features' => 'array',
+        'tests' => 'array',
         'price' => 'decimal:2',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    /** Tests that make up the invoice: [{name, price}]. */
+    public function testList(): array
+    {
+        return collect($this->tests ?? [])
+            ->filter(fn ($t) => trim((string) ($t['name'] ?? '')) !== '')
+            ->map(fn ($t) => ['name' => trim($t['name']), 'price' => round((float) ($t['price'] ?? 0), 2)])
+            ->values()->all();
+    }
+
+    /** Total price, discount on the total, doctor fee, total payable. */
+    public function invoiceAmounts(): array
+    {
+        $subtotal = round((float) collect($this->testList())->sum('price'), 2);
+        $discount = round($subtotal * (float) $this->discount_percent / 100, 2);
+        $fee = round((float) $this->doctor_fee, 2);
+
+        return [
+            'subtotal' => $subtotal,
+            'discount_percent' => (float) $this->discount_percent,
+            'discount_amount' => $discount,
+            'doctor_fee' => $fee,
+            'total_payable' => round($subtotal - $discount + $fee, 2),
+        ];
+    }
 
     public function scopeActive($query)
     {

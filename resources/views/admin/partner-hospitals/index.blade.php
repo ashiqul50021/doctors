@@ -39,7 +39,7 @@
                 @forelse($hospitals as $h)
                     <tr>
                         <td><strong>{{ $h->name }}</strong></td>
-                        <td>{{ $h->address }}<div class="small text-muted">{{ $h->phone }}</div></td>
+                        <td>{{ $h->address }}@if($h->district || $h->area)<div class="small text-primary">{{ $h->area }}{{ $h->area && $h->district ? ', ' : '' }}{{ $h->district }}</div>@endif<div class="small text-muted">{{ $h->phone }}</div></td>
                         <td>{{ $h->discountLabel() ?: '-' }}</td>
                         <td>{{ $h->commission_percent !== null ? rtrim(rtrim(number_format($h->commission_percent, 2), '0'), '.') . '%' : '-' }}</td>
                         <td>{!! $h->user_id ? '<span class="badge bg-success">আছে</span>' : '<span class="badge bg-secondary">নেই</span>' !!}</td>
