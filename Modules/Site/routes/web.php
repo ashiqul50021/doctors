@@ -126,6 +126,12 @@ Route::get('/api/areas/{district}', function (App\Models\District $district) {
 })->name('api.areas');
 Route::get('/health-packages', [App\Http\Controllers\HomeController::class, 'healthPackages'])->name('health-packages');
 Route::get('/health-packages/{healthPackage}/book', [App\Http\Controllers\PackageBookingController::class, 'search'])->whereNumber('healthPackage')->name('health-packages.book');
+Route::get('/health-packages/{healthPackage}/book/{hospital}', [App\Http\Controllers\PackageBookingController::class, 'form'])->whereNumber(['healthPackage', 'hospital'])->name('health-packages.book.form');
+Route::post('/health-packages/{healthPackage}/book/{hospital}', [App\Http\Controllers\PackageBookingController::class, 'store'])->whereNumber(['healthPackage', 'hospital'])->middleware('throttle:10,1')->name('health-packages.book.store');
+Route::get('/package-invoice/{token}', [App\Http\Controllers\PackageBookingController::class, 'invoice'])->name('package.invoice');
+Route::post('/package-invoice/{token}/cancel', [App\Http\Controllers\PackageBookingController::class, 'cancel'])->middleware('throttle:20,1')->name('package.invoice.cancel');
+Route::post('/package-invoice/{token}/confirm', [App\Http\Controllers\PackageBookingController::class, 'confirm'])->middleware('throttle:20,1')->name('package.invoice.confirm');
+Route::post('/package-invoice/{token}/dispute', [App\Http\Controllers\PackageBookingController::class, 'dispute'])->middleware('throttle:20,1')->name('package.invoice.dispute');
 Route::get('/api/doctors/filter', [App\Http\Controllers\HomeController::class, 'filterDoctors'])->name('api.doctors.filter');
 
 /*
@@ -163,12 +169,8 @@ Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function ()
     Route::post('/health-card/regenerate', [\App\Http\Controllers\Patient\HealthCardController::class, 'regenerate'])->name('health.card.regenerate');
     Route::post('/health-card/redemptions/{redemption}/confirm', [\App\Http\Controllers\Patient\HealthCardController::class, 'confirmRedemption'])->name('health.card.redemption.confirm');
     Route::post('/health-card/redemptions/{redemption}/dispute', [\App\Http\Controllers\Patient\HealthCardController::class, 'disputeRedemption'])->name('health.card.redemption.dispute');
-    Route::post('/health-packages/{healthPackage}/book/{hospital}', [\App\Http\Controllers\PackageBookingController::class, 'store'])->whereNumber(['healthPackage', 'hospital'])->name('package.booking.store');
     Route::get('/package-bookings', [\App\Http\Controllers\PackageBookingController::class, 'index'])->name('package.bookings');
     Route::get('/package-bookings/{booking}', [\App\Http\Controllers\PackageBookingController::class, 'show'])->name('package.booking.show');
-    Route::post('/package-bookings/{booking}/cancel', [\App\Http\Controllers\PackageBookingController::class, 'cancel'])->name('package.booking.cancel');
-    Route::post('/package-bookings/{booking}/confirm', [\App\Http\Controllers\PackageBookingController::class, 'confirm'])->name('package.booking.confirm');
-    Route::post('/package-bookings/{booking}/dispute', [\App\Http\Controllers\PackageBookingController::class, 'dispute'])->name('package.booking.dispute');
     Route::get('/patient-dashboard', [\App\Http\Controllers\Patient\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/prescription/{id}', [\App\Http\Controllers\Doctor\PrescriptionController::class, 'show'])->name('prescription.view');
     Route::view('/patient-profile', 'frontend.patient-profile')->name('profile');

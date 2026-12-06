@@ -31,7 +31,7 @@
                                         <td>{{ optional($b->hospital)->name }}</td>
                                         <td class="text-end">৳{{ number_format($b->total_payable, 2) }}</td>
                                         <td><span class="badge bg-{{ $c }}">{{ $t }}</span></td>
-                                        <td><a href="{{ route('patient.package.booking.show', $b->id) }}" class="btn btn-sm btn-outline-primary">দেখুন</a></td>
+                                        <td><a href="{{ $b->url() }}" class="btn btn-sm btn-outline-primary">দেখুন</a></td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="6" class="text-center text-muted py-4">কোনো বুকিং নেই। Health Packages থেকে Book Now চাপুন।</td></tr>

@@ -41,7 +41,8 @@ class HealthCardSchema
                     && Schema::hasColumn('package_bookings', 'coupon_code')
                     && Schema::hasColumn('health_packages', 'coupon_discount')
                     && Schema::hasTable('hospital_doctors')
-                    && Schema::hasTable('health_package_hospitals');
+                    && Schema::hasTable('health_package_hospitals')
+                    && Schema::hasColumn('package_bookings', 'token');
             } catch (\Throwable $e) {
                 static::$ready = false;
             }

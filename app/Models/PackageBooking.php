@@ -19,6 +19,18 @@ class PackageBooking extends Model
         'total_payable' => 'decimal:2',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (PackageBooking $b) {
+            $b->token = $b->token ?: \Illuminate\Support\Str::random(40);
+        });
+    }
+
+    public function url(): string
+    {
+        return route('package.invoice', $this->token);
+    }
+
     public function hospital()
     {
         return $this->belongsTo(PartnerHospital::class, 'partner_hospital_id');

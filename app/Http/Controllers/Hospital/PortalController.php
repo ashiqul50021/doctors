@@ -225,8 +225,8 @@ class PortalController extends Controller
                 $total = number_format((float) $booking->total_payable, 2);
                 \Illuminate\Support\Facades\Mail::raw(
                     "প্রিয় {$patient->user->name},\n\n{$hospital->name} আপনার প্যাকেজ ইনভয়েস {$booking->invoice_no} ({$booking->package_title}) গ্রহণ করেছে।\n" .
-                    "হাসপাতালে পরিশোধযোগ্য মোট: ৳{$total}\n\nপেমেন্টের পর আপনার অ্যাকাউন্টের \"Package Bookings\" পেজ থেকে বিলটি নিশ্চিত করুন:\n" .
-                    route('patient.package.booking.show', $booking->id),
+                    "হাসপাতালে পরিশোধযোগ্য মোট: ৳{$total}\n\nপেমেন্টের পর এই লিংকে বিলটি নিশ্চিত করুন:\n" .
+                    $booking->url(),
                     fn ($m) => $m->to($email)->subject('আপনার হেলথ প্যাকেজ বিল - ' . $booking->invoice_no)
                 );
             } catch (\Throwable $e) {

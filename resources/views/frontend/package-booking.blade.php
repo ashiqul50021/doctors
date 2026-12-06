@@ -21,13 +21,16 @@
     $fmt = fn ($n) => number_format((float) $n, 2);
     $st = $booking->stage();
     $label = ['booked' => ['হাসপাতালে দেখান', 'warning text-dark'], 'billed' => ['হাসপাতাল বিল করেছে', 'info'], 'confirmed' => ['পেমেন্ট নিশ্চিত', 'success'], 'disputed' => ['আপত্তি জানানো হয়েছে', 'danger'], 'cancelled' => ['বাতিল', 'secondary']][$st];
-    $user = $patient->user;
+    $pname = $booking->contact_name ?: optional($patient->user)->name;
+    $pphone = $booking->contact_phone ?: $patient->phone;
 @endphp
-<div class="content">
+<div class="content" style="padding-top: 110px;">
     <div class="container">
-        <div class="row">
-            <div class="col-md-5 col-lg-4 col-xl-3 theiaStickySidebar no-print">@include('frontend.includes.patient-sidebar')</div>
-            <div class="col-md-7 col-lg-8 col-xl-9">
+        <div class="row justify-content-center">
+            @if($ownerView)
+                <div class="col-md-5 col-lg-4 col-xl-3 theiaStickySidebar no-print">@include('frontend.includes.patient-sidebar')</div>
+            @endif
+            <div class="{{ $ownerView ? 'col-md-7 col-lg-8 col-xl-9' : 'col-lg-9 col-xl-8' }}">
                 @if(session('success'))<div class="alert alert-success no-print">{{ session('success') }}</div>@endif
                 @if(session('error'))<div class="alert alert-danger no-print">{{ session('error') }}</div>@endif
                 @if($errors->any())<div class="alert alert-danger no-print">{{ $errors->first() }}</div>@endif
@@ -35,6 +38,10 @@
                 @if($st === 'billed')
                     <div class="alert alert-info no-print">
                         <b>{{ optional($booking->hospital)->name }}</b> আপনার ইনভয়েস গ্রহণ করেছে। হাসপাতালে <b>৳{{ $fmt($booking->total_payable) }}</b> পরিশোধ করুন, তারপর নিচের বাটনে নিশ্চিত করুন। অন্য অঙ্ক চাইলে "আপত্তি জানান" চাপুন।
+                    </div>
+                @elseif($st === 'booked')
+                    <div class="alert alert-warning no-print">
+                        <i class="fas fa-info-circle me-1"></i> এই ইনভয়েসটি <b>PDF সেভ</b> বা <b>প্রিন্ট</b> করে হাসপাতালে দেখান। হাসপাতাল টেস্ট করাবে, তারপর ডাক্তার দেখাবে। পেমেন্ট হাসপাতালে সরাসরি দিতে হবে।
                     </div>
                 @endif
 
@@ -47,7 +54,7 @@
                         <div class="text-end"><span class="badge bg-{{ $label[1] }}">{{ $label[0] }}</span></div>
                     </div>
                     <div class="row mb-3 small">
-                        <div class="col-sm-6"><b>রোগী:</b> {{ $user->name }}@if($patient->phone) · {{ $patient->phone }}@endif<br>PT{{ sprintf('%04d', $patient->id) }}</div>
+                        <div class="col-sm-6"><b>রোগী:</b> {{ $pname }}@if($pphone) · {{ $pphone }}@endif @if($booking->contact_email)<br>{{ $booking->contact_email }}@endif</div>
                         <div class="col-sm-6"><b>হাসপাতাল:</b> {{ optional($booking->hospital)->name }}<br>{{ optional($booking->hospital)->address }}@if(optional($booking->hospital)->phone) · {{ $booking->hospital->phone }}@endif</div>
                     </div>
                     <h6 class="mb-2">{{ $booking->package_title }}</h6>
@@ -71,19 +78,20 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 mt-3 no-print">
-                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-1"></i> Print / PDF</button>
-                    <a href="{{ route('patient.package.bookings') }}" class="btn btn-outline-secondary">সব বুকিং</a>
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-1"></i> Print</button>
+                    <button type="button" class="btn btn-danger" onclick="alert('খুলে যাওয়া ডায়ালগে Destination/Printer থেকে \'Save as PDF\' বেছে Save চাপুন।'); window.print()"><i class="fas fa-file-pdf me-1"></i> PDF সেভ করুন</button>
+                    @if($ownerView)<a href="{{ route('patient.package.bookings') }}" class="btn btn-outline-secondary">সব বুকিং</a>@endif
 
                     @if($st === 'booked')
-                        <form action="{{ route('patient.package.booking.cancel', $booking->id) }}" method="POST" onsubmit="return confirm('ইনভয়েসটি বাতিল করবেন?');">@csrf
+                        <form action="{{ route('package.invoice.cancel', $booking->token) }}" method="POST" onsubmit="return confirm('ইনভয়েসটি বাতিল করবেন?');">@csrf
                             <button class="btn btn-outline-danger">বাতিল করুন</button></form>
                     @endif
                     @if($st === 'billed')
-                        <form action="{{ route('patient.package.booking.confirm', $booking->id) }}" method="POST">@csrf
+                        <form action="{{ route('package.invoice.confirm', $booking->token) }}" method="POST">@csrf
                             <button class="btn btn-success"><i class="fas fa-check me-1"></i> ৳{{ $fmt($booking->total_payable) }} পরিশোধ করেছি, নিশ্চিত করছি</button></form>
                     @endif
                     @if(in_array($st, ['billed', 'confirmed'], true) && !optional($booking->redemption)->received_at)
-                        <form action="{{ route('patient.package.booking.dispute', $booking->id) }}" method="POST" class="d-flex gap-2"
+                        <form action="{{ route('package.invoice.dispute', $booking->token) }}" method="POST" class="d-flex gap-2"
                               onsubmit="var r = prompt('আপত্তির কারণ লিখুন (যেমন: বেশি টাকা চেয়েছে):'); if (!r) return false; this.reason.value = r; return true;">
                             @csrf <input type="hidden" name="reason" value="">
                             <button class="btn btn-outline-danger">আপত্তি জানান</button></form>

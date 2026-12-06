@@ -53,18 +53,7 @@
                                 <div class="small mt-1"><i class="fas fa-user-md text-primary me-1"></i>@foreach($docs as $d){{ $d->name }}@if($d->degree) ({{ $d->degree }})@endif{{ !$loop->last ? ', ' : '' }}@endforeach</div>
                             @endif
                         </div>
-                        @auth
-                            @if(auth()->user()->role === 'patient')
-                                <form action="{{ route('patient.package.booking.store', [$package->id, $h->id]) }}" method="POST">@csrf
-                                    <input type="hidden" name="referral_code" value="{{ $refCode }}">
-                                    <button class="btn btn-success">এই হাসপাতাল বেছে নিন <i class="fas fa-arrow-right ms-1"></i></button>
-                                </form>
-                            @else
-                                <span class="small text-muted">শুধু রোগী অ্যাকাউন্ট থেকে বুক করা যায়</span>
-                            @endif
-                        @else
-                            <a href="{{ route('login', ['role' => 'patient']) }}" class="btn btn-success">লগইন করে বুক করুন</a>
-                        @endauth
+                        <a href="{{ route('health-packages.book.form', ['healthPackage' => $package->id, 'hospital' => $h->id, 'ref' => $refCode ?: null]) }}" class="btn btn-success">এই হাসপাতাল বেছে নিন <i class="fas fa-arrow-right ms-1"></i></a>
                     </div>
                 </div>
             @empty

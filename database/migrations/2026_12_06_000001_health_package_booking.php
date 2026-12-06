@@ -43,6 +43,15 @@ return new class extends Migration
             });
         }
 
+        if (Schema::hasTable('package_bookings') && !Schema::hasColumn('package_bookings', 'token')) {
+            Schema::table('package_bookings', function (Blueprint $table) {
+                $table->string('token', 40)->nullable()->unique();      // secret link to the invoice (no login needed)
+                $table->string('contact_name')->nullable();
+                $table->string('contact_phone', 30)->nullable();
+                $table->string('contact_email')->nullable();
+            });
+        }
+
         if (Schema::hasTable('package_bookings') && !Schema::hasColumn('package_bookings', 'coupon_code')) {
             Schema::table('package_bookings', function (Blueprint $table) {
                 $table->string('coupon_code', 50)->nullable();
