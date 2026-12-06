@@ -156,8 +156,12 @@
                                 {{-- Single menu item --}}
                                 @php
                                     $menuUrl = $menu->getUrl() === route('doctors.search') ? route('home', ['view' => 'doctors']) : $menu->getUrl();
+                                    // Also highlight a section on its sub-pages (e.g. /courses/5 under /courses), but never the site root.
+                                    $menuBase = rtrim(strtok($menuUrl, '?'), '/');
+                                    $isMenuActive = request()->fullUrl() == $menuUrl || request()->url() == $menuUrl
+                                        || ($menuBase !== rtrim(url('/'), '/') && $menuBase !== '' && str_starts_with(request()->url(), $menuBase . '/'));
                                 @endphp
-                                <li class="{{ request()->fullUrl() == $menuUrl || request()->url() == $menuUrl ? 'active' : '' }}">
+                                <li class="{{ $isMenuActive ? 'active' : '' }}">
                                     <a href="{{ $menuUrl }}" wire:navigate @if($menu->open_in_new_tab) target="_blank" @endif>
                                         @if($menu->icon)<i class="{{ $menu->icon }}"></i> @endif
                                         {{ $menu->title }}

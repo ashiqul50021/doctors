@@ -16,6 +16,18 @@ class Course extends Model
         'is_featured' => 'boolean',
     ];
 
+    /** The price actually charged: a valid sale price wins over the list price. */
+    public function effectivePrice(): float
+    {
+        $price = (float) $this->price;
+
+        if ($this->sale_price !== null && (float) $this->sale_price >= 0 && (float) $this->sale_price < $price) {
+            return (float) $this->sale_price;
+        }
+
+        return $price;
+    }
+
     public function lessons()
     {
         return $this->hasMany(Lesson::class)->orderBy('order');

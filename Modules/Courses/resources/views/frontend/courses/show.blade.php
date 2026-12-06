@@ -20,7 +20,7 @@
                             <li class="breadcrumb-item active" aria-current="page">{{ Str::limit($course->title, 50) }}</li>
                         </ol>
                     </nav>
-                    <h2 class="breadcrumb-title">{{ Str::limit($course->title, 60) }}</h2>
+                    <h1 class="breadcrumb-title">{{ $course->title }}</h1>
                 </div>
             </div>
         </div>
@@ -33,97 +33,68 @@
             <div class="row">
 
                 <!-- Main Content -->
-                <div class="col-lg-8 col-md-12">
+                <div class="col-lg-8 col-md-12 order-2 order-lg-1">
+
+                    @php
+                        $lessonCount = $course->lessons->count();
+                        $totalMinutes = (int) $course->lessons->sum('duration_minutes');
+                        $previewCount = $course->lessons->where('is_free', true)->count();
+                    @endphp
 
                     <div class="course-details-header">
-                        <h1>{{ $course->title }}</h1>
                         <div class="course-meta">
-                            <span class="badge badge-primary px-3 py-2 mr-3"
-                                style="background: #e0f2fe; color: #1E40AF; border: none;">{{ $course->category->name ?? 'General' }}</span>
-                            <span><i class="fas fa-clock text-primary"></i> Last updated
-                                {{ $course->updated_at->format('M Y') }}</span>
-                            <span><i class="fas fa-globe text-primary"></i> English</span>
-                            <div class="rating d-inline-flex align-items-center ml-3">
-                                <i class="fas fa-star filled"></i>
-                                <i class="fas fa-star filled"></i>
-                                <i class="fas fa-star filled"></i>
-                                <i class="fas fa-star filled"></i>
-                                <i class="fas fa-star"></i>
-                                <span>(4.5)</span>
-                            </div>
+                            <span class="course-category-badge">{{ $course->category->name ?? 'General' }}</span>
+                            <span><i class="fas fa-signal"></i> {{ ucfirst($course->level ?? 'beginner') }}</span>
+                            @if($course->duration_hours > 0)
+                                <span><i class="fas fa-clock"></i> {{ $course->duration_hours }} {{ Str::plural('hour', $course->duration_hours) }}</span>
+                            @endif
+                            <span><i class="fas fa-book"></i> {{ $lessonCount }} {{ Str::plural('lesson', $lessonCount) }}</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated {{ $course->updated_at->format('M Y') }}</span>
                         </div>
                     </div>
 
                     <!-- Course Description -->
                     <div class="course-description-box">
-                        <h3>Description</h3>
-                        <div class="mb-4 text-muted" style="line-height: 1.8;">
-                            {!! $course->description !!}
-                        </div>
-
-                        <h3 class="mt-5">What you'll learn</h3>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <ul class="list-unstyled">
-                                    <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Comprehensive
-                                        understanding of {{ $course->title }}</li>
-                                    <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Practical management
-                                        techniques</li>
-                                </ul>
-                            </div>
-                            <div class="col-md-6">
-                                <ul class="list-unstyled">
-                                    <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Lifestyle modifications
-                                    </li>
-                                    <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Expert advice and tips
-                                    </li>
-                                </ul>
-                            </div>
+                        <h3>About this course</h3>
+                        <div class="mb-0 text-muted" style="line-height: 1.8;">
+                            {!! $course->description ?: e($course->short_description) !!}
                         </div>
                     </div>
 
                     <!-- Curriculum -->
                     <div class="course-description-box">
-                        <h3>Course Content</h3>
-                        <div class="accordion" id="courseCurriculum">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        Section 1: Introduction ({{ $course->lessons->count() }} Lessons)
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
-                                    data-bs-parent="#courseCurriculum">
-                                    <div class="accordion-body">
-                                        <ul class="lesson-list">
-                                            @forelse($course->lessons as $lesson)
-                                                <li class="{{ !$lesson->is_free ? 'locked' : '' }}">
-                                                    <div class="d-flex align-items-center">
-                                                        @if($lesson->is_free)
-                                                            <i class="fas fa-play-circle text-primary"></i>
-                                                        @else
-                                                            <i class="fas fa-lock"></i>
-                                                        @endif
-                                                        <span class="ml-2">{{ $lesson->title }}</span>
-                                                    </div>
-                                                    <div class="d-flex align-items-center">
-                                                        @if($lesson->is_free)
-                                                            <a href="{{ route('courses.lesson', [$course->id, $lesson->id]) }}"
-                                                                class="btn btn-sm btn-outline-primary py-0 px-2"
-                                                                style="font-size: 12px;">Preview</a>
-                                                        @endif
-                                                        <span class="text-muted ml-3" style="font-size: 12px;">10:00</span>
-                                                    </div>
-                                                </li>
-                                            @empty
-                                                <li class="p-3 text-center text-muted">No lessons available yet.</li>
-                                            @endforelse
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-baseline mb-3">
+                            <h3 class="mb-0">Course Content</h3>
+                            <span class="text-muted small">
+                                {{ $lessonCount }} {{ Str::plural('lesson', $lessonCount) }}@if($totalMinutes > 0) · {{ intdiv($totalMinutes, 60) ? intdiv($totalMinutes, 60) . 'h ' : '' }}{{ $totalMinutes % 60 }}m @endif
+                            </span>
                         </div>
+                        <ul class="lesson-list lesson-list-boxed">
+                            @forelse($course->lessons as $lesson)
+                                <li class="{{ !$lesson->is_free ? 'locked' : '' }}">
+                                    <div class="d-flex align-items-center">
+                                        @if($lesson->is_free)
+                                            <i class="fas fa-play-circle text-primary"></i>
+                                        @else
+                                            <i class="fas fa-lock"></i>
+                                        @endif
+                                        <span class="ml-2 ms-2">{{ $lesson->title }}</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        @if($lesson->is_free)
+                                            <a href="{{ route('courses.lesson', [$course->id, $lesson->id]) }}"
+                                                class="btn btn-sm btn-outline-primary py-0 px-2"
+                                                style="font-size: 12px;">Preview</a>
+                                        @endif
+                                        @if($lesson->duration_minutes > 0)
+                                            <span class="text-muted ml-3 ms-3" style="font-size: 12px;">{{ $lesson->duration_minutes }} min</span>
+                                        @endif
+                                    </div>
+                                </li>
+                            @empty
+                                <li class="p-3 justify-content-center text-muted">No lessons available yet.</li>
+                            @endforelse
+                        </ul>
                     </div>
 
                     <!-- Instructor (only when a real, non-admin instructor is set) -->
@@ -142,50 +113,75 @@
 
                 </div>
 
-                <!-- Sidebar -->
-                <div class="col-lg-4 col-md-12">
+                <!-- Sidebar (shown first on mobile so price & enroll are visible without scrolling) -->
+                <div class="col-lg-4 col-md-12 order-1 order-lg-2">
                     <div class="course-sidebar">
 
-                        <!-- Video Widget -->
-                        <div class="video-card">
-                            <img src="{{ asset($course->image) }}" alt="{{ $course->title }}">
-                            <div class="video-play-btn">
-                                <i class="fas fa-play"></i>
+                        <!-- Cover / preview video -->
+                        @if($course->video_url)
+                            <a href="{{ $course->video_url }}" target="_blank" rel="noopener" class="video-card d-block"
+                                aria-label="Watch course preview">
+                                <img src="{{ asset($course->image) }}" alt="{{ $course->title }}">
+                                <div class="video-play-btn">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </a>
+                        @else
+                            <div class="video-card">
+                                <img src="{{ asset($course->image) }}" alt="{{ $course->title }}">
                             </div>
-                        </div>
+                        @endif
 
                         <!-- Price Widget -->
                         <div class="price-card">
-                            @if($course->price == 0)
+                            @php $effectivePrice = $course->effectivePrice(); @endphp
+                            @if($effectivePrice <= 0)
                                 <div class="price text-success">Free</div>
                             @else
                                 <div class="price">
-                                    ৳{{ number_format($course->price) }}
-                                    <span class="old-price">৳{{ number_format($course->price * 1.5) }}</span>
+                                    ৳{{ number_format($effectivePrice) }}
+                                    @if($effectivePrice < (float) $course->price)
+                                        <span class="old-price">৳{{ number_format($course->price) }}</span>
+                                    @endif
                                 </div>
                             @endif
 
                             @auth
-                                <form action="{{ route('courses.enroll', $course->id) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-primary w-100 btn-lg mb-3 shadow-sm"
-                                        style="background: #1E40AF; border-color: #1E40AF;">Enroll Now</button>
-                                </form>
+                                @if($enrollment && $enrollment->hasAccess())
+                                    @if($course->lessons->isNotEmpty())
+                                        <a href="{{ route('courses.lesson', [$course->id, $course->lessons->first()->id]) }}"
+                                            class="btn btn-success w-100 btn-lg mb-3 shadow-sm">Go to Course</a>
+                                    @else
+                                        <a href="{{ route('courses.my-courses') }}"
+                                            class="btn btn-success w-100 btn-lg mb-3 shadow-sm">Enrolled</a>
+                                    @endif
+                                @else
+                                    <form action="{{ route('courses.enroll', $course->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary w-100 btn-lg mb-3 shadow-sm">
+                                            @if($effectivePrice <= 0)
+                                                Enroll Now
+                                            @elseif($enrollment && $enrollment->status === 'pending')
+                                                Complete Payment
+                                            @else
+                                                Buy Now
+                                            @endif
+                                        </button>
+                                    </form>
+                                @endif
                             @else
-                                <a href="{{ route('login') }}" class="btn btn-primary w-100 btn-lg mb-3 shadow-sm"
-                                    style="background: #1E40AF; border-color: #1E40AF;">Login to Enroll</a>
+                                <a href="{{ route('login') }}" class="btn btn-primary w-100 btn-lg mb-3 shadow-sm">Login to Enroll</a>
                             @endauth
 
-                            <p class="text-center text-muted small mb-0">30-Day Money-Back Guarantee</p>
-
                             <ul class="course-includes">
-                                <li><i class="fas fa-sliders-h mr-2"></i> {{ $course->level ?? 'Beginner' }} Level</li>
-                                <li><i class="fas fa-clock mr-2"></i> {{ $course->duration_hours }} hours on-demand video
-                                </li>
-                                <li><i class="fas fa-file-alt mr-2"></i> {{ $course->lessons->count() }} articles</li>
-                                <li><i class="fas fa-download mr-2"></i> Downloadable resources</li>
-                                <li><i class="fas fa-mobile-alt mr-2"></i> Access on mobile and TV</li>
-                                <li><i class="fas fa-trophy mr-2"></i> Certificate of completion</li>
+                                <li><i class="fas fa-signal mr-2 me-2"></i> {{ ucfirst($course->level ?? 'beginner') }} level</li>
+                                @if($course->duration_hours > 0)
+                                    <li><i class="fas fa-clock mr-2 me-2"></i> {{ $course->duration_hours }} {{ Str::plural('hour', $course->duration_hours) }} of content</li>
+                                @endif
+                                <li><i class="fas fa-book mr-2 me-2"></i> {{ $lessonCount }} {{ Str::plural('lesson', $lessonCount) }}</li>
+                                @if($previewCount > 0)
+                                    <li><i class="fas fa-eye mr-2 me-2"></i> {{ $previewCount }} free {{ Str::plural('preview', $previewCount) }}</li>
+                                @endif
                             </ul>
                         </div>
 

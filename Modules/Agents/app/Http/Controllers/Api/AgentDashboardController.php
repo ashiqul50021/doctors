@@ -23,7 +23,7 @@ class AgentDashboardController extends Controller
             
         $bookingsCount = Appointment::where('agent_id', $agent->id)->count();
         $salesCount = Order::where('agent_id', $agent->id)->count();
-        $coursesCount = Enrollment::where('agent_id', $agent->id)->count();
+        $coursesCount = Enrollment::where('agent_id', $agent->id)->whereIn('status', Enrollment::ACCESS_STATUSES)->count();
 
         $recentBookings = Appointment::with('doctor.user', 'patient.user')
             ->where('agent_id', $agent->id)

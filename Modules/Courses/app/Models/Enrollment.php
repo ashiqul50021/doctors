@@ -9,11 +9,21 @@ class Enrollment extends Model
 {
     use HasFactory;
 
+    /** Statuses that grant access to locked lessons. 'pending' = awaiting payment. */
+    public const ACCESS_STATUSES = ['active', 'completed'];
+
     protected $guarded = [];
 
     protected $casts = [
         'completed_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'amount' => 'decimal:2',
     ];
+
+    public function hasAccess(): bool
+    {
+        return in_array($this->status, self::ACCESS_STATUSES, true);
+    }
 
     public function course()
     {
