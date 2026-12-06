@@ -33,6 +33,7 @@ class AdminAgentController extends Controller
 
     public function store(Request $request)
     {
+        \App\Support\HealthCardSchema::ensure();
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -42,6 +43,7 @@ class AdminAgentController extends Controller
             'product_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'course_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'health_card_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'package_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'status' => ['required', 'in:pending,active,suspended'],
         ]);
 
@@ -70,6 +72,7 @@ class AdminAgentController extends Controller
                 'product_commission_rate' => $request->product_commission_rate,
                 'course_commission_rate' => $request->course_commission_rate,
                 'health_card_commission_rate' => $request->input('health_card_commission_rate', 20) ?? 20,
+                'package_commission_rate' => $request->input('package_commission_rate', 20) ?? 20,
                 'wallet_balance' => 0.00,
                 'status' => $request->status,
             ]);
@@ -90,6 +93,7 @@ class AdminAgentController extends Controller
 
     public function update(Request $request, $id)
     {
+        \App\Support\HealthCardSchema::ensure();
         $agent = Agent::findOrFail($id);
         $user = $agent->user;
 
@@ -102,6 +106,7 @@ class AdminAgentController extends Controller
             'product_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'course_commission_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'health_card_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'package_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'status' => ['required', 'in:pending,active,suspended'],
         ]);
 
@@ -127,6 +132,7 @@ class AdminAgentController extends Controller
                 'product_commission_rate' => $request->product_commission_rate,
                 'course_commission_rate' => $request->course_commission_rate,
                 'health_card_commission_rate' => $request->input('health_card_commission_rate', 20) ?? 20,
+                'package_commission_rate' => $request->input('package_commission_rate', 20) ?? 20,
                 'status' => $request->status,
             ]);
 

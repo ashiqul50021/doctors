@@ -35,7 +35,9 @@ class HealthCardSchema
                     && Schema::hasColumn('agents', 'health_card_commission_rate')
                     && Schema::hasTable('package_bookings')
                     && Schema::hasColumn('health_packages', 'doctor_fee')
-                    && Schema::hasColumn('partner_hospitals', 'district');
+                    && Schema::hasColumn('partner_hospitals', 'district')
+                    && Schema::hasColumn('package_bookings', 'agent_id')
+                    && Schema::hasColumn('agents', 'package_commission_rate');
             } catch (\Throwable $e) {
                 static::$ready = false;
             }

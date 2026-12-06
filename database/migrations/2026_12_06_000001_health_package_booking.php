@@ -34,6 +34,18 @@ return new class extends Migration
             });
         }
 
+        if (Schema::hasTable('agents') && !Schema::hasColumn('agents', 'package_commission_rate')) {
+            Schema::table('agents', function (Blueprint $table) {
+                $table->decimal('package_commission_rate', 5, 2)->default(20);   // % of OUR commission
+            });
+        }
+
+        if (Schema::hasTable('package_bookings') && !Schema::hasColumn('package_bookings', 'agent_id')) {
+            Schema::table('package_bookings', function (Blueprint $table) {
+                $table->unsignedBigInteger('agent_id')->nullable()->index();
+            });
+        }
+
         if (!Schema::hasTable('package_bookings')) {
             Schema::create('package_bookings', function (Blueprint $table) {
                 $table->id();
@@ -48,6 +60,7 @@ return new class extends Migration
                 $table->decimal('discount_amount', 12, 2)->default(0);
                 $table->decimal('doctor_fee', 12, 2)->default(0);
                 $table->decimal('total_payable', 12, 2);
+                $table->unsignedBigInteger('agent_id')->nullable()->index();       // who brought the patient
                 $table->unsignedBigInteger('redemption_id')->nullable()->index();  // set when the hospital bills it
                 $table->timestamp('cancelled_at')->nullable();
                 $table->timestamps();

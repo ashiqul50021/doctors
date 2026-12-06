@@ -23,6 +23,7 @@ class Agent extends Model
         'product_commission_rate',
         'course_commission_rate',
         'health_card_commission_rate',
+        'package_commission_rate',
         'wallet_balance',
         'status',
     ];

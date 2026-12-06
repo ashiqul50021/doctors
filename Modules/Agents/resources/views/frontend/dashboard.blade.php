@@ -581,6 +581,15 @@
                                 </div>
                             @endif
 
+                            <div class="mb-3">
+                                <label class="form-label font-weight-bold text-muted small">Health Package Link (হাসপাতালে টেস্ট প্যাকেজ)</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" value="{{ url('/health-packages?ref=' . $agent->referral_code) }}" id="package_ref_link" readonly>
+                                    <button class="btn btn-outline-primary" type="button" onclick="copyLink('package_ref_link')">Copy Link</button>
+                                </div>
+                                <small class="text-muted">অথবা রোগীকে রেফারেল কোড <b>{{ $agent->referral_code }}</b> বলুন; বুকিংয়ের সময় লিখলেই হবে।</small>
+                            </div>
+
                             @php
                                 $linkedCoupon = $agent->coupons()->first();
                             @endphp

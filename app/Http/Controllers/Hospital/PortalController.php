@@ -176,10 +176,11 @@ class PortalController extends Controller
         }
 
         $patient = $booking->patient()->with('user')->first();
-        $card = HealthCard::with('agent')->where('patient_id', $patient->id)->where('status', 'approved')->latest('id')->first();
+        $card = HealthCard::where('patient_id', $patient->id)->where('status', 'approved')->latest('id')->first();
         $card = $card && $card->isActive() ? $card : null;
-        $agent = $card && $card->agent && $card->agent->status === 'active' ? $card->agent : null;
-        $agentRate = $agent ? (float) ($agent->health_card_commission_rate ?? 20) : 0;
+        // The agent was fixed when the patient booked (link/code first, else the card's agent).
+        $agent = $booking->agent_id ? \Modules\Agents\Models\Agent::where('id', $booking->agent_id)->where('status', 'active')->first() : null;
+        $agentRate = $agent ? (float) ($agent->package_commission_rate ?? 20) : 0;
         $commissionPct = (float) ($hospital->commission_percent ?? 0);
 
         // Commission is worked out on the package total (before discount); the doctor fee is not part of it.

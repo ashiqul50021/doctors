@@ -119,6 +119,14 @@
 
                             <div class="col-md-6 col-sm-12 mt-3">
                                 <div class="form-group mb-3">
+                                    <label>Health Package Commission (% of OUR hospital commission)</label>
+                                    <input type="number" name="package_commission_rate" class="form-control" step="0.01" min="0" max="100" value="{{ old('package_commission_rate', '20') }}">
+                                    <small class="text-muted">Agent এর লিংক/কোড দিয়ে আসা রোগীর প্যাকেজ বিল থেকে আমাদের কমিশনের এই % Agent পাবে (হাসপাতাল টাকা দেওয়ার পর)। ডিফল্ট 20।</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-sm-12 mt-3">
+                                <div class="form-group mb-3">
                                     <label>Account Status</label>
                                     <select name="status" class="form-select">
                                         <option value="active">Active</option>

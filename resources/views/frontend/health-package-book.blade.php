@@ -30,6 +30,10 @@
                 @else
                     <form method="GET" action="{{ route('health-packages.book', $package->id) }}" class="row g-2">
                         <input type="hidden" name="search" value="1">
+                        <div class="col-12">
+                            <input type="text" name="ref" value="{{ $refCode }}" class="form-control form-control-sm" placeholder="রেফারেল কোড (এজেন্টের কাছ থেকে পেয়ে থাকলে)">
+                            @if($refAgent)<div class="small text-success mt-1"><i class="fas fa-check-circle me-1"></i>রেফারেল: {{ optional($refAgent->user)->name ?? $refAgent->referral_code }}</div>@endif
+                        </div>
                         <div class="col-md-4">
                             <select name="district" id="selDistrict" class="form-select" required>
                                 <option value="">District</option>
@@ -57,6 +61,7 @@
                         @auth
                             @if(auth()->user()->role === 'patient')
                                 <form action="{{ route('patient.package.booking.store', [$package->id, $h->id]) }}" method="POST">@csrf
+                                    <input type="hidden" name="referral_code" value="{{ $refCode }}">
                                     <button class="btn btn-success">এই হাসপাতাল বেছে নিন <i class="fas fa-arrow-right ms-1"></i></button>
                                 </form>
                             @else
@@ -68,7 +73,7 @@
                     </div>
                 </div>
             @empty
-                <div class="alert alert-info">এই এলাকায় এখনো কোনো পার্টনার হাসপাতাল নেই।</div>
+                <div class="alert alert-info">এই এলাকায় আমাদের পার্টনার হাসপাতাল শীঘ্রই আসছে। অন্য এলাকা বা জেলা দেখুন।</div>
             @endforelse
         @endif
     </div>

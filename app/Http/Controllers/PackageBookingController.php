@@ -7,6 +7,7 @@ use App\Models\PackageBooking;
 use App\Models\Patient;
 use App\Models\PartnerHospital;
 use App\Support\HealthCardSchema;
+use Modules\Agents\Models\Agent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,6 +32,21 @@ class PackageBookingController extends Controller
         abort_unless($booking->patient_id === $patient->id, 403);
 
         return $patient;
+    }
+
+    /** The agent whose link/code brought the patient: typed code first, then the saved referral link. */
+    private function referringAgent(?string $typed): ?Agent
+    {
+        foreach ([trim((string) $typed), (string) session('ref_code'), (string) request()->cookie('ref_code')] as $code) {
+            if ($code !== '') {
+                $agent = Agent::where('referral_code', $code)->where('status', 'active')->first();
+                if ($agent) {
+                    return $agent;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** Public: search box (District, Area) and the matching partner hospitals. */
@@ -61,11 +77,13 @@ class PackageBookingController extends Controller
             'district' => $district,
             'area' => $area,
             'hospitals' => $hospitals,
+            'refCode' => trim((string) ($request->query('ref') ?: session('ref_code') ?: $request->cookie('ref_code'))),
+            'refAgent' => $this->referringAgent($request->query('ref')),
         ]);
     }
 
     /** Patient picked a hospital: create the invoice. */
-    public function store(HealthPackage $healthPackage, PartnerHospital $hospital)
+    public function store(Request $request, HealthPackage $healthPackage, PartnerHospital $hospital)
     {
         abort_unless($healthPackage->is_active && $hospital->is_active, 404);
 
@@ -85,7 +103,18 @@ class PackageBookingController extends Controller
             return redirect()->route('patient.package.booking.show', $open->id);
         }
 
+        // The agent whose link/code brought the patient earns it; without one, the agent of the patient's own Health Card.
+        $agent = $this->referringAgent($request->input('referral_code'));
+        if ($agent && $agent->user_id === Auth::id()) {
+            $agent = null;   // no earning from your own booking
+        }
+        if (!$agent) {
+            $card = \App\Models\HealthCard::with('agent')->where('patient_id', $patient->id)->where('status', 'approved')->latest('id')->first();
+            $agent = $card && $card->isActive() && $card->agent && $card->agent->status === 'active' ? $card->agent : null;
+        }
+
         $booking = PackageBooking::create([
+            'agent_id' => $agent?->id,
             'invoice_no' => PackageBooking::newInvoiceNo(),
             'health_package_id' => $healthPackage->id,
             'partner_hospital_id' => $hospital->id,
