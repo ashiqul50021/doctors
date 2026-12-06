@@ -63,16 +63,23 @@ class PackageBookingController extends Controller
     {
         abort_unless($healthPackage->is_active, 404);
 
-        $all = PartnerHospital::with('doctors')->active()->whereNotNull('district')->where('district', '!=', '')->orderBy('name')->get();
-        $areas = $all->groupBy('district')->map(fn ($g) => $g->pluck('area')->filter()->unique()->sort()->values())->sortKeys();
+        // Only the hospitals added to THIS package (Admin → Package Hospital).
+        $links = $healthPackage->packageHospitals()->get()
+            ->filter(fn ($l) => $l->hospital && $l->hospital->is_active && trim((string) $l->hospital->district) !== '')
+            ->sortBy(fn ($l) => $l->hospital->name)->values();
+        $areas = $links->groupBy(fn ($l) => $l->hospital->district)
+            ->map(fn ($g) => $g->map(fn ($l) => $l->hospital->area)->filter()->unique()->sort()->values())->sortKeys();
 
         $district = trim((string) $request->query('district', ''));
         $area = trim((string) $request->query('area', ''));
         $hospitals = null;
         if ($request->has('search') && $district !== '') {
-            $hospitals = $all->where('district', $district)
-                ->when($area !== '', fn ($c) => $c->where('area', $area))
-                ->values();
+            $hospitals = $links->filter(fn ($l) => $l->hospital->district === $district && ($area === '' || $l->hospital->area === $area))
+                ->map(function ($l) {
+                    $l->hospital->setRelation('pkgDoctors', collect($l->doctorList())->map(fn ($d) => (object) $d));
+
+                    return $l->hospital;
+                })->values();
         }
 
         if (!Auth::check()) {
@@ -85,7 +92,7 @@ class PackageBookingController extends Controller
         return view('frontend.health-package-book', [
             'package' => $healthPackage,
             'amounts' => $healthPackage->invoiceAmounts($refAgent !== null),
-            'doctorsOf' => fn ($h) => $h->doctors->filter(fn ($d) => $d->coversPackage($healthPackage->id))->values(),
+            'doctorsOf' => fn ($h) => $h->pkgDoctors ?? collect(),
             'areas' => $areas,
             'district' => $district,
             'area' => $area,
@@ -100,6 +107,11 @@ class PackageBookingController extends Controller
     {
         abort_unless($healthPackage->is_active && $hospital->is_active, 404);
 
+        $link = \App\Models\HealthPackageHospital::where('health_package_id', $healthPackage->id)->where('partner_hospital_id', $hospital->id)->first();
+        if (!$link) {
+            abort(404);   // this hospital is not part of this package
+        }
+
         $tests = $healthPackage->testList();
         if (!$tests) {
             return back()->with('error', 'এই প্যাকেজে এখনো টেস্টের তালিকা দেওয়া হয়নি।');
@@ -112,8 +124,7 @@ class PackageBookingController extends Controller
             $agent = null;   // no earning or discount from your own booking
         }
         $a = $healthPackage->invoiceAmounts($agent !== null);
-        $doctors = $hospital->doctors->filter(fn ($d) => $d->coversPackage($healthPackage->id))
-            ->map(fn ($d) => ['name' => $d->name, 'degree' => $d->degree, 'speciality' => $d->speciality])->values()->all();
+        $doctors = $link->doctorList();
 
         // Same package at the same hospital that is still open: reuse it instead of making duplicates.
         $open = PackageBooking::where('patient_id', $patient->id)

@@ -51,6 +51,19 @@ return new class extends Migration
             });
         }
 
+        // Which hospitals serve which package, with the package's own commission % and doctor names.
+        if (!Schema::hasTable('health_package_hospitals')) {
+            Schema::create('health_package_hospitals', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('health_package_id')->index();
+                $table->unsignedBigInteger('partner_hospital_id')->index();
+                $table->decimal('commission_percent', 5, 2)->nullable();
+                $table->json('doctors')->nullable();          // ["Major Dr Mohammad Bayazid", ...]
+                $table->timestamps();
+                $table->unique(['health_package_id', 'partner_hospital_id'], 'hph_unique');
+            });
+        }
+
         if (!Schema::hasTable('hospital_doctors')) {
             Schema::create('hospital_doctors', function (Blueprint $table) {
                 $table->id();

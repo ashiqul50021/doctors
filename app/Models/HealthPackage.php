@@ -35,6 +35,11 @@ class HealthPackage extends Model
         'is_active' => 'boolean',
     ];
 
+    public function packageHospitals()
+    {
+        return $this->hasMany(HealthPackageHospital::class)->with('hospital')->orderBy('id');
+    }
+
     /** Tests that make up the invoice: [{name, price}]. */
     public function testList(): array
     {

@@ -40,7 +40,8 @@ class HealthCardSchema
                     && Schema::hasColumn('agents', 'package_commission_rate')
                     && Schema::hasColumn('package_bookings', 'coupon_code')
                     && Schema::hasColumn('health_packages', 'coupon_discount')
-                    && Schema::hasTable('hospital_doctors');
+                    && Schema::hasTable('hospital_doctors')
+                    && Schema::hasTable('health_package_hospitals');
             } catch (\Throwable $e) {
                 static::$ready = false;
             }

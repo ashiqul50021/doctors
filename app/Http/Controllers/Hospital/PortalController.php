@@ -195,7 +195,9 @@ class PortalController extends Controller
         // The agent was fixed when the patient booked (link/code first, else the card's agent).
         $agent = $booking->agent_id ? \Modules\Agents\Models\Agent::where('id', $booking->agent_id)->where('status', 'active')->first() : null;
         $agentRate = $agent ? (float) ($agent->package_commission_rate ?? 20) : 0;
-        $commissionPct = (float) ($hospital->commission_percent ?? 0);
+        // Commission % set for this hospital inside this package; the hospital's general % is the fallback.
+        $link = \App\Models\HealthPackageHospital::where('health_package_id', $booking->health_package_id)->where('partner_hospital_id', $hospital->id)->first();
+        $commissionPct = (float) (($link && $link->commission_percent !== null) ? $link->commission_percent : ($hospital->commission_percent ?? 0));
 
         // Commission is worked out on the package total (before discount); the doctor fee is not part of it.
         $bill = (float) $booking->subtotal;

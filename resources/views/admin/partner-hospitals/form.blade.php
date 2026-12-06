@@ -43,52 +43,6 @@
         <label>Login password {{ !empty($loginUser) ? '(বদলাতে চাইলে লিখুন)' : '' }}</label>
         <input type="password" name="login_password" class="form-control" minlength="8" maxlength="100" autocomplete="new-password" placeholder="{{ !empty($loginUser) ? 'ফাঁকা = আগের পাসওয়ার্ড' : 'কমপক্ষে ৮ অক্ষর' }}">
     </div>
-    @php
-        $pkgs = \App\Models\HealthPackage::ordered()->get(['id', 'title']);
-        $docRows = old('doc_name') !== null
-            ? collect(old('doc_name'))->map(fn ($n, $i) => ['name' => $n, 'degree' => old('doc_degree')[$i] ?? '', 'speciality' => old('doc_speciality')[$i] ?? '', 'pk' => old('doc_packages')[$i] ?? []])->all()
-            : ($hospital ? $hospital->doctors->map(fn ($d) => ['name' => $d->name, 'degree' => $d->degree, 'speciality' => $d->speciality, 'pk' => $d->package_ids ?? []])->all() : []);
-        if (!$docRows) { $docRows = [['name' => '', 'degree' => '', 'speciality' => '', 'pk' => []]]; }
-    @endphp
-    <div class="col-12 mb-3">
-        <hr>
-        <h6>এই হাসপাতালের ডাক্তার (প্যাকেজ ইনভয়েসে দেখাবে)</h6>
-        <p class="text-muted small mb-2">কোন প্যাকেজে এই ডাক্তার অন্তর্ভুক্ত তা বেছে দিন। কিছু না বাছলে সব প্যাকেজে দেখাবে।</p>
-        <div id="docRows">
-        @foreach($docRows as $i => $r)
-            <div class="row g-2 mb-2 doc-row border rounded p-2">
-                <div class="col-md-3"><input type="text" name="doc_name[]" class="form-control" placeholder="ডাক্তারের নাম" value="{{ $r['name'] }}"></div>
-                <div class="col-md-3"><input type="text" name="doc_degree[]" class="form-control" placeholder="ডিগ্রি (MBBS, MD)" value="{{ $r['degree'] }}"></div>
-                <div class="col-md-2"><input type="text" name="doc_speciality[]" class="form-control" placeholder="Speciality" value="{{ $r['speciality'] }}"></div>
-                <div class="col-md-3">
-                    <select name="doc_packages[{{ $i }}][]" class="form-select doc-pk" multiple size="3">
-                        @foreach($pkgs as $pk)<option value="{{ $pk->id }}" @selected(in_array($pk->id, array_map('intval', $r['pk'])))>{{ $pk->title }}</option>@endforeach
-                    </select>
-                </div>
-                <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger doc-del">&times;</button></div>
-            </div>
-        @endforeach
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="addDoc"><i class="fe fe-plus"></i> ডাক্তার যোগ করুন</button>
-    </div>
-    <script>
-    (function () {
-        var box = document.getElementById('docRows');
-        function reindex() { box.querySelectorAll('.doc-row').forEach(function (r, i) { r.querySelector('.doc-pk').name = 'doc_packages[' + i + '][]'; }); }
-        document.getElementById('addDoc').addEventListener('click', function () {
-            var c = box.querySelector('.doc-row').cloneNode(true);
-            c.querySelectorAll('input').forEach(function (i) { i.value = ''; });
-            c.querySelectorAll('option').forEach(function (o) { o.selected = false; });
-            box.appendChild(c); reindex();
-        });
-        box.addEventListener('click', function (e) {
-            if (!e.target.classList.contains('doc-del')) return;
-            var rows = box.querySelectorAll('.doc-row');
-            if (rows.length > 1) e.target.closest('.doc-row').remove(); else rows[0].querySelectorAll('input').forEach(function (i) { i.value = ''; });
-            reindex();
-        });
-    })();
-    </script>
     <div class="col-12">
         <label class="form-check">
             <input type="checkbox" class="form-check-input" name="is_active" value="1" {{ old('is_active', $hospital ? $hospital->is_active : true) ? 'checked' : '' }}>

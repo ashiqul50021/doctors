@@ -84,6 +84,7 @@
                             </div>
                         </div>
                         @include('admin.health-packages._pricing')
+                        @include('admin.health-packages._hospitals')
                         <div class="col-12 col-sm-6">
                             <div class="mb-3">
                                 <label>Custom Link (optional)</label>
