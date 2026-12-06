@@ -7,10 +7,13 @@
     .inv-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 22px; background: #fff; }
     .inv-box h5 { font-weight: 800; }
     @media print {
-        body * { visibility: hidden !important; }
-        #invoicePrint, #invoicePrint * { visibility: visible !important; }
-        #invoicePrint { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
-        .no-print { display: none !important; }
+        /* Remove everything that is not the invoice (display:none, so nothing leaves blank pages behind). */
+        *:not(:has(#invoicePrint)):not(#invoicePrint):not(#invoicePrint *) { display: none !important; }
+        html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; height: auto !important; }
+        .content, .content > .container, .content > .container > .row, .content > .container > .row > [class*="col-"] { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; flex: none !important; display: block !important; }
+        #invoicePrint { border: 0 !important; padding: 0 !important; font-size: 12px; page-break-inside: avoid; }
+        #invoicePrint h5 { font-size: 16px; }
+        #invoicePrint .table td, #invoicePrint .table th { padding: 3px 6px; }
         @page { size: A4; margin: 12mm; }
     }
 </style>
