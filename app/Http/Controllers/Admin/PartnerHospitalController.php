@@ -72,6 +72,27 @@ class PartnerHospitalController extends Controller
         }
     }
 
+    /** Doctors typed in the form: rows of name / degree / speciality / packages. Replaces the hospital's list. */
+    private function saveDoctors(Request $request, PartnerHospital $hospital): void
+    {
+        if (!$request->has('doc_name')) {
+            return;
+        }
+        $hospital->doctors()->delete();
+        foreach ((array) $request->input('doc_name') as $i => $name) {
+            $name = trim((string) $name);
+            if ($name === '') {
+                continue;
+            }
+            $hospital->doctors()->create([
+                'name' => mb_substr($name, 0, 255),
+                'degree' => mb_substr((string) ($request->input('doc_degree')[$i] ?? ''), 0, 255) ?: null,
+                'speciality' => mb_substr((string) ($request->input('doc_speciality')[$i] ?? ''), 0, 255) ?: null,
+                'package_ids' => array_values(array_map('intval', (array) ($request->input('doc_packages')[$i] ?? []))),
+            ]);
+        }
+    }
+
     public function index()
     {
         $hospitals = PartnerHospital::orderBy('name')->get();
@@ -86,6 +107,7 @@ class PartnerHospitalController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
         $hospital = PartnerHospital::create($data);
         $this->saveLogin($request, $hospital);
+        $this->saveDoctors($request, $hospital);
 
         return redirect()->route('admin.partner-hospitals.index')->with('success', 'Partner hospital যোগ হয়েছে।');
     }
@@ -102,6 +124,7 @@ class PartnerHospitalController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $partner_hospital->update($data);
         $this->saveLogin($request, $partner_hospital);
+        $this->saveDoctors($request, $partner_hospital);
 
         return redirect()->route('admin.partner-hospitals.index')->with('success', 'Partner hospital আপডেট হয়েছে।');
     }

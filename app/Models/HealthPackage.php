@@ -24,6 +24,7 @@ class HealthPackage extends Model
         'tests',
         'discount_percent',
         'doctor_fee',
+        'coupon_discount',
     ];
 
     protected $casts = [
@@ -44,18 +45,21 @@ class HealthPackage extends Model
     }
 
     /** Total price, discount on the total, doctor fee, total payable. */
-    public function invoiceAmounts(): array
+    public function invoiceAmounts(bool $coupon = false): array
     {
         $subtotal = round((float) collect($this->testList())->sum('price'), 2);
         $discount = round($subtotal * (float) $this->discount_percent / 100, 2);
         $fee = round((float) $this->doctor_fee, 2);
+        // Fixed agent-coupon discount, never more than what is left after the normal discount.
+        $couponOff = $coupon ? min(round((float) $this->coupon_discount, 2), round($subtotal - $discount, 2)) : 0.0;
 
         return [
             'subtotal' => $subtotal,
             'discount_percent' => (float) $this->discount_percent,
             'discount_amount' => $discount,
+            'coupon_discount' => $couponOff,
             'doctor_fee' => $fee,
-            'total_payable' => round($subtotal - $discount + $fee, 2),
+            'total_payable' => round($subtotal - $discount - $couponOff + $fee, 2),
         ];
     }
 

@@ -160,6 +160,20 @@ class PortalController extends Controller
     }
 
     /**
+     * Amounts for a package bill. The coupon discount is paid out of OUR commission (the hospital
+     * collects that much less from the patient), and the agent's share is taken from what is left.
+     */
+    private function packageAmounts(float $bill, float $discountPct, float $commissionPct, float $agentRate, float $coupon): array
+    {
+        $a = HospitalRedemption::amounts($bill, $discountPct, $commissionPct, $agentRate);
+        $commission = max(0, round((float) $a['commission_amount'] - $coupon, 2));
+        $a['commission_amount'] = $commission;
+        $a['agent_amount'] = round($commission * $agentRate / 100, 2);
+
+        return $a;
+    }
+
+    /**
      * Hospital confirms it is serving this package invoice. This creates the usual bill record
      * (so the patient confirms it and our commission is tracked) and messages the patient.
      */
@@ -198,7 +212,7 @@ class PortalController extends Controller
             'commission_percent' => $commissionPct,
             'agent_rate' => $agentRate,
             'status' => 'pending',
-        ] + HospitalRedemption::amounts($bill, (float) $booking->discount_percent, $commissionPct, $agentRate));
+        ] + $this->packageAmounts($bill, (float) $booking->discount_percent, $commissionPct, $agentRate, (float) $booking->coupon_discount));
 
         $booking->update(['redemption_id' => $redemption->id]);
 

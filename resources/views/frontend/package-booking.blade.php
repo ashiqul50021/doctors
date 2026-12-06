@@ -57,11 +57,16 @@
                         @foreach($booking->tests as $i => $t)<tr><td>{{ $i + 1 }}</td><td>{{ $t['name'] }}</td><td class="text-end">{{ $fmt($t['price']) }}</td></tr>@endforeach
                         <tr class="fw-bold"><td colspan="2">Total price</td><td class="text-end">{{ $fmt($booking->subtotal) }}</td></tr>
                         <tr><td colspan="2">Discount ({{ rtrim(rtrim(number_format($booking->discount_percent, 2), '0'), '.') }}%)</td><td class="text-end">− {{ $fmt($booking->discount_amount) }}</td></tr>
+                        @if((float) $booking->coupon_discount > 0)<tr><td colspan="2">Coupon discount @if($booking->coupon_code)({{ $booking->coupon_code }})@endif</td><td class="text-end">− {{ $fmt($booking->coupon_discount) }}</td></tr>@endif
                         <tr><td colspan="2">Doctor fee</td><td class="text-end">+ {{ $fmt($booking->doctor_fee) }}</td></tr>
                         <tr class="fw-bold table-success"><td colspan="2">Total payable</td><td class="text-end">৳{{ $fmt($booking->total_payable) }}</td></tr>
                         <tr><td colspan="2">Due (হাসপাতালে পরিশোধযোগ্য)</td><td class="text-end">৳{{ $fmt($st === 'confirmed' ? 0 : $booking->total_payable) }}</td></tr>
                         </tbody>
                     </table>
+                    @if(!empty($booking->doctors))
+                        <div class="mb-2"><b class="small"><i class="fas fa-user-md me-1"></i>প্যাকেজে অন্তর্ভুক্ত ডাক্তার ({{ optional($booking->hospital)->name }}):</b>
+                            <ul class="mb-0 small">@foreach($booking->doctors as $d)<li>{{ $d['name'] }}@if(!empty($d['degree'])) — {{ $d['degree'] }}@endif @if(!empty($d['speciality'])) · {{ $d['speciality'] }}@endif</li>@endforeach</ul></div>
+                    @endif
                     <div class="small text-muted">এই ইনভয়েস হাসপাতালে দেখান। পেমেন্ট হাসপাতালে সরাসরি দিতে হবে।</div>
                 </div>
 

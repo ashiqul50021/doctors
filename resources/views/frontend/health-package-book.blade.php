@@ -8,18 +8,9 @@
     <div class="container" style="max-width: 860px;">
         @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h4 class="mb-1"><i class="{{ $package->icon }} text-primary me-2"></i>{{ $package->title }}</h4>
-                <div class="text-muted small mb-2">{{ count($package->testList()) }} টি টেস্ট · ডিসকাউন্ট {{ rtrim(rtrim(number_format($amounts['discount_percent'], 2), '0'), '.') }}% · ডাক্তার ফি ৳{{ $fmt($amounts['doctor_fee']) }}</div>
-                <table class="table table-sm mb-0">
-                    @foreach($package->testList() as $t)<tr><td>{{ $t['name'] }}</td><td class="text-end">{{ $fmt($t['price']) }}</td></tr>@endforeach
-                    <tr class="fw-bold"><td>Total price</td><td class="text-end">{{ $fmt($amounts['subtotal']) }}</td></tr>
-                    <tr><td>Discount</td><td class="text-end text-success">− {{ $fmt($amounts['discount_amount']) }}</td></tr>
-                    <tr><td>Doctor fee</td><td class="text-end">+ {{ $fmt($amounts['doctor_fee']) }}</td></tr>
-                    <tr class="fw-bold table-success"><td>Total payable (হাসপাতালে দিতে হবে)</td><td class="text-end">৳{{ $fmt($amounts['total_payable']) }}</td></tr>
-                </table>
-            </div>
+        <div class="text-center mb-3">
+            <h3 class="mb-1"><i class="{{ $package->icon }} text-primary me-2"></i>{{ $package->title }}</h3>
+            <div class="text-muted">আপনার জেলা ও এলাকা বেছে নিন, আমাদের চুক্তিবদ্ধ হাসপাতাল দেখুন</div>
         </div>
 
         <div class="card mb-3">
@@ -31,8 +22,8 @@
                     <form method="GET" action="{{ route('health-packages.book', $package->id) }}" class="row g-2">
                         <input type="hidden" name="search" value="1">
                         <div class="col-12">
-                            <input type="text" name="ref" value="{{ $refCode }}" class="form-control form-control-sm" placeholder="রেফারেল কোড (এজেন্টের কাছ থেকে পেয়ে থাকলে)">
-                            @if($refAgent)<div class="small text-success mt-1"><i class="fas fa-check-circle me-1"></i>রেফারেল: {{ optional($refAgent->user)->name ?? $refAgent->referral_code }}</div>@endif
+                            <input type="text" name="ref" value="{{ $refCode }}" class="form-control form-control-sm" placeholder="কুপন কোড (থাকলে, ঐচ্ছিক)">
+                            @if($refAgent)<div class="small text-success mt-1"><i class="fas fa-check-circle me-1"></i>কুপন প্রযোজ্য: ইনভয়েসে ৳{{ $fmt($amounts['coupon_discount']) }} বাড়তি ছাড় পাবেন</div>@endif
                         </div>
                         <div class="col-md-4">
                             <select name="district" id="selDistrict" class="form-select" required>
@@ -57,6 +48,10 @@
                         <div>
                             <div class="fw-bold"><i class="fas fa-hospital text-success me-1"></i>{{ $h->name }}</div>
                             <div class="small text-muted">{{ $h->address }}@if($h->area) · {{ $h->area }}@endif @if($h->phone) · {{ $h->phone }}@endif</div>
+                            @php $docs = $doctorsOf($h); @endphp
+                            @if($docs->isNotEmpty())
+                                <div class="small mt-1"><i class="fas fa-user-md text-primary me-1"></i>@foreach($docs as $d){{ $d->name }}@if($d->degree) ({{ $d->degree }})@endif{{ !$loop->last ? ', ' : '' }}@endforeach</div>
+                            @endif
                         </div>
                         @auth
                             @if(auth()->user()->role === 'patient')

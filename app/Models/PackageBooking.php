@@ -11,6 +11,7 @@ class PackageBooking extends Model
 
     protected $casts = [
         'tests' => 'array',
+        'doctors' => 'array',
         'cancelled_at' => 'datetime',
         'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2',

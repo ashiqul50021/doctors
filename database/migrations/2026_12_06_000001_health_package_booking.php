@@ -17,6 +17,9 @@ return new class extends Migration
                 if (!Schema::hasColumn('health_packages', 'discount_percent')) {
                     $table->decimal('discount_percent', 5, 2)->default(25);
                 }
+                if (!Schema::hasColumn('health_packages', 'coupon_discount')) {
+                    $table->decimal('coupon_discount', 10, 2)->default(0);   // fixed ৳ off when an agent coupon is used
+                }
                 if (!Schema::hasColumn('health_packages', 'doctor_fee')) {
                     $table->decimal('doctor_fee', 10, 2)->default(1000);
                 }
@@ -37,6 +40,26 @@ return new class extends Migration
         if (Schema::hasTable('agents') && !Schema::hasColumn('agents', 'package_commission_rate')) {
             Schema::table('agents', function (Blueprint $table) {
                 $table->decimal('package_commission_rate', 5, 2)->default(20);   // % of OUR commission
+            });
+        }
+
+        if (Schema::hasTable('package_bookings') && !Schema::hasColumn('package_bookings', 'coupon_code')) {
+            Schema::table('package_bookings', function (Blueprint $table) {
+                $table->string('coupon_code', 50)->nullable();
+                $table->decimal('coupon_discount', 12, 2)->default(0);
+                $table->json('doctors')->nullable();
+            });
+        }
+
+        if (!Schema::hasTable('hospital_doctors')) {
+            Schema::create('hospital_doctors', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('partner_hospital_id')->index();
+                $table->string('name');
+                $table->string('degree')->nullable();
+                $table->string('speciality')->nullable();
+                $table->json('package_ids')->nullable();   // empty = every package
+                $table->timestamps();
             });
         }
 

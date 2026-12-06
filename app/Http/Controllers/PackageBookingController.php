@@ -34,19 +34,28 @@ class PackageBookingController extends Controller
         return $patient;
     }
 
-    /** The agent whose link/code brought the patient: typed code first, then the saved referral link. */
-    private function referringAgent(?string $typed): ?Agent
+    /** An agent's code: his personal coupon code or his referral code. */
+    private function agentFromCode(string $code): ?Agent
     {
-        foreach ([trim((string) $typed), (string) session('ref_code'), (string) request()->cookie('ref_code')] as $code) {
-            if ($code !== '') {
-                $agent = Agent::where('referral_code', $code)->where('status', 'active')->first();
-                if ($agent) {
-                    return $agent;
-                }
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+        $coupon = \App\Models\Coupon::where('code', $code)->whereNotNull('agent_id')->first();
+        if ($coupon && $coupon->isValid()) {
+            $agent = Agent::where('id', $coupon->agent_id)->where('status', 'active')->first();
+            if ($agent) {
+                return $agent;
             }
         }
 
-        return null;
+        return Agent::where('referral_code', $code)->where('status', 'active')->first();
+    }
+
+    /** Code typed by the patient, else the one saved from an agent's link. */
+    private function codeFrom(?string $typed): string
+    {
+        return trim((string) ($typed ?: session('ref_code') ?: request()->cookie('ref_code')));
     }
 
     /** Public: search box (District, Area) and the matching partner hospitals. */
@@ -54,7 +63,7 @@ class PackageBookingController extends Controller
     {
         abort_unless($healthPackage->is_active, 404);
 
-        $all = PartnerHospital::active()->whereNotNull('district')->where('district', '!=', '')->orderBy('name')->get();
+        $all = PartnerHospital::with('doctors')->active()->whereNotNull('district')->where('district', '!=', '')->orderBy('name')->get();
         $areas = $all->groupBy('district')->map(fn ($g) => $g->pluck('area')->filter()->unique()->sort()->values())->sortKeys();
 
         $district = trim((string) $request->query('district', ''));
@@ -70,15 +79,19 @@ class PackageBookingController extends Controller
             session(['url.intended' => $request->fullUrl()]);
         }
 
+        $code = $this->codeFrom($request->query('ref'));
+        $refAgent = $this->agentFromCode($code);
+
         return view('frontend.health-package-book', [
             'package' => $healthPackage,
-            'amounts' => $healthPackage->invoiceAmounts(),
+            'amounts' => $healthPackage->invoiceAmounts($refAgent !== null),
+            'doctorsOf' => fn ($h) => $h->doctors->filter(fn ($d) => $d->coversPackage($healthPackage->id))->values(),
             'areas' => $areas,
             'district' => $district,
             'area' => $area,
             'hospitals' => $hospitals,
-            'refCode' => trim((string) ($request->query('ref') ?: session('ref_code') ?: $request->cookie('ref_code'))),
-            'refAgent' => $this->referringAgent($request->query('ref')),
+            'refCode' => $code,
+            'refAgent' => $refAgent,
         ]);
     }
 
@@ -92,7 +105,15 @@ class PackageBookingController extends Controller
             return back()->with('error', 'এই প্যাকেজে এখনো টেস্টের তালিকা দেওয়া হয়নি।');
         }
         $patient = $this->patient();
-        $a = $healthPackage->invoiceAmounts();
+        // A valid agent code (coupon or referral) = that agent earns it, and the patient gets the package's coupon discount.
+        $code = $this->codeFrom($request->input('referral_code'));
+        $agent = $this->agentFromCode($code);
+        if ($agent && $agent->user_id === Auth::id()) {
+            $agent = null;   // no earning or discount from your own booking
+        }
+        $a = $healthPackage->invoiceAmounts($agent !== null);
+        $doctors = $hospital->doctors->filter(fn ($d) => $d->coversPackage($healthPackage->id))
+            ->map(fn ($d) => ['name' => $d->name, 'degree' => $d->degree, 'speciality' => $d->speciality])->values()->all();
 
         // Same package at the same hospital that is still open: reuse it instead of making duplicates.
         $open = PackageBooking::where('patient_id', $patient->id)
@@ -103,11 +124,8 @@ class PackageBookingController extends Controller
             return redirect()->route('patient.package.booking.show', $open->id);
         }
 
-        // The agent whose link/code brought the patient earns it; without one, the agent of the patient's own Health Card.
-        $agent = $this->referringAgent($request->input('referral_code'));
-        if ($agent && $agent->user_id === Auth::id()) {
-            $agent = null;   // no earning from your own booking
-        }
+        $couponUsed = $agent !== null;
+        // No code: the agent of the patient's own Health Card (earns, but no coupon discount).
         if (!$agent) {
             $card = \App\Models\HealthCard::with('agent')->where('patient_id', $patient->id)->where('status', 'approved')->latest('id')->first();
             $agent = $card && $card->isActive() && $card->agent && $card->agent->status === 'active' ? $card->agent : null;
@@ -115,6 +133,8 @@ class PackageBookingController extends Controller
 
         $booking = PackageBooking::create([
             'agent_id' => $agent?->id,
+            'coupon_code' => $couponUsed ? $code : null,
+            'doctors' => $doctors,
             'invoice_no' => PackageBooking::newInvoiceNo(),
             'health_package_id' => $healthPackage->id,
             'partner_hospital_id' => $hospital->id,

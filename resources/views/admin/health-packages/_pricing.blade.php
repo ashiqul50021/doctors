@@ -7,6 +7,7 @@
     if (!$oldTests) { $oldTests = [['name' => '', 'price' => '']]; }
     $discount = old('discount_percent', $pkg->discount_percent ?? 25);
     $fee = old('doctor_fee', $pkg->doctor_fee ?? 1000);
+    $coupon = old('coupon_discount', $pkg->coupon_discount ?? 0);
 @endphp
 <div class="col-12">
     <hr>
@@ -37,6 +38,11 @@
             <label>ডাক্তার ফি (৳)</label>
             <input type="number" name="doctor_fee" id="pkgFee" class="form-control" value="{{ $fee }}" min="0" step="0.01">
         </div>
+        <div class="col-6 col-md-3 mb-3">
+            <label>এজেন্ট কুপনে বাড়তি ছাড় (৳)</label>
+            <input type="number" name="coupon_discount" id="pkgCoupon" class="form-control" value="{{ $coupon }}" min="0" step="0.01">
+            <small class="text-muted">রোগী এজেন্টের কুপন কোড দিলে এই ফিক্সড টাকা কমবে। এটা আমাদের কমিশন থেকে কাটা যায়।</small>
+        </div>
     </div>
     <div class="alert alert-light border small" id="pkgPreview"></div>
 </div>
@@ -50,10 +56,11 @@
         var d = parseFloat(document.getElementById('pkgDisc').value) || 0;
         var f = parseFloat(document.getElementById('pkgFee').value) || 0;
         var disc = Math.round(sum * d) / 100;
+        var cp = Math.min(parseFloat(document.getElementById('pkgCoupon').value) || 0, sum - disc);
         document.getElementById('pkgPreview').innerHTML =
             'Total price: <b>' + fmt(sum) + '</b> &nbsp;−&nbsp; Discount (' + d + '%): <b>' + fmt(disc) + '</b>' +
             ' &nbsp;=&nbsp; <b>' + fmt(sum - disc) + '</b> &nbsp;+&nbsp; Doctor fee: <b>' + fmt(f) + '</b>' +
-            ' &nbsp;⇒&nbsp; Total payable: <b class="text-success">' + fmt(sum - disc + f) + '</b>';
+            ' &nbsp;−&nbsp; Coupon: <b>' + fmt(cp) + '</b> &nbsp;⇒&nbsp; Total payable (কুপনসহ): <b class="text-success">' + fmt(sum - disc - cp + f) + '</b>';
     }
     document.getElementById('addTest').addEventListener('click', function () {
         var tr = tb.rows[0].cloneNode(true);
@@ -65,7 +72,7 @@
         if (tb.rows.length > 1) e.target.closest('tr').remove(); else e.target.closest('tr').querySelectorAll('input').forEach(function (i) { i.value = ''; });
         calc();
     });
-    document.addEventListener('input', function (e) { if (e.target.matches('.t-price, #pkgDisc, #pkgFee')) calc(); });
+    document.addEventListener('input', function (e) { if (e.target.matches('.t-price, #pkgDisc, #pkgFee, #pkgCoupon')) calc(); });
     calc();
 })();
 </script>

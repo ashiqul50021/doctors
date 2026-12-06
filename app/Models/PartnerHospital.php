@@ -15,6 +15,11 @@ class PartnerHospital extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function doctors()
+    {
+        return $this->hasMany(HospitalDoctor::class)->orderBy('id');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

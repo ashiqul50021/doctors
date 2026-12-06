@@ -46,6 +46,7 @@
                             @foreach($invBooking->tests as $t)<tr><td>{{ $t['name'] }}</td><td class="text-end">{{ $fmt($t['price']) }}</td></tr>@endforeach
                             <tr class="fw-bold"><td>Total price</td><td class="text-end">{{ $fmt($invBooking->subtotal) }}</td></tr>
                             <tr><td>Discount ({{ rtrim(rtrim(number_format($invBooking->discount_percent, 2), '0'), '.') }}%)</td><td class="text-end">− {{ $fmt($invBooking->discount_amount) }}</td></tr>
+                            @if((float) $invBooking->coupon_discount > 0)<tr><td>Coupon discount ({{ $invBooking->coupon_code }})</td><td class="text-end">− {{ $fmt($invBooking->coupon_discount) }}</td></tr>@endif
                             <tr><td>Doctor fee</td><td class="text-end">+ {{ $fmt($invBooking->doctor_fee) }}</td></tr>
                             <tr class="fw-bold table-success"><td>Total payable (রোগীর কাছ থেকে নিন)</td><td class="text-end">৳{{ $fmt($invBooking->total_payable) }}</td></tr>
                         </table>
