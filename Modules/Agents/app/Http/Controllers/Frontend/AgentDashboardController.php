@@ -60,6 +60,7 @@ class AgentDashboardController extends Controller
 
         $allCourses = \Modules\Courses\Models\Enrollment::with(['course', 'course.instructor'])
             ->where('agent_id', $agent->id)
+            ->whereIn('status', \Modules\Courses\Models\Enrollment::ACCESS_STATUSES)
             ->latest()
             ->limit(10)
             ->get();

@@ -1,11 +1,6 @@
 /* Courses Module Styles - Refined */
 
-/* Breadcrumb Override - Ensure Blue Background */
-.breadcrumb-bar {
-    background: linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%) !important;
-    padding: 15px 0 !important;
-}
-
+/* Breadcrumb background/padding come from the theme (header-banner-custom.css). */
 .breadcrumb-bar .breadcrumb-title {
     color: #fff !important;
 }
@@ -25,7 +20,7 @@
     border-radius: 10px;
     overflow: hidden;
     transition: all 0.3s ease;
-    margin-bottom: 30px;
+    margin-bottom: 0; /* spacing comes from the grid column (mb-4) */
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -35,7 +30,7 @@
 .course-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    border-color: #1E40AF;
+    border-color: var(--primary-blue, #1D4ED8);
     /* Primary Blue Hover Border */
 }
 
@@ -103,9 +98,16 @@
 }
 
 .course-badge.premium {
-    background: #ffc107;
-    /* Warning Yellow */
-    color: #000;
+    background: #fff;
+    color: var(--primary-blue, #1D4ED8);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+
+.course-badge .badge-old-price {
+    margin-left: 4px;
+    color: #94a3b8;
+    font-weight: 500;
+    text-decoration: line-through;
 }
 
 /* Content */
@@ -128,7 +130,7 @@
 }
 
 .course-meta span i {
-    color: #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
     /* Primary Blue Icon */
     margin-right: 4px;
 }
@@ -146,7 +148,7 @@
 }
 
 .course-title a:hover {
-    color: #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
 }
 
 .course-desc {
@@ -191,13 +193,19 @@
     display: inline-block;
     padding: 6px 15px;
     background-color: transparent;
-    color: #1E40AF;
-    border: 1px solid #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
+    border: 1px solid var(--primary-blue, #1D4ED8);
     border-radius: 5px;
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
     transition: all 0.3s;
+}
+
+.btn-enroll:hover,
+.btn-enroll:focus {
+    background-color: var(--primary-blue, #1D4ED8);
+    color: #fff;
 }
 
 
@@ -266,7 +274,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
     font-size: 20px;
     cursor: pointer;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
@@ -318,7 +326,7 @@
 
 .course-includes li i {
     width: 25px;
-    color: #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
 }
 
 /* Main Content */
@@ -354,7 +362,7 @@
 
 .accordion-button:not(.collapsed) {
     background-color: #f0f7ff;
-    color: #1E40AF;
+    color: var(--primary-blue, #1D4ED8);
 }
 
 .accordion-body {
@@ -387,4 +395,41 @@
 
 .lesson-list li.locked i {
     color: #ccc;
+}
+
+/* ---- Course details refinements ---- */
+.course-details-header .course-meta {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 20px;
+}
+
+.course-details-header .course-meta > span {
+    white-space: nowrap;
+}
+
+.course-category-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: var(--primary-blue, #1D4ED8);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lesson-list-boxed {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+a.video-card {
+    cursor: pointer;
+}
+
+@media (max-width: 991.98px) {
+    .course-sidebar {
+        position: static;
+    }
 }

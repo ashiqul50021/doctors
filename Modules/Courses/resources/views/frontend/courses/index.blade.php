@@ -37,13 +37,13 @@
                         <div class="card-body">
                             <form action="{{ route('courses.index') }}" method="GET">
                                 <div class="row align-items-center">
-                                    <div class="col-md-4">
+                                    <div class="col-md-5 mb-2 mb-md-0">
                                         <div class="form-group mb-0">
                                             <input type="text" class="form-control" name="search"
                                                 placeholder="Search courses..." value="{{ request('search') }}">
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-5 mb-2 mb-md-0">
                                         <div class="form-group mb-0">
                                             <select class="form-control select" name="category">
                                                 <option value="">All Categories</option>
@@ -66,7 +66,7 @@
                     <!-- Courses Grid -->
                     <div class="row">
                         @forelse($courses as $course)
-                            <div class="col-md-6 col-lg-4 col-xl-3">
+                            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
                                 <div class="course-card">
                                     <div class="course-thumbnail">
                                         <a href="{{ route('courses.show', $course->id) }}">
@@ -77,8 +77,16 @@
                                                 <i class="fas fa-play-circle"></i>
                                             </a>
                                         </div>
-                                        <span class="course-badge {{ $course->price == 0 ? 'free' : 'premium' }}">
-                                            {{ $course->price == 0 ? 'Free' : '৳' . number_format($course->price) }}
+                                        @php $effectivePrice = $course->effectivePrice(); @endphp
+                                        <span class="course-badge {{ $effectivePrice <= 0 ? 'free' : 'premium' }}">
+                                            @if($effectivePrice <= 0)
+                                                Free
+                                            @else
+                                                ৳{{ number_format($effectivePrice) }}
+                                                @if($effectivePrice < (float) $course->price)
+                                                    <span class="badge-old-price">৳{{ number_format($course->price) }}</span>
+                                                @endif
+                                            @endif
                                         </span>
                                     </div>
                                     <div class="course-content">
@@ -100,7 +108,7 @@
                                                 <small class="text-muted fw-bold d-block mb-1"><i class="fas fa-commission text-success me-1"></i>Your Commission:</small>
                                                 @php
                                                     $agentCommission = auth()->user()->agent?->course_commission_rate ?? 0;
-                                                    $commissionAmount = ($course->price * $agentCommission) / 100;
+                                                    $commissionAmount = ($effectivePrice * $agentCommission) / 100;
                                                 @endphp
                                                 <span class="badge bg-success">{{ $agentCommission }}% (৳{{ number_format($commissionAmount, 2) }})</span>
                                             </div>
@@ -110,10 +118,10 @@
                                             <div class="course-instructor">
                                                 <img src="{{ $course->instructor && $course->instructor->profile ? asset($course->instructor->profile) : asset('assets/img/default-avatar.svg') }}"
                                                     alt="Instructor">
-                                                <span>Dr. {{ $course->instructor->name ?? 'Instructor' }}</span>
+                                                <span>{{ ($course->instructor?->role === 'doctor' ? 'Dr. ' : '') . ($course->instructor->name ?? 'Instructor') }}</span>
                                             </div>
                                             <a href="{{ route('courses.show', $course->id) }}" class="btn-enroll">
-                                                {{ $course->price == 0 ? 'Enroll' : 'Buy Now' }} <i
+                                                {{ $effectivePrice <= 0 ? 'Enroll' : 'Buy Now' }} <i
                                                     class="fas fa-arrow-right"></i>
                                             </a>
                                         </div>

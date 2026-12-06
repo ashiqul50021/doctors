@@ -16,14 +16,26 @@
                         <div class="card mb-4">
                             <div class="card-body">
                                 <h5 class="card-title mb-2">{{ $enrollment->course->title ?? 'Course' }}</h5>
-                                <p class="text-muted mb-3">
-                                    Progress: {{ $enrollment->progress ?? 0 }}%
-                                </p>
-                                @if(isset($enrollment->course) && $enrollment->course->lessons->isNotEmpty())
-                                    <a class="btn btn-primary btn-sm"
-                                        href="{{ route('courses.lesson', [$enrollment->course->id, $enrollment->course->lessons->first()->id]) }}">
-                                        Continue
-                                    </a>
+                                @if($enrollment->hasAccess())
+                                    <p class="text-muted mb-3">
+                                        Progress: {{ $enrollment->progress ?? 0 }}%
+                                    </p>
+                                    @if(isset($enrollment->course) && $enrollment->course->lessons->isNotEmpty())
+                                        <a class="btn btn-primary btn-sm"
+                                            href="{{ route('courses.lesson', [$enrollment->course->id, $enrollment->course->lessons->first()->id]) }}">
+                                            Continue
+                                        </a>
+                                    @endif
+                                @elseif(isset($enrollment->course))
+                                    <p class="mb-3">
+                                        <span class="badge bg-warning text-dark">
+                                            {{ $enrollment->status === 'pending' ? 'Payment pending' : 'Payment not completed' }}
+                                        </span>
+                                    </p>
+                                    <form action="{{ route('courses.enroll', $enrollment->course->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Complete Payment</button>
+                                    </form>
                                 @endif
                             </div>
                         </div>

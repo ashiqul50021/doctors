@@ -10,11 +10,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Modules\Courses\Services\CoursePaymentService;
 
 class SslCommerzPaymentController extends Controller
 {
     public function success(Request $request)
     {
+        if (CoursePaymentService::isCourseTran($request->input('tran_id'))) {
+            return $this->courseSuccess($request);
+        }
+
         $appointment = $this->findAppointment($request->input('tran_id'));
 
         if (!$appointment) {
@@ -46,6 +51,10 @@ class SslCommerzPaymentController extends Controller
 
     public function fail(Request $request)
     {
+        if (CoursePaymentService::isCourseTran($request->input('tran_id'))) {
+            return $this->courseAbandon($request, 'failed', 'Payment failed. You have not been enrolled.');
+        }
+
         $this->cancelPending($request->input('tran_id'), 'failed');
 
         return redirect()->route('home')->with('error', 'Payment Failed');
@@ -53,6 +62,10 @@ class SslCommerzPaymentController extends Controller
 
     public function cancel(Request $request)
     {
+        if (CoursePaymentService::isCourseTran($request->input('tran_id'))) {
+            return $this->courseAbandon($request, 'cancelled', 'Payment cancelled. You have not been enrolled.');
+        }
+
         $this->cancelPending($request->input('tran_id'), 'cancelled');
 
         return redirect()->route('home')->with('error', 'Payment Cancelled');
@@ -60,6 +73,16 @@ class SslCommerzPaymentController extends Controller
 
     public function ipn(Request $request)
     {
+        if (CoursePaymentService::isCourseTran($request->input('tran_id'))) {
+            $payments = app(CoursePaymentService::class);
+            $enrollment = $payments->findByTran($request->input('tran_id'));
+            if ($enrollment) {
+                $payments->confirm($enrollment, $request->input('val_id'));
+            }
+
+            return response()->json(['message' => 'IPN received']);
+        }
+
         $appointment = $this->findAppointment($request->input('tran_id'));
 
         if ($appointment && $appointment->status === 'pending') {
@@ -70,6 +93,32 @@ class SslCommerzPaymentController extends Controller
         }
 
         return response()->json(['message' => 'IPN received']);
+    }
+
+    private function courseSuccess(Request $request)
+    {
+        $payments = app(CoursePaymentService::class);
+        $enrollment = $payments->findByTran($request->input('tran_id'));
+
+        if (!$enrollment) {
+            return redirect()->route('courses.index')->with('error', 'Enrollment not found.');
+        }
+
+        if (!$payments->confirm($enrollment, $request->input('val_id'))) {
+            return redirect()->route('courses.show', $enrollment->course_id)
+                ->with('error', 'Payment could not be verified. Please contact support if money was deducted.');
+        }
+
+        return redirect()->route('courses.my-courses')->with('success', 'Payment successful. You are now enrolled!');
+    }
+
+    private function courseAbandon(Request $request, string $paymentStatus, string $message)
+    {
+        $enrollment = app(CoursePaymentService::class)->abandon($request->input('tran_id'), $paymentStatus);
+
+        return $enrollment
+            ? redirect()->route('courses.show', $enrollment->course_id)->with('error', $message)
+            : redirect()->route('courses.index')->with('error', $message);
     }
 
     private function findAppointment(?string $tranId): ?Appointment
