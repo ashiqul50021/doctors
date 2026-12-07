@@ -524,6 +524,7 @@
                                                     <th>Course Title</th>
                                                     <th>Instructor</th>
                                                     <th>Enrollment Date</th>
+                                                    <th>Amount</th>
                                                     <th>Status</th>
                                                 </tr>
                                             </thead>
@@ -535,6 +536,7 @@
                                                         </td>
                                                         <td>{{ $enrollment->course->instructor->name ?? 'N/A' }}</td>
                                                         <td>{{ $enrollment->created_at->format('d/m/Y') }}</td>
+                                                        <td>৳{{ number_format((float) $enrollment->amount, 2) }}</td>
                                                         <td>
                                                             <span class="badge rounded-pill bg-{{ $enrollment->status === 'active' ? 'success' : ($enrollment->status === 'completed' ? 'info' : 'warning') }}-light">
                                                                 {{ ucfirst($enrollment->status ?? 'active') }}
@@ -543,7 +545,7 @@
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="4" class="text-center py-4 text-muted">No course enrollments yet.</td>
+                                                        <td colspan="5" class="text-center py-4 text-muted">No paid course sales yet.</td>
                                                     </tr>
                                                 @endforelse
                                             </tbody>

@@ -31,6 +31,8 @@
                                     <th>Category</th>
                                     <th>Price</th>
                                     <th>Instructor</th>
+                                    <th>Lessons</th>
+                                    <th>Students</th>
                                     <th>Status</th>
                                     <th class="text-right">Action</th>
                                 </tr>
@@ -40,22 +42,26 @@
                                     <tr>
                                         <td>
                                             <h2 class="table-avatar">
-                                                <a href="{{ route('courses.show', $course->id) }}"
+                                                <a href="{{ route('courses.admin.courses.show', $course) }}"
                                                     class="avatar avatar-sm me-2">
                                                     <img class="avatar-img rounded"
-                                                        src="{{ $course->image ? asset($course->image) : asset('assets/img/features/feature-01.jpg') }}"
+                                                        src="{{ $course->imageUrl() }}"
                                                         alt="Course Image">
                                                 </a>
-                                                <a
-                                                    href="{{ route('courses.show', $course->id) }}">{{ Str::limit($course->title, 30) }}</a>
+                                                <a href="{{ route('courses.admin.courses.show', $course) }}"
+                                                    title="{{ $course->title }}">{{ Str::limit($course->title, 30) }}</a>
                                             </h2>
                                         </td>
                                         <td>{{ $course->category->name ?? 'Uncategorized' }}</td>
                                         <td>
-                                            @if($course->price == 0)
+                                            @php $effectivePrice = $course->effectivePrice(); @endphp
+                                            @if($effectivePrice <= 0)
                                                 <span class="badge badge-success">Free</span>
                                             @else
-                                                ৳{{ number_format($course->price) }}
+                                                ৳{{ \Modules\Courses\Models\Course::formatPrice($effectivePrice) }}
+                                                @if($effectivePrice < (float) $course->price)
+                                                    <del class="text-muted small d-block">৳{{ \Modules\Courses\Models\Course::formatPrice($course->price) }}</del>
+                                                @endif
                                             @endif
                                         </td>
                                         <td>
@@ -69,20 +75,30 @@
                                             </h2>
                                         </td>
                                         <td>
+                                            <a href="{{ route('courses.admin.courses.show', $course) }}">{{ $course->lessons_count }}</a>
+                                        </td>
+                                        <td><a href="{{ route('courses.admin.enrollments.index', ['course' => $course->id]) }}" title="Students with access (paid, free or completed)">{{ $course->students_count }}</a></td>
+                                        <td>
                                             <div class="status-toggle">
-                                                <input type="checkbox" id="status_{{ $course->id }}" class="check" {{ $course->is_active ? 'checked' : '' }}>
+                                                <input type="checkbox" id="status_{{ $course->id }}" class="check js-course-status"
+                                                    data-url="{{ route('courses.admin.courses.toggle-status', $course) }}"
+                                                    {{ $course->is_active ? 'checked' : '' }}>
                                                 <label for="status_{{ $course->id }}" class="checktoggle">checkbox</label>
                                             </div>
                                         </td>
                                         <td class="text-right">
                                             <div class="actions">
+                                                <a class="btn btn-sm bg-info-light"
+                                                    href="{{ route('courses.admin.courses.show', $course) }}">
+                                                    <i class="fe fe-list"></i> Lessons
+                                                </a>
                                                 <a class="btn btn-sm bg-success-light"
                                                     href="{{ route('courses.admin.courses.edit', $course->id) }}">
                                                     <i class="fe fe-pencil"></i> Edit
                                                 </a>
                                                 <form action="{{ route('courses.admin.courses.destroy', $course->id) }}"
                                                     method="POST" class="d-inline-block"
-                                                    onsubmit="return confirm('Are you sure?');">
+                                                    onsubmit="return confirm('Delete this course and all its lessons?');">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm bg-danger-light">
@@ -94,14 +110,41 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center">No courses found.</td>
+                                        <td colspan="8" class="text-center">No courses found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
+                    <div class="p-3">{{ $courses->links() }}</div>
                 </div>
             </div>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('.js-course-status').forEach(function (box) {
+            box.addEventListener('change', function () {
+                var wanted = box.checked;
+                box.disabled = true;
+                fetch(box.dataset.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ _token: '{{ csrf_token() }}', _method: 'PATCH' })
+                })
+                    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                    .then(function (data) {
+                        box.checked = !!data.is_active;
+                        if (window.toastr) toastr.success(data.message);
+                    })
+                    .catch(function () {
+                        box.checked = !wanted;
+                        if (window.toastr) toastr.error('Could not update the status. Please try again.');
+                    })
+                    .finally(function () { box.disabled = false; });
+            });
+        });
+    </script>
+@endpush

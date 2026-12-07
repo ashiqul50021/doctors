@@ -71,8 +71,11 @@ class AgentFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get(route('agent.dashboard'));
-        // Redirected by RoleMiddleware because they aren't authorized (status pending)
-        $response->assertRedirect(route('patient.dashboard'));
+        // RoleMiddleware signs a pending agent out and sends them to the agent login with a message.
+        // (Sending them to the patient dashboard would bounce straight back here: a redirect loop.)
+        $response->assertRedirect(route('login', ['role' => 'agent']));
+        $response->assertSessionHasErrors('login');
+        $this->assertGuest();
     }
 
     public function test_agent_can_book_appointment_and_earn_commission(): void

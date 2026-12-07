@@ -5,12 +5,12 @@
 @section('content')
 
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('assets/css/courses.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/courses.css') }}?v={{ @filemtime(base_path('assets/css/courses.css')) }}">
     @endpush
 
     <!-- Breadcrumb -->
     <div class="breadcrumb-bar">
-        <div class="container-fluid">
+        <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-12 col-12">
                     <nav aria-label="breadcrumb" class="page-breadcrumb">
@@ -40,7 +40,7 @@
                                     <div class="col-md-5 mb-2 mb-md-0">
                                         <div class="form-group mb-0">
                                             <input type="text" class="form-control" name="search"
-                                                placeholder="Search courses..." value="{{ request('search') }}">
+                                                placeholder="Search courses..." value="{{ $search }}">
                                         </div>
                                     </div>
                                     <div class="col-md-5 mb-2 mb-md-0">
@@ -48,7 +48,7 @@
                                             <select class="form-control select" name="category">
                                                 <option value="">All Categories</option>
                                                 @foreach($categories as $category)
-                                                    <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                                    <option value="{{ $category->id }}" {{ (string) $selectedCategory === (string) $category->id ? 'selected' : '' }}>
                                                         {{ $category->name }}
                                                     </option>
                                                 @endforeach
@@ -70,7 +70,7 @@
                                 <div class="course-card">
                                     <div class="course-thumbnail">
                                         <a href="{{ route('courses.show', $course->id) }}">
-                                            <img src="{{ asset($course->image) }}" class="img-fluid" alt="{{ $course->title }}">
+                                            <img src="{{ $course->imageUrl() }}" class="img-fluid" alt="{{ $course->title }}">
                                         </a>
                                         <div class="play-overlay">
                                             <a href="{{ route('courses.show', $course->id) }}">
@@ -82,17 +82,19 @@
                                             @if($effectivePrice <= 0)
                                                 Free
                                             @else
-                                                ৳{{ number_format($effectivePrice) }}
+                                                ৳{{ \Modules\Courses\Models\Course::formatPrice($effectivePrice) }}
                                                 @if($effectivePrice < (float) $course->price)
-                                                    <span class="badge-old-price">৳{{ number_format($course->price) }}</span>
+                                                    <span class="badge-old-price">৳{{ \Modules\Courses\Models\Course::formatPrice($course->price) }}</span>
                                                 @endif
                                             @endif
                                         </span>
                                     </div>
                                     <div class="course-content">
                                         <div class="course-meta">
-                                            <span><i class="fas fa-clock"></i> {{ $course->duration_hours }} hrs</span>
-                                            <span><i class="fas fa-book"></i> {{ $course->lessons->count() }} Lessons</span>
+                                            @if($course->duration_hours > 0)
+                                                <span><i class="fas fa-clock"></i> {{ $course->duration_hours }} {{ Str::plural('hr', $course->duration_hours) }}</span>
+                                            @endif
+                                            <span><i class="fas fa-book"></i> {{ $course->lessons->count() }} {{ Str::plural('Lesson', $course->lessons->count()) }}</span>
                                         </div>
                                         <h4 class="course-title">
                                             <a href="{{ route('courses.show', $course->id) }}">{{ $course->title }}</a>
@@ -121,7 +123,7 @@
                                                 <span>{{ ($course->instructor?->role === 'doctor' ? 'Dr. ' : '') . ($course->instructor->name ?? 'Instructor') }}</span>
                                             </div>
                                             <a href="{{ route('courses.show', $course->id) }}" class="btn-enroll">
-                                                {{ $effectivePrice <= 0 ? 'Enroll' : 'Buy Now' }} <i
+                                                {{ !$course->isPurchasable() ? 'Coming soon' : ($effectivePrice <= 0 ? 'Enroll' : 'Buy Now') }} <i
                                                     class="fas fa-arrow-right"></i>
                                             </a>
                                         </div>

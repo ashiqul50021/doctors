@@ -171,6 +171,12 @@
                         </a>
                     </li>
                 @endif
+                <li class="{{ request()->routeIs('courses.my-courses') ? 'active' : '' }}">
+                    <a href="{{ route('courses.my-courses') }}">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>My Courses</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('agent.wallet') ? 'active' : '' }}">
                     <a href="{{ route('agent.wallet') }}">
                         <i class="fas fa-wallet"></i>

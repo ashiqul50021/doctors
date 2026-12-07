@@ -211,12 +211,14 @@
                                                 <tbody>
                                                     @foreach($courses as $course)
                                                         @php
-                                                            $commissionAmount = ($course->price * $courseCommission) / 100;
+                                                            // Commission is paid on the price the student is charged (sale price when set).
+                                                            $coursePrice = $course->effectivePrice();
+                                                            $commissionAmount = round($coursePrice * $courseCommission / 100, 2);
                                                         @endphp
                                                         <tr>
                                                             <td class="fw-bold text-dark">{{ $course->title }}</td>
                                                             <td class="text-center">
-                                                                <span class="badge bg-success">৳{{ number_format($course->price, 2) }}</span>
+                                                                <span class="badge bg-success">৳{{ number_format($coursePrice, 2) }}</span>
                                                             </td>
                                                             <td class="text-center">
                                                                 <span class="badge bg-primary">{{ $courseCommission }}% (৳{{ number_format($commissionAmount, 2) }})</span>
@@ -231,8 +233,8 @@
                                             <p class="text-muted small mb-2"><strong>How it works:</strong></p>
                                             <ul class="list-unstyled small text-muted">
                                                 <li><i class="fas fa-check-circle text-success me-2"></i> Share your referral link with potential learners</li>
-                                                <li><i class="fas fa-check-circle text-success me-2"></i> When they enroll in any course, you earn {{ $courseCommission }}% of the course price</li>
-                                                <li><i class="fas fa-check-circle text-success me-2"></i> Commission is credited to your wallet upon successful enrollment</li>
+                                                <li><i class="fas fa-check-circle text-success me-2"></i> When they enroll in any course, you earn {{ $courseCommission }}% of the price they pay</li>
+                                                <li><i class="fas fa-check-circle text-success me-2"></i> Commission is credited to your wallet once their payment is confirmed</li>
                                             </ul>
                                         </div>
                                     @endif

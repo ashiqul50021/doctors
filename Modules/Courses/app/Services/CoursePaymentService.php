@@ -33,7 +33,17 @@ class CoursePaymentService
     public function initiate(Enrollment $enrollment): ?string
     {
         $tranId = self::TRAN_PREFIX . $enrollment->id . '-' . Str::upper(Str::random(8));
-        $enrollment->update(['payment_tran_id' => $tranId, 'payment_status' => 'pending']);
+
+        // Remember every attempt with the amount it charges: the student may finish paying in an
+        // older tab, after a newer attempt has already replaced payment_tran_id.
+        $attempts = (array) ($enrollment->payment_attempts ?? []);
+        $attempts[$tranId] = number_format((float) $enrollment->amount, 2, '.', '');
+
+        $enrollment->update([
+            'payment_tran_id' => $tranId,
+            'payment_attempts' => $attempts,
+            'payment_status' => 'pending',
+        ]);
 
         $user = $enrollment->user;
         $course = $enrollment->course;
@@ -45,9 +55,9 @@ class CoursePaymentService
             'total_amount' => number_format((float) $enrollment->amount, 2, '.', ''),
             'currency' => 'BDT',
             'tran_id' => $tranId,
-            'success_url' => url('/sslcommerz/success'),
-            'fail_url' => url('/sslcommerz/fail'),
-            'cancel_url' => url('/sslcommerz/cancel'),
+            'success_url' => route('courses.payment.callback', 'success'),
+            'fail_url' => route('courses.payment.callback', 'fail'),
+            'cancel_url' => route('courses.payment.callback', 'cancel'),
             'ipn_url' => url('/sslcommerz/ipn'),
 
             'cus_name' => $user->name,
@@ -89,7 +99,34 @@ class CoursePaymentService
             return null;
         }
 
-        return Enrollment::where('payment_tran_id', $tranId)->first();
+        $enrollment = Enrollment::where('payment_tran_id', $tranId)->first();
+        if ($enrollment) {
+            return $enrollment;
+        }
+
+        // An earlier attempt: CRS-{enrollmentId}-{random}, recorded in payment_attempts.
+        if (preg_match('/^' . preg_quote(self::TRAN_PREFIX, '/') . '(\d+)-/', $tranId, $m)) {
+            $enrollment = Enrollment::find((int) $m[1]);
+            if ($enrollment && $this->attemptAmount($enrollment, $tranId) !== null) {
+                return $enrollment;
+            }
+        }
+
+        return null;
+    }
+
+    /** The amount a given attempt charged, or null if the tran_id is not one of this enrollment's attempts. */
+    private function attemptAmount(Enrollment $enrollment, string $tranId): ?string
+    {
+        $attempts = (array) ($enrollment->payment_attempts ?? []);
+        if (array_key_exists($tranId, $attempts)) {
+            return (string) $attempts[$tranId];
+        }
+
+        // Rows created before attempts were recorded only know their latest tran_id.
+        return $enrollment->payment_tran_id === $tranId
+            ? number_format((float) $enrollment->amount, 2, '.', '')
+            : null;
     }
 
     /**
@@ -97,31 +134,39 @@ class CoursePaymentService
      * activate the enrollment and credit agent commission exactly once.
      * Returns true when the enrollment is (now or already) paid.
      */
-    public function confirm(Enrollment $enrollment, ?string $valId): bool
+    public function confirm(Enrollment $enrollment, ?string $valId, string $tranId): bool
     {
         if ($enrollment->payment_status === 'paid') {
             return true;
         }
 
-        $validation = $this->validateWithGateway($valId, $enrollment);
+        $expectedAmount = $this->attemptAmount($enrollment, $tranId);
+        if ($expectedAmount === null) {
+            return false;
+        }
+
+        $validation = $this->validateWithGateway($valId, $tranId, $expectedAmount, $enrollment->id);
         if (!$validation) {
             return false;
         }
 
-        return DB::transaction(function () use ($enrollment, $validation) {
+        return DB::transaction(function () use ($enrollment, $validation, $tranId, $expectedAmount) {
             // Lock the row so success redirect + IPN arriving together cannot double-credit.
             $locked = Enrollment::whereKey($enrollment->id)->lockForUpdate()->first();
 
             if ($locked->payment_status === 'paid') {
                 return true;
             }
-            if ($locked->payment_tran_id !== ($validation['tran_id'] ?? null)) {
+            if ($this->attemptAmount($locked, $tranId) === null) {
                 return false;
             }
 
             $locked->update([
                 'status' => 'active',
                 'payment_status' => 'paid',
+                // Record what was actually paid, and by which attempt.
+                'amount' => $expectedAmount,
+                'payment_tran_id' => $tranId,
                 'transaction_id' => $validation['bank_tran_id'] ?? ($validation['val_id'] ?? null),
                 'paid_at' => now(),
             ]);
@@ -137,7 +182,10 @@ class CoursePaymentService
     {
         $enrollment = $this->findByTran($tranId);
 
-        if ($enrollment && $enrollment->status === 'pending' && $enrollment->payment_status === 'pending') {
+        // Only the latest attempt may cancel: a "fail" from an abandoned older tab must not
+        // cancel the attempt the student is paying for right now.
+        if ($enrollment && $enrollment->payment_tran_id === $tranId
+            && $enrollment->status === 'pending' && $enrollment->payment_status === 'pending') {
             $enrollment->update(['status' => 'cancelled', 'payment_status' => $paymentStatus]);
         }
 
@@ -152,6 +200,11 @@ class CoursePaymentService
 
         $agent = Agent::whereKey($enrollment->agent_id)->lockForUpdate()->first();
         if (!$agent || $agent->status !== 'active' || !$agent->can_sell_courses) {
+            return;
+        }
+
+        // No commission on an agent's own purchase (self-referral).
+        if ((int) $agent->user_id === (int) $enrollment->user_id) {
             return;
         }
 
@@ -177,9 +230,9 @@ class CoursePaymentService
         ]);
     }
 
-    private function validateWithGateway(?string $valId, Enrollment $enrollment): ?array
+    private function validateWithGateway(?string $valId, string $tranId, string $expectedAmount, int $enrollmentId): ?array
     {
-        if (!$valId || !$enrollment->payment_tran_id) {
+        if (!$valId) {
             return null;
         }
 
@@ -203,12 +256,12 @@ class CoursePaymentService
 
         $valid = is_array($result)
             && in_array($result['status'] ?? '', ['VALID', 'VALIDATED'], true)
-            && ($result['tran_id'] ?? '') === $enrollment->payment_tran_id
+            && ($result['tran_id'] ?? '') === $tranId
             && ($result['currency_type'] ?? 'BDT') === 'BDT'
-            && abs((float) ($result['currency_amount'] ?? $result['amount'] ?? 0) - (float) $enrollment->amount) < 0.01;
+            && abs((float) ($result['currency_amount'] ?? $result['amount'] ?? 0) - (float) $expectedAmount) < 0.01;
 
         if (!$valid) {
-            Log::warning('SSLCommerz validation rejected for enrollment ' . $enrollment->id, ['response' => $result]);
+            Log::warning('SSLCommerz validation rejected for enrollment ' . $enrollmentId, ['response' => $result]);
             return null;
         }
 

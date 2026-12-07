@@ -6046,6 +6046,8 @@ html.menu-opened body {
     color: #757575;
     display: block;
     padding: 16px 20px;
+    /* Bootstrap 5 underlines links; the gap between icon and label showed as "_". */
+    text-decoration: none;
 }
 
 .dashboard-menu>ul>li:hover>a,

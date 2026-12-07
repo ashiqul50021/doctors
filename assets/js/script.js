@@ -19,7 +19,9 @@ Version      : 1.0
 	// Stick Sidebar
 
 	if ($(window).width() > 767) {
-		if ($('.theiaStickySidebar').length > 0) {
+		// The plugin is only loaded on some pages; skip it elsewhere instead of throwing
+		// (an error here stopped the rest of this file, e.g. the mobile menu, from running).
+		if ($('.theiaStickySidebar').length > 0 && $.fn.theiaStickySidebar) {
 			$('.theiaStickySidebar').theiaStickySidebar({
 				// Settings
 				additionalMarginTop: 30
@@ -340,6 +342,10 @@ Version      : 1.0
 	// Circle Progress Bar
 
 	function animateElements() {
+		// The circle-progress plugin is not loaded on every page that has .circle-bar markup.
+		if (!$.fn.circleProgress) {
+			return;
+		}
 		$('.circle-bar1').each(function () {
 			var elementPos = $(this).offset().top;
 			var topOfWindow = $(window).scrollTop();

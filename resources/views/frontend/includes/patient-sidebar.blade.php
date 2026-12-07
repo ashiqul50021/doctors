@@ -62,6 +62,12 @@
                         <span>Package Bookings</span>
                     </a>
                 </li>
+                <li class="{{ request()->routeIs('courses.my-courses') ? 'active' : '' }}">
+                    <a href="{{ route('courses.my-courses') }}">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>My Courses</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('patient.profile.settings') ? 'active' : '' }}">
                     <a href="{{ route('patient.profile.settings') }}">
                         <i class="fas fa-user-cog"></i>

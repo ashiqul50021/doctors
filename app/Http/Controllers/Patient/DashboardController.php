@@ -44,7 +44,12 @@ class DashboardController extends Controller
                 ->get()
             : collect();
 
-        return view('frontend.patient-dashboard', compact('appointments', 'prescriptions', 'orders'));
+        // Courses the patient enrolled in (shown in the "My Courses" tab).
+        $courseEnrollments = class_exists(\Modules\Courses\Models\Enrollment::class)
+            ? \Modules\Courses\Models\Enrollment::listForStudent(Auth::id())
+            : collect();
+
+        return view('frontend.patient-dashboard', compact('appointments', 'prescriptions', 'orders', 'courseEnrollments'));
     }
 
     public function profileSettings()

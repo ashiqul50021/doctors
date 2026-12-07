@@ -77,7 +77,7 @@ class SslCommerzPaymentController extends Controller
             $payments = app(CoursePaymentService::class);
             $enrollment = $payments->findByTran($request->input('tran_id'));
             if ($enrollment) {
-                $payments->confirm($enrollment, $request->input('val_id'));
+                $payments->confirm($enrollment, $request->input('val_id'), (string) $request->input('tran_id'));
             }
 
             return response()->json(['message' => 'IPN received']);
@@ -104,7 +104,7 @@ class SslCommerzPaymentController extends Controller
             return redirect()->route('courses.index')->with('error', 'Enrollment not found.');
         }
 
-        if (!$payments->confirm($enrollment, $request->input('val_id'))) {
+        if (!$payments->confirm($enrollment, $request->input('val_id'), (string) $request->input('tran_id'))) {
             return redirect()->route('courses.show', $enrollment->course_id)
                 ->with('error', 'Payment could not be verified. Please contact support if money was deducted.');
         }

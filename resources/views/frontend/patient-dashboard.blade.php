@@ -61,6 +61,9 @@
                                     <li class="nav-item">
                                         <a class="nav-link" href="#pat_orders" data-bs-toggle="tab">My Orders</a>
                                     </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="#pat_courses" data-bs-toggle="tab">My Courses</a>
+                                    </li>
                                 </ul>
                             </nav>
                             <!-- /Tab Menu -->
@@ -275,6 +278,18 @@
                                     </div>
                                 </div>
                                 <!-- /Orders Tab -->
+
+                                <!-- Courses Tab -->
+                                <div id="pat_courses" class="tab-pane fade">
+                                    @push('styles')
+                                        <link rel="stylesheet" href="{{ asset('assets/css/courses.css') }}?v={{ @filemtime(base_path('assets/css/courses.css')) }}">
+                                    @endpush
+                                    @include('courses::frontend.partials.my-course-cards', [
+                                        'enrollments' => $courseEnrollments ?? collect(),
+                                        'colClass' => 'col-md-12 col-lg-6 col-xl-4',
+                                    ])
+                                </div>
+                                <!-- /Courses Tab -->
 
                                 <!-- Medical Records Tab -->
                                 <div id="pat_medical_records" class="tab-pane fade">

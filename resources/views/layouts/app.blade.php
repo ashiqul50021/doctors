@@ -142,6 +142,9 @@
         @if(session('error'))
             toastr.error("{{ session('error') }}");
         @endif
+        @if(session('info'))
+            toastr.info("{{ session('info') }}");
+        @endif
     </script>
 
     <script>
@@ -368,7 +371,7 @@
     @stack('scripts')
 
     <!-- Custom JS -->
-    <script src="{{ asset('assets/js/script.js') }}"></script>
+    <script src="{{ asset('assets/js/script.js') }}?v={{ @filemtime(base_path('assets/js/script.js')) }}"></script>
     @livewireScripts
 
     <script>

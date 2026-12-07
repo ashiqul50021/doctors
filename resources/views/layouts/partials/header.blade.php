@@ -245,6 +245,8 @@
                                 <a class="dropdown-item" href="{{ route('patient.dashboard') }}">Dashboard</a>
                                 <a class="dropdown-item" href="{{ route('patient.profile.settings') }}">Profile Settings</a>
                             @endif
+                            {{-- Any signed-in user can buy courses, so every role gets a way back to them. --}}
+                            <a class="dropdown-item" href="{{ route('courses.my-courses') }}">My Courses</a>
                             <a class="dropdown-item" href="{{ route('logout') }}"
                                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
                             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">

@@ -63,6 +63,16 @@ class AuthController extends Controller
             }
         }
 
+        // Anyone can study a course, whatever their role. When the login came from a course
+        // ("Login to Enroll") and no account of the pre-selected role matched, accept the
+        // person's other account with the same email/number and password.
+        if (!$user && $role && $this->cameFromCourse($request)) {
+            $allAccounts = filter_var($loginInput, FILTER_VALIDATE_EMAIL)
+                ? User::where('email', $loginInput)->orderBy('id')->get()
+                : $this->accountsForPhone($loginInput);
+            $user = $allAccounts->first(fn ($candidate) => $candidate->role !== 'admin' && Hash::check($password, $candidate->password));
+        }
+
         if (!$user && $role) {
             $roleLabel = ucfirst($role);
             return back()->withErrors([
@@ -95,6 +105,13 @@ class AuthController extends Controller
             // A buyer whose purchases live on a patient account lands on its order history.
             if ($role === 'buyer' && $user->role === 'patient') {
                 return redirect()->to(route('patient.dashboard') . '#pat_orders');
+            }
+
+            // A visitor sent to login from a course page or locked lesson goes back there.
+            $intended = $request->session()->get('url.intended');
+            if ($this->cameFromCourse($request)) {
+                $request->session()->forget('url.intended');
+                return redirect()->to($intended);
             }
 
             // Redirect based on role
@@ -395,5 +412,14 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/');
+    }
+
+    /** The login was triggered by a course page (enroll, lesson or course payment). */
+    private function cameFromCourse(Request $request): bool
+    {
+        $intended = $request->session()->get('url.intended');
+
+        return is_string($intended)
+            && (str_starts_with($intended, url('/courses/')) || str_starts_with($intended, url('/course-payment/')));
     }
 }

@@ -137,6 +137,12 @@
                         <a href="{{ route('courses.admin.courses.index') }}" wire:navigate><i class="fe fe-book-open"></i> <span>Courses
                                 List</span></a>
                     </li>
+                    <li class="{{ request()->routeIs('courses.admin.categories.*') ? 'active' : '' }}">
+                        <a href="{{ route('courses.admin.categories.index') }}" wire:navigate><i class="fe fe-folder"></i> <span>Course Categories</span></a>
+                    </li>
+                    <li class="{{ request()->routeIs('courses.admin.enrollments.*') ? 'active' : '' }}">
+                        <a href="{{ route('courses.admin.enrollments.index') }}" wire:navigate><i class="fe fe-users"></i> <span>Enrollments</span></a>
+                    </li>
 
                     <li class="menu-title">
                         <span>Agents</span>

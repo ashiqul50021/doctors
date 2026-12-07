@@ -53,6 +53,20 @@ class RoleMiddleware
             return redirect()->route('patient.dashboard');
         }
 
+        // An agent who is pending approval or was suspended after logging in loses access
+        // straight away (login already refuses them; this covers an existing session).
+        if ($role === 'agent' && ($user->agent->status ?? null) !== 'active') {
+            $message = ($user->agent->status ?? null) === 'suspended'
+                ? 'Your agent account has been suspended.'
+                : 'Your agent account is pending admin approval.';
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login', ['role' => 'agent'])->withErrors(['login' => $message]);
+        }
+
         return $next($request);
     }
 }

@@ -25,7 +25,8 @@ class AgentDashboardController extends Controller
             
         $bookingsCount = Appointment::where('agent_id', $agent->id)->count();
         $salesCount = Order::where('agent_id', $agent->id)->count();
-        $coursesCount = Enrollment::where('agent_id', $agent->id)->count();
+        // Only paid enrollments are sales; free, pending and failed ones earn nothing.
+        $coursesCount = Enrollment::where('agent_id', $agent->id)->sold()->count();
 
         $recentBookings = Appointment::with('doctor.user', 'patient.user')
             ->where('agent_id', $agent->id)
@@ -60,7 +61,7 @@ class AgentDashboardController extends Controller
 
         $allCourses = \Modules\Courses\Models\Enrollment::with(['course', 'course.instructor'])
             ->where('agent_id', $agent->id)
-            ->whereIn('status', \Modules\Courses\Models\Enrollment::ACCESS_STATUSES)
+            ->sold()
             ->latest()
             ->limit(10)
             ->get();
@@ -113,10 +114,14 @@ class AgentDashboardController extends Controller
         $bookingCommission = $agent->booking_commission_rate ?? 0;
 
         // Tab 3: Course Commissions (from agent profile)
+        // Only courses an agent can actually sell: live, with lessons, and not free.
         $courses = \Modules\Courses\Models\Course::where('is_active', true)
-            ->select('id', 'title', 'price', 'instructor_id')
+            ->whereHas('lessons')
+            ->select('id', 'title', 'price', 'sale_price', 'instructor_id')
             ->orderBy('title')
-            ->get();
+            ->get()
+            ->filter(fn ($course) => $course->effectivePrice() > 0)
+            ->values();
 
         $courseCommission = $agent->course_commission_rate ?? 0;
 

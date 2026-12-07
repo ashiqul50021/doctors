@@ -17,6 +17,11 @@ class UpdateLastSeen
     {
         $response = $next($request);
 
+        // Session-less routes (e.g. the payment gateway callback) have no session to read.
+        if (!$request->hasSession()) {
+            return $response;
+        }
+
         $user = $request->user();
         if (!$user) {
             return $response;

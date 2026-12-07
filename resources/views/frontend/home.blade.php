@@ -931,10 +931,8 @@
                 @if(isset($homeCourses) && $homeCourses->isNotEmpty())
                     @foreach($homeCourses as $course)
                         @php
-                            $coursePrice = ($course->sale_price !== null && (float) $course->sale_price > 0) ? (float) $course->sale_price : (float) $course->price;
-                            $courseImage = $course->image
-                                ? (\Illuminate\Support\Str::startsWith($course->image, ['http://', 'https://']) ? $course->image : asset($course->image))
-                                : asset('assets/img/features/feature-01.jpg');
+                            $coursePrice = $course->effectivePrice(); // same price the checkout charges
+                            $courseImage = $course->imageUrl();
                             $courseInstructor = ($course->instructor && $course->instructor->role !== 'admin') ? $course->instructor->name : null;
                         @endphp
                         <div class="col-lg-3 col-md-6 mb-3 {{ $loop->index >= 2 ? 'd-none d-lg-block' : '' }}">
@@ -947,7 +945,7 @@
                                         <i class="fas fa-play-circle"></i>
                                     </div>
                                     @if($coursePrice > 0)
-                                        <span class="course-badge premium">৳{{ number_format($coursePrice, 0) }}</span>
+                                        <span class="course-badge premium">৳{{ \Modules\Courses\Models\Course::formatPrice($coursePrice) }}</span>
                                     @else
                                         <span class="course-badge free">Free</span>
                                     @endif
@@ -958,7 +956,7 @@
                                             <span><i class="fas fa-clock"></i> {{ $course->duration_hours }}h</span>
                                         @endif
                                         @if($course->lessons_count > 0)
-                                            <span><i class="fas fa-book"></i> {{ $course->lessons_count }} Lessons</span>
+                                            <span><i class="fas fa-book"></i> {{ $course->lessons_count }} {{ Str::plural('Lesson', $course->lessons_count) }}</span>
                                         @endif
                                         @if($course->level)
                                             <span><i class="fas fa-signal"></i> {{ ucfirst($course->level) }}</span>
@@ -973,7 +971,7 @@
                                                 <span>{{ $courseInstructor }}</span>
                                             @endif
                                         </div>
-                                        <a href="{{ route('courses.show', $course->id) }}" class="btn-enroll">Enroll <i
+                                        <a href="{{ route('courses.show', $course->id) }}" class="btn-enroll">{{ $course->lessons_count > 0 ? 'Enroll' : 'Coming soon' }} <i
                                                 class="fas fa-arrow-right"></i></a>
                                     </div>
                                 </div>
