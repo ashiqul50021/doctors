@@ -92,7 +92,7 @@
     </style>
 </head>
 
-<body class="@yield('body_class')">
+<body class="@yield('body_class') {{ !empty($inApp) ? 'in-app' : '' }}">
     <!-- Main Wrapper -->
     <div class="main-wrapper">
 

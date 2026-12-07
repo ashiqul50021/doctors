@@ -18,6 +18,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 // Admin Protected Routes
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/account-deletion-requests', [App\Http\Controllers\Admin\AccountDeletionRequestController::class, 'index'])->name('account-deletion-requests.index');
+    Route::patch('/account-deletion-requests/{deletionRequest}', [App\Http\Controllers\Admin\AccountDeletionRequestController::class, 'update'])->name('account-deletion-requests.update');
     Route::get('/', [App\Http\Controllers\AdminController::class, 'dashboard'])->name('dashboard');
 
     // Admin Schedule Management

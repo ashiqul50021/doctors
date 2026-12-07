@@ -86,6 +86,11 @@ class User extends Authenticatable
         return $this->hasOne(Doctor::class);
     }
 
+    public function deviceTokens()
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     public function agent()
     {
         return $this->hasOne(\Modules\Agents\Models\Agent::class);

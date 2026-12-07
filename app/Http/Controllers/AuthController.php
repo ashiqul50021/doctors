@@ -408,6 +408,11 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Signed out on the phone: stop sending this user's notifications to that device.
+        if ($token = \App\Support\MobileApp::deviceToken($request)) {
+            \App\Models\DeviceToken::where('token', $token)->delete();
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

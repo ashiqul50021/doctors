@@ -117,13 +117,12 @@ class AgentAuthController extends Controller
     public function updateFcmToken(Request $request)
     {
         $request->validate([
-            'fcm_token' => 'required|string',
+            'fcm_token' => 'required|string|max:512',
+            'platform' => 'nullable|in:android,ios',
         ]);
 
-        $user = $request->user();
-        $user->update([
-            'fcm_token' => $request->fcm_token,
-        ]);
+        // Tokens live in device_tokens (one row per phone); users has no fcm_token column.
+        \App\Models\DeviceToken::register($request->user()->id, $request->fcm_token, $request->platform);
 
         return response()->json([
             'success' => true,

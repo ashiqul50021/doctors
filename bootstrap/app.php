@@ -16,7 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\UpdateLastSeen::class,
             \Modules\Agents\Http\Middleware\ReferralTracker::class,
+            \App\Http\Middleware\MobileAppContext::class,
         ]);
+
+        // The mobile app writes its push token into this cookie itself, so it is not encrypted.
+        $middleware->encryptCookies(except: [\App\Support\MobileApp::DEVICE_COOKIE]);
 
         $middleware->validateCsrfTokens(except: [
             'sslcommerz/success',

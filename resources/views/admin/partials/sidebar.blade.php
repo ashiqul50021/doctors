@@ -129,6 +129,10 @@
                         <a href="{{ route('admin.transactions') }}" wire:navigate><i class="fe fe-activity"></i>
                             <span>Transactions</span></a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.account-deletion-requests.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.account-deletion-requests.index') }}" wire:navigate><i class="fe fe-user-x"></i>
+                            <span>Account Deletion</span></a>
+                    </li>
 
                     <li class="menu-title">
                         <span>Courses</span>

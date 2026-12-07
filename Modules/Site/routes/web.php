@@ -52,6 +52,14 @@ Route::get('/doctor-register', [App\Http\Controllers\AuthController::class, 'sho
 Route::post('/doctor-register', [App\Http\Controllers\AuthController::class, 'registerDoctor'])->name('doctor.register.submit');
 Route::middleware(['auth', 'role:supplier'])->get('/supplier/dashboard', [App\Http\Controllers\Supplier\DashboardController::class, 'index'])->name('supplier.dashboard');
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+
+// Account deletion (Google Play / App Store requirement). The page is public so people can
+// find it without the app; sending or cancelling a request needs a signed-in user.
+Route::get('/account/delete', [App\Http\Controllers\AccountDeletionController::class, 'show'])->name('account.delete');
+Route::middleware('auth')->group(function () {
+    Route::post('/account/delete', [App\Http\Controllers\AccountDeletionController::class, 'store'])->name('account.delete.store');
+    Route::delete('/account/delete', [App\Http\Controllers\AccountDeletionController::class, 'cancel'])->name('account.delete.cancel');
+});
 Route::post('/heartbeat', function (Request $request) {
     \Illuminate\Support\Facades\Cache::put('user-online-' . $request->user()->id, true, now()->addMinutes(3));
 
