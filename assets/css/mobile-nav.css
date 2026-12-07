@@ -92,10 +92,67 @@
     background-color: #DBEAFE;
 }
 
-/* Body Adjustment to prevent overlap */
+/* Keep the last content clear of the fixed bottom nav.
+   body has height:100% + overflow-x:hidden (style.css), so its own padding
+   sits at the end of the viewport, not after the content. A spacer element
+   at the end of the content flow works on every page. */
 @media (max-width: 767.98px) {
     body {
-        padding-bottom: 80px !important;
-        background-color: #f8fafc; /* Simulating app background */
+        background-color: #f8fafc;
+    }
+
+    body::after {
+        content: "";
+        display: block;
+        height: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Behind the bottom nav the spacer continues the dark footer bottom */
+    body:has(.footer .footer-bottom)::after {
+        background-color: #061024;
+    }
+
+    /* Inside the app the long website footer duplicates the menu and bottom
+       nav; keep only the copyright line. */
+    body.in-app .footer .footer-top {
+        display: none;
+    }
+
+    body.in-app .footer {
+        padding-top: 0;
+    }
+
+    body.in-app .footer .footer-bottom {
+        margin-top: 0;
+    }
+
+    body.in-app .footer .footer-bottom .copyright {
+        border-top: 0;
+        padding: 18px 0;
+    }
+}
+@media print {
+    body::after {
+        display: none !important;
+    }
+}
+
+/* Account tab avatar */
+.bottom-nav-menu .nav-item .nav-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid transparent;
+}
+
+.bottom-nav-menu .nav-item.active .nav-avatar {
+    border-color: var(--primary-color);
+}
+
+/* Auth pages: the header right above already shows the logo on phones/tablets */
+@media (max-width: 991.98px) {
+    .form-header-logo {
+        display: none !important;
     }
 }

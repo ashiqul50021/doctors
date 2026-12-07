@@ -13,17 +13,26 @@
     }
 
     .header .main-nav {
-        display: flex !important;
-        align-items: center;
         visibility: visible !important;
         opacity: 1 !important;
-        margin: 0;
-        padding: 0;
     }
 
     .header .main-nav > li {
-        display: inline-flex !important;
         visibility: visible !important;
+    }
+
+    /* Desktop bar only: on mobile the same list is the slide-out drawer. */
+    @media (min-width: 992px) {
+        .header .main-nav {
+            display: flex !important;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header .main-nav > li {
+            display: inline-flex !important;
+        }
     }
 
     .header .main-nav > li > a {
@@ -90,6 +99,35 @@
 
     body.account-page .mobile-btn-signup {
         display: none !important;
+    }
+
+    .mobile-menu-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .mobile-menu-user img {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+    }
+
+    .mobile-menu-user strong {
+        display: block;
+        color: #111827;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    .mobile-menu-user small {
+        color: #6b7280;
+    }
+
+    .mobile-menu-buttons .mobile-btn-login.text-danger {
+        color: #dc2626 !important;
+        border-color: #fecaca !important;
     }
 </style>
 <header class="header">
@@ -188,12 +226,29 @@
 
                 <!-- Mobile Menu Buttons -->
                 <div class="mobile-menu-buttons">
-                    <a class="mobile-btn-login" href="{{ route('login') }}">
-                        <i class="fas fa-sign-in-alt"></i> Sign In
-                    </a>
-                    <a class="mobile-btn-signup" href="{{ route('register') }}">
-                        <i class="fas fa-user-plus"></i> Sign Up
-                    </a>
+                    @guest
+                        <a class="mobile-btn-login" href="{{ route('login') }}">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                        <a class="mobile-btn-signup" href="{{ route('register') }}">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                    @else
+                        <div class="mobile-menu-user">
+                            <img src="{{ Auth::user()->profile_image_url }}" alt="" class="rounded-circle">
+                            <div>
+                                <strong>{{ Auth::user()->name }}</strong>
+                                <small>{{ ucfirst(Auth::user()->role) }}</small>
+                            </div>
+                        </div>
+                        <a class="mobile-btn-login" href="{{ Auth::user()->dashboardUrl() }}">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                        <a class="mobile-btn-login text-danger" href="{{ route('logout') }}"
+                            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    @endguest
                 </div>
             </div>
             <ul class="nav header-navbar-rht">

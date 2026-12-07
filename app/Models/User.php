@@ -91,6 +91,24 @@ class User extends Authenticatable
         return $this->hasMany(DeviceToken::class);
     }
 
+    /**
+     * Home screen of the signed-in user's panel (same targets as the
+     * post-login redirect in AuthController::redirectUser).
+     */
+    public function dashboardUrl(): string
+    {
+        return match ($this->role) {
+            'doctor' => route('doctors.dashboard'),
+            'seller' => route('ecommerce.seller.dashboard'),
+            'agent' => route('agent.dashboard'),
+            'supplier' => route('supplier.dashboard'),
+            'buyer' => route('buyer.orders'),
+            'hospital' => route('hospital.dashboard'),
+            'admin' => route('admin.dashboard'),
+            default => route('patient.dashboard'),
+        };
+    }
+
     public function agent()
     {
         return $this->hasOne(\Modules\Agents\Models\Agent::class);

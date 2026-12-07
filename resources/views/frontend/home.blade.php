@@ -570,10 +570,17 @@
 
                         <!-- Categories -->
                         <div class="filter-section">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-none d-md-flex align-items-center justify-content-between mb-2">
                                 <h5 class="filter-title mb-0"><i class="fas fa-list"></i> Categories</h5>
                             </div>
-                            <div class="category-list" id="homeCategoryList">
+                            {{-- Phones: the category tree folds away so products show on the first screen. --}}
+                            <button type="button" class="btn home-cat-toggle d-md-none w-100" data-bs-toggle="collapse"
+                                data-bs-target="#homeCategoryCollapse" aria-expanded="false" aria-controls="homeCategoryCollapse">
+                                <span><i class="fas fa-list me-2"></i>Categories</span>
+                                <span class="home-cat-toggle-value"><span id="homeCatSelected">All Products</span> <i class="fas fa-chevron-down ms-1"></i></span>
+                            </button>
+                            <div class="collapse d-md-block" id="homeCategoryCollapse">
+                            <div class="category-list mt-2 mt-md-0" id="homeCategoryList">
                                 <label class="category-item home-cat-root active-cat" id="cat-all-label">
                                     <input type="radio" name="product_category" value="all" checked>
                                     <span class="category-name">All Products</span>
@@ -636,6 +643,7 @@
                                     See All Categories
                                 </button>
                             @endif
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1645,6 +1653,16 @@
                 // Add active to parent label of checked input
                 var parentLabel = this.closest('label.category-item');
                 if (parentLabel) parentLabel.classList.add('active-cat');
+
+                var selectedName = parentLabel && parentLabel.querySelector('.category-name');
+                $('#homeCatSelected').text(selectedName ? selectedName.textContent.trim() : 'All Products');
+
+                // Phones: fold the list once a final choice is made (parents stay open to show their children)
+                var collapseEl = document.getElementById('homeCategoryCollapse');
+                if (collapseEl && window.innerWidth < 768 && parentLabel && !parentLabel.querySelector('.home-cat-arrow')
+                    && window.bootstrap && bootstrap.Collapse) {
+                    bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false }).hide();
+                }
 
                 // Auto-expand parent group if subcategory clicked
                 var parentGroup = this.closest('.home-sub-list');
@@ -2689,6 +2707,31 @@
 
         .category-item:hover {
             background: #f5f8ff;
+        }
+
+        .home-cat-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #dbe2ea;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 10px 14px;
+        }
+
+        .home-cat-toggle-value {
+            color: #2563eb;
+            font-weight: 500;
+            max-width: 55%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .home-cat-toggle[aria-expanded="true"] .fa-chevron-down {
+            transform: rotate(180deg);
         }
 
         .category-item input[type="radio"] {
@@ -4297,6 +4340,7 @@
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
+                gap: 5px !important;
             }
         }
 

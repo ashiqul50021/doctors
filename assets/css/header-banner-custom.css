@@ -937,7 +937,65 @@
         transition: opacity 0.3s ease;
     }
 
+    /* The drawer lives inside the fixed header (z-index 1000), below the
+       bottom nav (1050). While it is open, lift the header above the nav and
+       the dark overlay, and let the overlay show through the header bar. */
     .sidebar-overlay.opened {
+        display: block !important;
+        z-index: 1065 !important;
+    }
+
+    .menu-opened .header {
+        z-index: 1070 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .menu-opened .header .header-nav {
+        background: transparent !important;
+    }
+
+    .menu-opened .header .navbar-header,
+    .menu-opened .header .header-navbar-rht {
+        visibility: hidden;
+    }
+
+    /* Drawer links: full-width rows, left aligned. The light dot before each
+       label was invisible on the white drawer and only left a gap. */
+    .main-menu-wrapper .main-nav {
+        align-items: stretch !important;
+    }
+
+    .main-menu-wrapper .main-nav > li {
+        display: block !important;
+        width: 100% !important;
+        box-shadow: none !important;
+    }
+
+    .main-menu-wrapper .main-nav > li .submenu {
+        position: static !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
+        margin: 6px 0 0 !important;
+        padding: 0 0 0 12px !important;
+        background: transparent !important;
+    }
+
+    .main-menu-wrapper .main-nav > li .submenu li a {
+        display: block;
+        padding: 10px 20px !important;
+        color: #4b5563 !important;
+        text-decoration: none !important;
+        border-radius: 10px;
+    }
+
+    .main-menu-wrapper .main-nav > li > a {
+        justify-content: space-between !important;
+    }
+
+    .main-menu-wrapper .main-nav > li > a::before {
         display: none !important;
     }
 

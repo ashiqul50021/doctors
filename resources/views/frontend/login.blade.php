@@ -184,7 +184,7 @@
         <div class="split-right">
             <div class="split-form-container">
                 <img src="{{ !empty($siteSettings['logo']) ? asset($siteSettings['logo']) : asset('assets/img/logo.png') }}"
-                    class="form-header-logo" alt="Invision Logo">
+                    class="form-header-logo" alt="{{ $siteSettings['site_name'] ?? 'abcSheba' }} logo">
 
                 <h3 class="form-title">Sign In</h3>
                 <p class="form-subtitle">Enter your credentials to access your account</p>

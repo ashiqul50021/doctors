@@ -18,7 +18,7 @@
         <div class="row g-4">
             <div class="col-md-12 col-lg-4 col-xl-3">
                 <div class="filter-panel card border-0">
-                    <div class="card-header border-0">
+                    <div class="card-header border-0 d-none d-lg-block">
                         <h4 class="mb-0">Filter Products</h4>
                     </div>
                     <div class="card-body">
@@ -27,11 +27,21 @@
                                 <label class="filter-label">Search</label>
                                 <input type="text" id="productSearchInput" name="search" class="form-control"
                                     placeholder="Type product name..." value="{{ request('search') }}">
-                                <small class="filter-help-text">Search applies automatically while typing.</small>
+                                <small class="filter-help-text d-none d-lg-block">Search applies automatically while typing.</small>
                             </div>
 
-                            <div class="filter-widget mb-4">
-                                <label class="filter-label d-block">Categories</label>
+                            {{-- Mobile: categories fold away so the products show on the first screen. --}}
+                            <button type="button" class="btn filter-toggle d-lg-none w-100" data-bs-toggle="collapse"
+                                data-bs-target="#productFilterMore" aria-expanded="false" aria-controls="productFilterMore">
+                                <span><i class="fas fa-sliders-h me-2"></i>Categories</span>
+                                <span class="filter-toggle-value">
+                                    {{ $selectedCategory->name ?? 'All' }} <i class="fas fa-chevron-down ms-1"></i>
+                                </span>
+                            </button>
+
+                            <div class="collapse d-lg-block" id="productFilterMore">
+                            <div class="filter-widget mb-4 mt-3 mt-lg-0">
+                                <label class="filter-label d-none d-lg-block">Categories</label>
                                 <div class="category-list">
                                     <label class="category-item">
                                         <input type="radio" name="category" value=""
@@ -86,12 +96,13 @@
                                 </div>
                             </div>
 
-                            <div class="filter-auto-note mb-3">
+                            <div class="filter-auto-note mb-3 d-none d-lg-block">
                                 Filters update automatically. Use reset to clear all filters.
                             </div>
 
                             <div class="d-grid">
                                 <a href="{{ route('ecommerce.products') }}" class="btn btn-clear">Reset</a>
+                            </div>
                             </div>
                         </form>
                     </div>
@@ -740,6 +751,41 @@
         transition: all 0.2s;
     }
 
+    /* Two cards per row on phones: price above, buttons on their own full-width row */
+    @media (max-width: 575.98px) {
+        .product-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .product-actions-form,
+        .product-footer > .btn-link-modern {
+            width: 100%;
+        }
+
+        .btn-group-modern {
+            width: 100%;
+        }
+
+        .btn-cart-modern {
+            min-width: 42px;
+            flex: 0 0 42px;
+            padding: 0;
+        }
+
+        .btn-group-modern .btn-buy-modern {
+            flex: 1;
+            padding: 0 8px;
+        }
+
+        .product-footer > .btn-link-modern {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
     .btn-buy-modern:hover {
         background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
         transform: translateY(-2px);
@@ -761,14 +807,74 @@
         padding: 42px 18px;
     }
 
+    .filter-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #dbe2ea;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-weight: 600;
+        padding: 10px 14px;
+        margin-top: 12px;
+    }
+
+    .filter-toggle-value {
+        color: #2563eb;
+        font-weight: 500;
+        max-width: 55%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .filter-toggle[aria-expanded="true"] .fa-chevron-down {
+        transform: rotate(180deg);
+    }
+
     @media (max-width: 991px) {
         .product-page-head {
-            flex-direction: column;
-            align-items: flex-start;
+            flex-direction: row;
+            align-items: center;
+            padding: 14px 16px !important;
+            margin-bottom: 14px !important;
+        }
+
+        .product-page-head h2 {
+            font-size: 18px;
+        }
+
+        .product-page-head .page-kicker {
+            font-size: 10px;
+        }
+
+        .head-count {
+            flex-shrink: 0;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .head-count span {
+            font-size: 16px;
         }
 
         .filter-panel {
             position: static;
+        }
+
+        .filter-panel .card-body {
+            padding: 14px;
+        }
+
+        .filter-panel .filter-widget:first-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* No scroll-inside-scroll on phones: the folded list grows with the page */
+        .category-list {
+            max-height: none !important;
+            overflow: visible !important;
         }
     }
 </style>

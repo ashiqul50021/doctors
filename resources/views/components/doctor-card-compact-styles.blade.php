@@ -63,7 +63,7 @@
         .doctor-card-new .btn-view-details,
         .doctor-card-new .btn-book-appointment {
             padding: 4px; font-size: 10px; height: 26px; line-height: 1.4;
-            display: flex; align-items: center; justify-content: center;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
         }
     }
 
