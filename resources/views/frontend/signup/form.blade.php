@@ -5,98 +5,147 @@
 @section('body_class', 'account-page')
 
 @section('content')
-    <style>
-        .main-wrapper { padding: 0; margin: 0; background-color: #fff; }
-        .signup-wrap { display: flex; justify-content: center; padding: 40px 16px; }
-        .signup-box { width: 100%; max-width: 440px; }
-        .signup-box .form-title { font-size: 2rem; font-weight: 700; color: #1f2937; margin-bottom: .5rem; }
-        .signup-box .form-subtitle { color: #6b7280; margin-bottom: 1.75rem; font-size: .95rem; }
-        .signup-box .split-label { font-weight: 600; font-size: 13px; color: #374151; margin-bottom: 6px; display: block; }
-        .signup-box .split-input { padding: 11px 14px; border-radius: 8px; border: 1px solid #d1d5db; }
-        .signup-box .split-input:focus { border-color: #345cce; box-shadow: 0 0 0 3px rgba(52, 92, 206, .12); }
-        .signup-box .split-btn { background: #345cce; color: #fff; padding: 12px; border-radius: 8px; font-weight: 600; }
-        .signup-box .split-btn:hover { background: #2a4bb0; color: #fff; }
-        .pw-group { position: relative; }
-        .pw-group .eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #9ca3af; }
-    </style>
+    @include('frontend.partials.auth-styles')
 
-    <div class="signup-wrap">
-        <div class="signup-box">
-            <a href="{{ route('register') }}" class="small text-decoration-none" style="color:#345cce;">
-                <i class="fas fa-arrow-left me-1"></i> Choose another role
-            </a>
+    @php
+        $fieldIcons = [
+            'phone' => 'fa-mobile-alt',
+            'address' => 'fa-map-marker-alt',
+            'store_name' => 'fa-store',
+            'company_name' => 'fa-building',
+            'trade_license_no' => 'fa-id-card',
+            'products_description' => 'fa-boxes',
+        ];
+        $fieldPlaceholders = [
+            'store_name' => 'e.g. Rahim Medical Store',
+            'company_name' => 'e.g. ABC Pharma Ltd.',
+            'trade_license_no' => 'e.g. TRAD/DNCC/012345/2025',
+            'address' => 'House, road, area, city',
+            'products_description' => 'e.g. Medicines, surgical items, lab equipment',
+        ];
+    @endphp
 
-            <h3 class="form-title mt-3">{{ $config['title'] }}</h3>
-            <p class="form-subtitle">{{ $config['subtitle'] }}</p>
+    <section class="auth-band">
+        <h1>{{ $config['title'] }} ✨</h1>
+        <p>{{ $config['subtitle'] }}</p>
+    </section>
 
-            <form action="{{ route('signup.submit', $role) }}" method="POST">
-                @csrf
+    <div class="auth-card wide">
+        <nav class="auth-tabs">
+            <a href="{{ route('login') }}">Sign In</a>
+            <a href="{{ route('register') }}" class="active" aria-current="page">Register</a>
+        </nav>
 
-                <div class="mb-3">
-                    <label class="split-label">Full Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control split-input" name="name" value="{{ old('name') }}" required>
-                    @error('name') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
+        <a href="{{ route('register') }}" class="auth-link auth-back"><i class="fas fa-arrow-left"></i> Choose another account type</a>
+
+        @php
+            $sectionTitle = ['buyer' => 'Delivery details', 'seller' => 'Store details', 'supplier' => 'Business details'][$role] ?? 'More details';
+            $phoneField = collect($config['fields'])->firstWhere('name', 'phone');
+            $extraFields = collect($config['fields'])->reject(fn ($f) => $f['name'] === 'phone')->values();
+            $textCount = $extraFields->where('type', '!=', 'textarea')->count();
+            $textSeen = 0;
+        @endphp
+
+        <form action="{{ route('signup.submit', $role) }}" method="POST">
+            @csrf
+
+            <div class="auth-section first">Account details</div>
+            <div class="auth-grid">
+                <div>
+                    <label class="auth-label" for="su_name">Full name <span class="text-danger">*</span></label>
+                    <div class="auth-field">
+                        <i class="fas fa-user lead-icon"></i>
+                        <input type="text" id="su_name" class="auth-input" name="name" value="{{ old('name') }}" required
+                            autocomplete="name" placeholder="Your full name">
+                    </div>
+                    @error('name') <span class="auth-error">{{ $message }}</span> @enderror
                 </div>
 
-                @foreach ($config['fields'] as $field)
-                    <div class="mb-3">
-                        <label class="split-label">
-                            {{ $field['label'] }}
-                            @if ($field['required']) <span class="text-danger">*</span> @endif
+                @if ($phoneField)
+                    <div>
+                        <label class="auth-label" for="su_phone">
+                            {{ $phoneField['label'] }}
+                            @if ($phoneField['required']) <span class="text-danger">*</span> @else <span class="auth-optional">(optional)</span> @endif
                         </label>
-                        @if ($field['type'] === 'textarea')
-                            <textarea class="form-control split-input" name="{{ $field['name'] }}" rows="2"
-                                @if ($field['required']) required @endif>{{ old($field['name']) }}</textarea>
-                        @else
-                            <input type="text" class="form-control split-input" name="{{ $field['name'] }}"
-                                value="{{ old($field['name']) }}" @if ($field['required']) required @endif>
-                        @endif
-                        @error($field['name']) <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
+                        <div class="auth-field">
+                            <i class="fas fa-mobile-alt lead-icon"></i>
+                            <input type="tel" id="su_phone" class="auth-input" name="phone" value="{{ old('phone') }}"
+                                inputmode="tel" autocomplete="tel" placeholder="01712345678"
+                                @if ($phoneField['required']) required @endif>
+                        </div>
+                        @error('phone') <span class="auth-error">{{ $message }}</span> @enderror
                     </div>
-                @endforeach
+                @endif
 
-                <div class="mb-3">
-                    <label class="split-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control split-input" name="email" value="{{ old('email') }}" required>
-                    @error('email') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="split-label">Password <span class="text-danger">*</span></label>
-                    <div class="pw-group">
-                        <input type="password" class="form-control split-input pe-5" name="password" required>
-                        <i class="far fa-eye eye" onclick="togglePw(this)"></i>
+                <div class="{{ $phoneField ? 'span-2' : '' }}">
+                    <label class="auth-label" for="su_email">Email <span class="text-danger">*</span></label>
+                    <div class="auth-field">
+                        <i class="fas fa-envelope lead-icon"></i>
+                        <input type="email" id="su_email" class="auth-input" name="email" value="{{ old('email') }}" required
+                            autocomplete="email" placeholder="example@gmail.com">
                     </div>
-                    @error('password') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
+                    @error('email') <span class="auth-error">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="mb-4">
-                    <label class="split-label">Confirm Password <span class="text-danger">*</span></label>
-                    <div class="pw-group">
-                        <input type="password" class="form-control split-input pe-5" name="password_confirmation" required>
-                        <i class="far fa-eye eye" onclick="togglePw(this)"></i>
+                <div>
+                    <label class="auth-label" for="su_password">Password <span class="text-danger">*</span></label>
+                    <div class="auth-field">
+                        <i class="fas fa-lock lead-icon"></i>
+                        <input type="password" id="su_password" class="auth-input" name="password" required
+                            autocomplete="new-password" placeholder="Min. 8 characters">
+                        <i class="far fa-eye eye-icon" onclick="authTogglePassword(this)" role="button" aria-label="Show password"></i>
+                    </div>
+                    @error('password') <span class="auth-error">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label class="auth-label" for="su_password_confirmation">Confirm password <span class="text-danger">*</span></label>
+                    <div class="auth-field">
+                        <i class="fas fa-lock lead-icon"></i>
+                        <input type="password" id="su_password_confirmation" class="auth-input" name="password_confirmation"
+                            required autocomplete="new-password" placeholder="Repeat password">
+                        <i class="far fa-eye eye-icon" onclick="authTogglePassword(this)" role="button" aria-label="Show password"></i>
                     </div>
                 </div>
+            </div>
 
-                <div class="d-grid mb-4">
-                    <button class="btn split-btn" type="submit">Sign Up</button>
+            @if ($extraFields->isNotEmpty())
+                <div class="auth-section">{{ $sectionTitle }}</div>
+                <div class="auth-grid">
+                    @foreach ($extraFields as $field)
+                        @php
+                            $icon = $fieldIcons[$field['name']] ?? 'fa-pen';
+                            $isTextarea = $field['type'] === 'textarea';
+                            if (! $isTextarea) { $textSeen++; }
+                            // Textareas, and a short field left without a partner, take the full row.
+                            $span = $isTextarea || ($textSeen === $textCount && $textCount % 2 === 1);
+                        @endphp
+                        <div class="{{ $span ? 'span-2' : '' }}">
+                            <label class="auth-label" for="su_{{ $field['name'] }}">
+                                {{ $field['label'] }}
+                                @if ($field['required']) <span class="text-danger">*</span> @else <span class="auth-optional">(optional)</span> @endif
+                            </label>
+                            <div class="auth-field">
+                                @if ($isTextarea)
+                                    <i class="fas {{ $icon }} lead-icon top"></i>
+                                    <textarea id="su_{{ $field['name'] }}" class="auth-input" name="{{ $field['name'] }}" rows="2"
+                                        placeholder="{{ $fieldPlaceholders[$field['name']] ?? '' }}"
+                                        @if ($field['required']) required @endif>{{ old($field['name']) }}</textarea>
+                                @else
+                                    <i class="fas {{ $icon }} lead-icon"></i>
+                                    <input type="text" id="su_{{ $field['name'] }}" class="auth-input" name="{{ $field['name'] }}"
+                                        value="{{ old($field['name']) }}" placeholder="{{ $fieldPlaceholders[$field['name']] ?? '' }}" @if ($field['required']) required @endif>
+                                @endif
+                            </div>
+                            @error($field['name']) <span class="auth-error">{{ $message }}</span> @enderror
+                        </div>
+                    @endforeach
                 </div>
+            @endif
 
-                <div class="text-center">
-                    <span style="font-size: .875rem; color: #4b5563;">Already have an account?
-                        <a href="{{ route('login') }}" style="color:#345cce; font-weight:600; text-decoration:none;">Sign In</a></span>
-                </div>
-            </form>
-        </div>
+            <button class="auth-submit mt-4" type="submit">Create Account <i class="fas fa-arrow-right"></i></button>
+
+            <p class="auth-switch">Already have an account? <a class="auth-link" href="{{ route('login') }}">Sign In</a></p>
+        </form>
     </div>
-
-    <script>
-        function togglePw(icon) {
-            const input = icon.previousElementSibling;
-            const show = input.type === 'password';
-            input.type = show ? 'text' : 'password';
-            icon.classList.toggle('fa-eye', !show);
-            icon.classList.toggle('fa-eye-slash', show);
-        }
-    </script>
 @endsection

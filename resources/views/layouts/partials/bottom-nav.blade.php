@@ -52,7 +52,7 @@
                 <span>Account</span>
             </a>
         @else
-            <a href="{{ route('login') }}" class="nav-item {{ Route::is('login', 'register', 'doctor.login', 'doctor.register') ? 'active' : '' }}">
+            <a href="{{ route('login') }}" class="nav-item {{ Route::is('login', 'register', 'signup', 'signup.*', 'doctor.login', 'doctor.register', 'agent.register', 'forgot.password') ? 'active' : '' }}">
                 <div class="nav-icon-container">
                     <i class="fas fa-user-circle"></i>
                 </div>

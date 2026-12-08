@@ -5,53 +5,43 @@
 @section('body_class', 'account-page')
 
 @section('content')
-    <style>
-        .main-wrapper { padding: 0; margin: 0; background-color: #fff; }
-        .signup-choose { max-width: 760px; margin: 0 auto; margin-top: 100px; padding: 60px 16px; }
-        .signup-choose h3 { font-size: 2rem; font-weight: 700; color: #1f2937; margin-bottom: .5rem; text-align: center; line-height: 1.2; }
-        .signup-choose .sub { color: #6b7280; text-align: center; margin-bottom: 2rem; }
-        .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-        .role-card {
-            display: flex; align-items: center; gap: 14px; padding: 16px;
-            border: 1px solid #e5e7eb; border-radius: 12px; background: #fff;
-            text-decoration: none; transition: all .2s; cursor: pointer;
-        }
-        .role-card:hover { border-color: #345cce; box-shadow: 0 6px 18px rgba(52, 92, 206, .12); transform: translateY(-2px); }
-        .role-icon {
-            flex: 0 0 48px; height: 48px; border-radius: 12px; background: #eff6ff; color: #1d4ed8;
-            display: flex; align-items: center; justify-content: center; font-size: 20px;
-        }
-        .role-title { font-weight: 700; color: #1f2937; font-size: 16px; }
-        .role-desc { color: #6b7280; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
-        .text-center a { transition: color 0.2s; }
-        .text-center a:hover { color: #2a4aaa !important; }
-        @media (max-width: 575px) { .role-grid { grid-template-columns: 1fr; } }
-    </style>
+    @include('frontend.partials.auth-styles')
 
-    <div class="signup-choose">
-        <h3>Sign Up</h3>
-        <p class="sub">Choose how you want to join</p>
+    <section class="auth-band">
+        <h1>Join {{ $siteSettings['site_name'] ?? 'abcsheba' }} ✨</h1>
+        <p>Choose how you want to join</p>
+    </section>
+
+    <div class="auth-card wide">
+        <nav class="auth-tabs">
+            <a href="{{ route('login') }}">Sign In</a>
+            <a href="{{ route('register') }}" class="active" aria-current="page">Register</a>
+        </nav>
 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
-        <div class="role-grid">
+        <span class="auth-label">I want to join as</span>
+        <div class="role-tiles">
             @foreach ($cards as $card)
-                <a href="{{ $card['url'] }}" class="role-card">
-                    <span class="role-icon"><i class="fas {{ $card['icon'] }}"></i></span>
+                <a href="{{ $card['url'] }}" class="role-tile">
+                    <span class="tile-icon"><i class="fas {{ $card['icon'] }}"></i></span>
                     <span>
-                        <span class="role-title d-block">{{ $card['title'] }}</span>
-                        <span class="role-desc d-block">{{ $card['desc'] }}</span>
+                        <span class="tile-title">{{ $card['title'] }}</span>
+                        <span class="tile-desc">{{ $card['desc'] }}</span>
                     </span>
+                    <i class="fas fa-chevron-right tile-arrow"></i>
                 </a>
             @endforeach
         </div>
 
-        <div class="text-center mt-5" style="padding-top: 1rem; border-top: 1px solid #e5e7eb;">
-            <span style="font-size: 0.95rem; color: #4b5563;">Already have an account? <a
-                    href="{{ route('login') }}"
-                    style="color: #345cce; font-weight: 700; text-decoration: none;">Sign In</a></span>
+        <p class="auth-switch">Already have an account? <a class="auth-link" href="{{ route('login') }}">Sign In</a></p>
+
+        <div class="auth-trust">
+            <span><i class="fas fa-shield-alt"></i>Secure login</span>
+            <span><i class="fas fa-user-check"></i>Verified doctors</span>
+            <span><i class="fas fa-headset"></i>24/7 support</span>
         </div>
     </div>
 @endsection

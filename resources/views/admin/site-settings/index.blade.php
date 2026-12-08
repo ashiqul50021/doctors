@@ -327,6 +327,20 @@
                                 value="{{ $socialSettings['linkedin_url'] ?? '' }}">
                         </div>
 
+                        <div class="mb-3">
+                            <label><i class="fab fa-google-play me-1"></i>Google Play app URL</label>
+                            <input type="url" class="form-control" name="play_store_url"
+                                value="{{ $socialSettings['play_store_url'] ?? '' }}"
+                                placeholder="https://play.google.com/store/apps/details?id=com.abcseba.app">
+                            <small class="text-muted">Shown in the footer. Leave empty until the app is published.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label><i class="fab fa-apple me-1"></i>App Store app URL</label>
+                            <input type="url" class="form-control" name="app_store_url"
+                                value="{{ $socialSettings['app_store_url'] ?? '' }}">
+                        </div>
+
                         <button type="submit" class="btn btn-primary">Save Social Links</button>
                     </form>
                 </div>

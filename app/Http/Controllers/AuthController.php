@@ -76,7 +76,7 @@ class AuthController extends Controller
         if (!$user && $role) {
             $roleLabel = ucfirst($role);
             return back()->withErrors([
-                'login' => "এই তথ্য দিয়ে কোনো {$roleLabel} অ্যাকাউন্ট পাওয়া যায়নি। সঠিক Role বেছে নিন অথবা মোবাইল নম্বর/পাসওয়ার্ড যাচাই করুন।",
+                'login' => "No {$roleLabel} account matches these details. Choose the right role, or check your mobile number/email and password.",
             ])->withInput();
         }
 
@@ -119,7 +119,7 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'login' => 'প্রদত্ত ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।',
+            'login' => 'The email/mobile number or password is incorrect.',
         ])->withInput();
     }
 
@@ -179,7 +179,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials + ['role' => 'doctor'])) {
+        if (Auth::attempt($credentials + ['role' => 'doctor'], $request->boolean('remember'))) {
             $user = Auth::user();
 
             // Check if the user is a doctor
@@ -223,13 +223,13 @@ class AuthController extends Controller
 
         $mobile = \App\Support\AutoAccount::normalizePhone($request->mobile);
         if (strlen($mobile) < 10) {
-            return back()->withErrors(['mobile' => 'সঠিক মোবাইল নম্বর দিন (যেমন 01712345678)।'])->withInput();
+            return back()->withErrors(['mobile' => 'Enter a valid mobile number (e.g. 01712345678).'])->withInput();
         }
 
         // This number already has a patient account (e.g. created automatically at booking)
         if (\App\Support\AutoAccount::findPatientByPhone($mobile)) {
             return back()->withErrors([
-                'mobile' => 'এই মোবাইল নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। মোবাইল নম্বর দিয়ে লগইন করুন (অ্যাপয়েন্টমেন্ট/অর্ডার থেকে তৈরি হলে পাসওয়ার্ড 12345678 বা আপনার মোবাইল নম্বর), অথবা Forgot Password ব্যবহার করুন।',
+                'mobile' => 'An account already exists for this mobile number. Sign in with it (accounts created from an appointment or order use password 12345678, or your mobile number), or use Forgot Password.',
             ])->withInput();
         }
 
@@ -301,7 +301,7 @@ class AuthController extends Controller
                 return $status ? null : 'Agent profile not found for this account.';
             case 'hospital':
                 $hospital = \App\Models\PartnerHospital::where('user_id', $user->id)->first();
-                return $hospital && $hospital->is_active ? null : 'এই হাসপাতাল অ্যাকাউন্টটি সচল নয়।';
+                return $hospital && $hospital->is_active ? null : 'This hospital account is not active.';
             case 'supplier':
                 $status = $user->supplierProfile->status ?? null;
                 if ($status === 'pending') {

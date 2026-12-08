@@ -5,191 +5,68 @@
 @section('body_class', 'account-page')
 
 @section('content')
-    <style>
-        .main-wrapper {
-            padding: 0;
-            margin: 0;
-            background-color: #fff;
-        }
+    @include('frontend.partials.auth-styles')
 
-        .content {
-            padding: 40px 0;
-        }
+    <section class="auth-band">
+        <h1>Join as an Agent 🤝</h1>
+        <p>Earn commission on bookings and sales. Admin approval is required.</p>
+    </section>
 
-        .split-layout {
-            display: flex;
-            min-height: calc(100vh - 90px);
-            padding-top: 90px;
-            align-items: center;
-            justify-content: center;
-            background: #fff;
-        }
+    <div class="auth-card">
+        <nav class="auth-tabs">
+            <a href="{{ route('agent.login') }}">Sign In</a>
+            <a href="{{ route('agent.register') }}" class="active" aria-current="page">Register</a>
+        </nav>
 
-        .split-right {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #fff;
-            padding: 2rem;
-            width: 100%;
-        }
+        <a href="{{ route('register') }}" class="auth-link auth-back"><i class="fas fa-arrow-left"></i> Choose another account type</a>
 
-        .split-form-container {
-            width: 100%;
-            max-width: 450px;
-        }
+        <form action="{{ route('agent.register.submit') }}" method="POST">
+            @csrf
 
-        .form-header-logo {
-            max-width: 130px;
-            margin-bottom: 2rem;
-        }
-
-        .form-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 0.5rem;
-        }
-
-        .form-subtitle {
-            color: #6b7280;
-            margin-bottom: 2.5rem;
-            font-size: 0.95rem;
-        }
-
-        .split-input {
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            padding: 0.75rem 1rem;
-            font-size: 0.95rem;
-            color: #1f2937;
-            background-color: #fff;
-            transition: border-color 0.2s;
-        }
-
-        .split-input:focus {
-            border-color: #345cce;
-            box-shadow: 0 0 0 3px rgba(52, 92, 206, 0.1);
-            outline: none;
-        }
-
-        .split-input-group {
-            position: relative;
-        }
-
-        .split-input-icon {
-            position: absolute;
-            right: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9ca3af;
-            cursor: pointer;
-        }
-
-        .split-label {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-
-        .split-btn {
-            background-color: #345cce;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 0.875rem 1rem;
-            font-weight: 600;
-            font-size: 1rem;
-            transition: background-color 0.2s;
-        }
-
-        .split-btn:hover {
-            background-color: #2a4aaa;
-            color: #fff;
-        }
-    </style>
-
-    <div class="split-layout">
-        <div class="split-right">
-            <div class="split-form-container">
-                <img src="{{ !empty($siteSettings['logo']) ? asset($siteSettings['logo']) : asset('assets/img/logo.png') }}"
-                    class="form-header-logo" alt="Logo">
-
-                <h3 class="form-title">Join as an Agent</h3>
-                <p class="form-subtitle">Fill in the fields below to register your agent account</p>
-
-                <form action="{{ route('agent.register.submit') }}" method="POST">
-                    @csrf
-
-                    <div class="mb-4">
-                        <label class="split-label">Full Name</label>
-                        <input type="text" class="form-control split-input" name="name" required
-                            value="{{ old('name') }}" placeholder="John Doe">
-                        @error('name') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="split-label">Email Address</label>
-                        <input type="email" class="form-control split-input" name="email" required
-                            value="{{ old('email') }}" placeholder="johndoe@example.com">
-                        @error('email') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="split-label">Mobile Number</label>
-                        <input type="text" class="form-control split-input" name="mobile" required
-                            value="{{ old('mobile') }}" placeholder="01712345678">
-                        @error('mobile') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="split-label">Password</label>
-                        <div class="split-input-group">
-                            <input type="password" class="form-control split-input pe-5" name="password" required
-                                placeholder="••••••••••••••" id="password_input">
-                            <i class="far fa-eye split-input-icon" onclick="togglePasswordVisibility('password_input')"></i>
-                        </div>
-                        @error('password') <span class="text-danger small d-block mt-1">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="split-label">Confirm Password</label>
-                        <div class="split-input-group">
-                            <input type="password" class="form-control split-input pe-5" name="password_confirmation" required
-                                placeholder="••••••••••••••" id="password_confirmation_input">
-                            <i class="far fa-eye split-input-icon" onclick="togglePasswordVisibility('password_confirmation_input')"></i>
-                        </div>
-                    </div>
-
-                    <div class="d-grid mb-4">
-                        <button class="btn split-btn" type="submit">Submit Application</button>
-                    </div>
-
-                    <div class="text-center mt-4">
-                        <span style="font-size: 0.875rem; color: #4b5563;">Already have an agent account? <a
-                                href="{{ route('agent.login') }}"
-                                style="color: #345cce; font-weight: 600; text-decoration: none;">Sign In here</a></span>
-                    </div>
-                </form>
+            <label class="auth-label" for="agName">Full name</label>
+            <div class="auth-field">
+                <i class="fas fa-user lead-icon"></i>
+                <input type="text" id="agName" class="auth-input" name="name" required autocomplete="name"
+                    value="{{ old('name') }}" placeholder="Your full name">
             </div>
-        </div>
-    </div>
+            @error('name') <span class="auth-error">{{ $message }}</span> @enderror
 
-    <script>
-        function togglePasswordVisibility(inputId) {
-            const passwordInput = document.getElementById(inputId);
-            const icon = event.target;
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
-        }
-    </script>
+            <label class="auth-label mt-3" for="agEmail">Email</label>
+            <div class="auth-field">
+                <i class="fas fa-envelope lead-icon"></i>
+                <input type="email" id="agEmail" class="auth-input" name="email" required autocomplete="email"
+                    value="{{ old('email') }}" placeholder="example@gmail.com">
+            </div>
+            @error('email') <span class="auth-error">{{ $message }}</span> @enderror
+
+            <label class="auth-label mt-3" for="agMobile">Mobile number</label>
+            <div class="auth-field">
+                <i class="fas fa-mobile-alt lead-icon"></i>
+                <input type="tel" id="agMobile" class="auth-input" name="mobile" required inputmode="tel" autocomplete="tel"
+                    value="{{ old('mobile') }}" placeholder="01712345678">
+            </div>
+            @error('mobile') <span class="auth-error">{{ $message }}</span> @enderror
+
+            <label class="auth-label mt-3" for="agPassword">Password</label>
+            <div class="auth-field">
+                <i class="fas fa-lock lead-icon"></i>
+                <input type="password" id="agPassword" class="auth-input" name="password" required
+                    autocomplete="new-password" placeholder="Min. 8 characters">
+                <i class="far fa-eye eye-icon" onclick="authTogglePassword(this)" role="button" aria-label="Show password"></i>
+            </div>
+            @error('password') <span class="auth-error">{{ $message }}</span> @enderror
+
+            <label class="auth-label mt-3" for="agPasswordConfirm">Confirm password</label>
+            <div class="auth-field">
+                <i class="fas fa-lock lead-icon"></i>
+                <input type="password" id="agPasswordConfirm" class="auth-input" name="password_confirmation" required
+                    autocomplete="new-password" placeholder="Repeat password">
+                <i class="far fa-eye eye-icon" onclick="authTogglePassword(this)" role="button" aria-label="Show password"></i>
+            </div>
+
+            <button class="auth-submit mt-4" type="submit">Submit Application <i class="fas fa-arrow-right"></i></button>
+
+            <p class="auth-switch">Already have an agent account? <a class="auth-link" href="{{ route('agent.login') }}">Sign In</a></p>
+        </form>
+    </div>
 @endsection

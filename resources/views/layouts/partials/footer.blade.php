@@ -1,168 +1,145 @@
 <!-- Footer -->
-<footer class="footer">
+<footer class="footer ftx">
     @php
-        $siteName = trim((string) ($siteSettings['site_name'] ?? 'ABCSHEBA'));
-        $footerDescription = 'Book appointments with the best doctors and specialists nearest to you.';
-        $contactAddress = trim((string) ($siteSettings['contact_address'] ?? 'House 12, Road 5, Dhanmondi, Dhaka, Bangladesh'));
-        $contactPhone = trim((string) ($siteSettings['contact_phone'] ?? '+880 1712 345 678'));
-        $contactEmail = trim((string) ($siteSettings['contact_email'] ?? 'info@abcsheba.com'));
+        $siteName = trim((string) ($siteSettings['site_name'] ?? 'abcSheba'));
+        $footerDescription = 'Book appointments with trusted doctors, order medicines and learn — all in one place.';
+        $contactPhone = trim((string) ($siteSettings['contact_phone'] ?? ''));
+        $contactEmail = trim((string) ($siteSettings['contact_email'] ?? ''));
         $phoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
 
-        $footerLogoCandidates = array_filter([
-            $siteSettings['footer_logo'] ?? null,
-            $siteSettings['logo'] ?? null,
-            'assets/img/footer-logo.png',
-            'assets/img/logo.png',
-        ], fn ($path) => filled($path));
+        // The footer is dark: use an uploaded footer logo, otherwise the white logo.
+        $uploadedFooterLogo = ltrim((string) ($siteSettings['footer_logo'] ?? ''), '/');
+        $footerLogo = filled($uploadedFooterLogo)
+            && $uploadedFooterLogo !== 'assets/img/footer-logo.png'
+            && (file_exists(base_path($uploadedFooterLogo)) || file_exists(public_path($uploadedFooterLogo)))
+                ? $uploadedFooterLogo
+                : 'assets/img/logo-white.png';
 
-        $footerLogo = collect($footerLogoCandidates)->first(function ($path) {
-            $normalizedPath = ltrim((string) $path, '/');
-
-            return file_exists(base_path($normalizedPath)) || file_exists(public_path($normalizedPath));
-        }) ?? 'assets/img/footer-logo.png';
-
-        $socialLinks = [
+        $socialLinks = collect([
             ['url' => $siteSettings['facebook_url'] ?? null, 'icon' => 'fab fa-facebook-f', 'label' => 'Facebook'],
             ['url' => $siteSettings['twitter_url'] ?? null, 'icon' => 'fab fa-twitter', 'label' => 'Twitter'],
             ['url' => $siteSettings['linkedin_url'] ?? null, 'icon' => 'fab fa-linkedin-in', 'label' => 'LinkedIn'],
             ['url' => $siteSettings['instagram_url'] ?? null, 'icon' => 'fab fa-instagram', 'label' => 'Instagram'],
+        ])->filter(fn ($social) => filled($social['url']));
+
+        $stores = [
+            ['url' => $siteSettings['play_store_url'] ?? null, 'icon' => 'fab fa-google-play', 'top' => 'Get it on', 'name' => 'Google Play'],
+            ['url' => $siteSettings['app_store_url'] ?? null, 'icon' => 'fab fa-apple', 'top' => 'Download on', 'name' => 'App Store'],
         ];
-        $hasSocialLinks = collect($socialLinks)->contains(fn ($social) => filled($social['url']));
+        $hasStoreLink = collect($stores)->contains(fn ($store) => filled($store['url']));
+
+        $linkGroups = [
+            'Services' => [
+                ['Find a Doctor', route('doctors.search')],
+                ['Book Appointment', route('doctors.search')],
+                ['Products', route('ecommerce.products')],
+                ['Courses', route('courses.index')],
+            ],
+            'For Patients' => auth()->check()
+                ? [
+                    ['My Dashboard', auth()->user()->dashboardUrl()],
+                    ['My Courses', route('courses.my-courses')],
+                    ['Find a Doctor', route('doctors.search')],
+                ]
+                : [
+                    ['Sign In', route('login')],
+                    ['Create Account', route('register')],
+                    ['My Appointments', route('patient.dashboard')],
+                    ['My Courses', route('courses.my-courses')],
+                ],
+            'Join Us' => [
+                ['Join as a Doctor', route('doctor.register')],
+                ['Become a Seller', route('signup.form', 'seller')],
+                ['Become a Supplier', route('signup.form', 'supplier')],
+                ['Become an Agent', route('agent.register')],
+            ],
+        ];
     @endphp
 
-    <!-- Footer Top -->
     <div class="footer-top">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-md-6">
+            <div class="ftx-strip {{ filled($contactPhone) ? '' : 'single' }}">
+                @if (filled($contactPhone))
+                    <a class="ftx-box ftx-hot" href="tel:{{ $phoneHref ?: $contactPhone }}">
+                        <span class="ftx-ic"><i class="fas fa-headset"></i></span>
+                        <span class="ftx-box-text">
+                            <strong>Help line</strong>
+                            <small>Open 24/7</small>
+                        </span>
+                        <span class="ftx-num">{{ $contactPhone }}</span>
+                    </a>
+                @endif
 
-                    <!-- Footer Widget -->
-                    <div class="footer-widget footer-about">
-                        <div class="footer-logo">
-                            <a href="{{ route('home') }}">
-                                <img
-                                    src="{{ asset($footerLogo) }}"
-                                    alt="{{ $siteName }} logo"
-                                    class="img-fluid"
-                                    style="max-height: 52px; width: auto;"
-                                    onerror="this.onerror=null;this.src='{{ asset('assets/img/footer-logo.png') }}';">
-                            </a>
-                        </div>
-                        <div class="footer-about-content">
-                            <p>{{ $footerDescription }}</p>
-                            @if($hasSocialLinks)
-                                <div class="social-icon">
-                                    <ul>
-                                        @foreach($socialLinks as $social)
-                                            @continue(blank($social['url']))
-                                            <li>
-                                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer"
-                                                    aria-label="{{ $social['label'] }}">
-                                                    <i class="{{ $social['icon'] }}"></i>
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
+                <div class="ftx-box ftx-app">
+                    <span class="ftx-ic"><i class="fas fa-mobile-alt"></i></span>
+                    <span class="ftx-box-text">
+                        <strong>Get the app</strong>
+                        <small>{{ $hasStoreLink ? 'Book faster, get reminders' : 'Coming soon to your phone' }}</small>
+                    </span>
+                    <span class="ftx-stores">
+                        @foreach ($stores as $store)
+                            @if (filled($store['url']))
+                                <a href="{{ $store['url'] }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="{{ $store['icon'] }}"></i>
+                                    <span>{{ $store['top'] }}<b>{{ $store['name'] }}</b></span>
+                                </a>
+                            @else
+                                <span class="soon" title="Coming soon">
+                                    <i class="{{ $store['icon'] }}"></i>
+                                    <span>Coming soon<b>{{ $store['name'] }}</b></span>
+                                </span>
                             @endif
-                        </div>
-                    </div>
-                    <!-- /Footer Widget -->
+                        @endforeach
+                    </span>
+                </div>
+            </div>
 
+            <div class="ftx-cols">
+                <div class="ftx-brand">
+                    <a href="{{ route('home') }}">
+                        <img src="{{ asset($footerLogo) }}" alt="{{ $siteName }} logo"
+                            onerror="this.onerror=null;this.src='{{ asset('assets/img/logo-white.png') }}';">
+                    </a>
+                    <p>{{ $footerDescription }}</p>
+                    @if ($socialLinks->isNotEmpty())
+                        <div class="ftx-socials">
+                            @foreach ($socialLinks as $social)
+                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }}">
+                                    <i class="{{ $social['icon'] }}"></i>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
-                <div class="col-lg-3 col-md-6">
-
-                    <!-- Footer Widget -->
-                    <div class="footer-widget footer-menu">
-                        <h2 class="footer-title">For Patients</h2>
+                @foreach ($linkGroups as $title => $links)
+                    <div class="ftx-links {{ $loop->last ? 'ftx-join' : '' }}">
+                        <h2>{{ $title }}</h2>
                         <ul>
-                            <li><a href="{{ route('doctors.search') }}" wire:navigate><i class="fas fa-angle-double-right"></i> Search for
-                                    Doctors</a></li>
-                            <li><a href="{{ route('login') }}" wire:navigate><i class="fas fa-angle-double-right"></i> Login</a></li>
-                            <li><a href="{{ route('register') }}" wire:navigate><i class="fas fa-angle-double-right"></i> Register</a>
-                            </li>
-                            <li><a href="{{ route('doctors.search') }}" wire:navigate><i class="fas fa-angle-double-right"></i> Booking</a>
-                            </li>
-                            <li><a href="{{ route('patient.dashboard') }}" wire:navigate><i class="fas fa-angle-double-right"></i>
-                                    Patient Dashboard</a></li>
+                            @foreach ($links as [$label, $url])
+                                <li><a href="{{ $url }}">{{ $label }}</a></li>
+                            @endforeach
                         </ul>
                     </div>
-                    <!-- /Footer Widget -->
-
-                </div>
-
-                <div class="col-lg-3 col-md-6">
-
-                    <!-- Footer Widget -->
-                    <div class="footer-widget footer-menu">
-                        <h2 class="footer-title">For Doctors</h2>
-                        <ul>
-                            <li><a href="{{ route('doctors.appointments') }}"><i class="fas fa-angle-double-right"></i>
-                                    Appointments</a></li>
-                            <li><a href="{{ route('chat.doctor') }}"><i class="fas fa-angle-double-right"></i> Chat</a></li>
-                            <li><a href="{{ route('doctor.login') }}"><i class="fas fa-angle-double-right"></i> Login</a></li>
-                            <li><a href="{{ route('doctor.register') }}"><i class="fas fa-angle-double-right"></i>
-                                    Register</a></li>
-                            <li><a href="{{ route('doctors.dashboard') }}"><i class="fas fa-angle-double-right"></i>
-                                    Doctor Dashboard</a></li>
-                        </ul>
-                    </div>
-                    <!-- /Footer Widget -->
-
-                </div>
-
-                <div class="col-lg-3 col-md-6">
-
-                    <!-- Footer Widget -->
-                    <div class="footer-widget footer-contact">
-                        <h2 class="footer-title">Contact Us</h2>
-                        <div class="footer-contact-info">
-                            <div class="footer-address">
-                                <span><i class="fas fa-map-marker-alt"></i></span>
-                                <p>{!! nl2br(e($contactAddress)) !!}</p>
-                            </div>
-                            <p>
-                                <i class="fas fa-phone-alt"></i>
-                                <a href="tel:{{ $phoneHref ?: $contactPhone }}">{{ $contactPhone }}</a>
-                            </p>
-                            <p class="mb-0">
-                                <i class="fas fa-envelope"></i>
-                                <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
-                            </p>
-                        </div>
-                    </div>
-                    <!-- /Footer Widget -->
-
-                </div>
-
+                @endforeach
             </div>
         </div>
     </div>
-    <!-- /Footer Top -->
 
-    <!-- Footer Bottom -->
     <div class="footer-bottom">
         <div class="container">
-            <!-- Copyright -->
-            <div class="copyright">
-                <div class="row">
-                    <div class="col-md-6 col-lg-6">
-                        <div class="copyright-text">
-                            <p class="mb-0">&copy; {{ date('Y') }} {{ \Illuminate\Support\Str::upper($siteName) }}. All rights reserved.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6 text-md-end">
-                        <div class="copyright-text">
-                            <p class="mb-0">Design and Developed by <a href="#" style="color: #fff; text-decoration: underline;">Ashiqul Islam</a></p>
-                        </div>
-                    </div>
-                </div>
+            <div class="ftx-bottom">
+                <span>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</span>
+                @if (filled($contactEmail))
+                    <a class="ftx-mail" href="mailto:{{ $contactEmail }}"><i class="fas fa-envelope"></i>{{ $contactEmail }}</a>
+                @endif
+                <span class="ftx-legal">
+                    <a href="{{ route('terms') }}">Terms</a>
+                    <a href="{{ route('privacy') }}">Privacy</a>
+                    <span class="ftx-credit">Developed by <a href="#">Ashiqul Islam</a></span>
+                </span>
             </div>
-            <!-- /Copyright -->
         </div>
     </div>
-    <!-- /Footer Bottom -->
-
 </footer>
 <!-- /Footer -->

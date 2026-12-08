@@ -109,7 +109,7 @@
 
     /* Behind the bottom nav the spacer continues the dark footer bottom */
     body:has(.footer .footer-bottom)::after {
-        background-color: #061024;
+        background-color: #0b1736;
     }
 
     /* Inside the app the long website footer duplicates the menu and bottom

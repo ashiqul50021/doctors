@@ -33,6 +33,7 @@
 
     <!-- Mobile Bottom Nav CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/mobile-nav.css') }}?v={{ @filemtime(base_path('assets/css/mobile-nav.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/footer.css') }}?v={{ @filemtime(base_path('assets/css/footer.css')) }}">
 
     @stack('styles')
 
